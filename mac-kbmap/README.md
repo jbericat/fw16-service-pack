@@ -102,6 +102,21 @@ Run as the logged-in desktop user. The VS Code tasks expect a VS Code user setti
 
 The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config template](config/xremap.yml.j2) preserves the other Alt shortcuts and routes Alt+C to Ctrl+Shift+C and Alt+V to F14 in VS Code. It also excludes Ghostty when Ghostty has the matching clipboard bindings. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. The VS Code rollout passed Ansible syntax checks and a second run reported zero changes. Physical-key testing in the editor and terminal is a separate acceptance check.
 
+## Observed shortcuts on the Mac
+
+These observations are the source of truth for reproducing the user's Mac behavior on Linux. Record the app, profile, and focused UI once identified. This first set applies to the context tested. Use separate rows or tables if another app behaves differently.
+
+| Mac chord | Observed behavior |
+| --- | --- |
+| Command+Left / Right | Switch to the tab on the left / right |
+| Command+Up / Down | No observed action |
+| Command+Delete | No observed action |
+| Fn+Left / Right | Moves to the line boundary. Confirm the destination for each direction separately |
+| Fn+Up / Down | No observed action |
+| Fn+Delete | Forward Delete (Supr) |
+
+Option and Control observations are pending.
+
 ## Future idea — Keyboard layout interoperability
 
 Explore whether a common physical keyboard standard could make it easier to switch between laptops from different manufacturers and across operating systems. Start with the placement of Fn and Ctrl, the number and order of modifier keys left of Space, and whether users can remap and relabel those keys. Keep regional character layouts such as ANSI and ISO in scope as distinct compatibility cases.
