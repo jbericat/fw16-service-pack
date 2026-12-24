@@ -1,4 +1,24 @@
 ---
+- name: Check that the xremap binary is installed
+  ansible.builtin.stat:
+    path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/bin/xremap"
+  register: xremap_binary
+
+- name: Require an executable xremap binary
+  ansible.builtin.assert:
+    that: xremap_binary.stat.executable | default(false)
+    fail_msg: Install the GNOME-compatible xremap binary at ~/.local/bin/xremap first.
+
+- name: Create xremap configuration and user unit directories
+  ansible.builtin.file:
+    path: "{{ lookup('ansible.builtin.env', 'HOME') }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - .config/xremap
+    - .config/systemd/user
+  register: xremap_directories
+
 - name: Save scoped xremap shortcuts
   ansible.builtin.copy:
     src: "{{ keyboard_config }}/xremap.yml"
@@ -6,10 +26,22 @@
     mode: '0644'
     backup: true
   register: xremap_config
+  when: not ansible_check_mode or not xremap_directories.changed
 
-- name: Restart the existing xremap user service
+- name: Install the xremap systemd user unit
+  ansible.builtin.copy:
+    src: "{{ keyboard_config }}/xremap.service"
+    dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/systemd/user/xremap.service"
+    mode: '0644'
+    backup: true
+  register: xremap_unit
+  when: not ansible_check_mode or not xremap_directories.changed
+
+- name: Enable xremap at login and start it
   ansible.builtin.systemd_service:
     name: xremap.service
     scope: user
-    state: restarted
-  when: xremap_config.changed and not ansible_check_mode
+    daemon_reload: "{{ xremap_unit.changed }}"
+    enabled: true
+    state: "{{ 'restarted' if xremap_config.changed or xremap_unit.changed else 'started' }}"
+  when: not ansible_check_mode

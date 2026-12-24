@@ -87,6 +87,6 @@ ansible-playbook ansible/workstation.yml --tags clipboard --check
 ansible-playbook ansible/workstation.yml --tags clipboard
 ```
 
-Run as the logged-in desktop user. The clipboard tasks expect the existing Ghostty config, VS Code user settings directory, and xremap config directory and user service. Override `vscode_keybindings` for a different VS Code profile. The app tasks merge marked blocks and the xremap task backs up the replaced file. Reload Ghostty after applying.
+Run as the logged-in desktop user. The clipboard tasks expect an existing Ghostty config, a VS Code user settings directory, and the GNOME-compatible xremap binary at `~/.local/bin/xremap`. The `xremap` tag installs the [systemd user unit](config/xremap.service) in `~/.config/systemd/user/`, enables it at login, and starts it. Ansible reloads systemd when the unit changes and restarts the service when the unit or its watched config changes. Override `vscode_keybindings` for a different VS Code profile. The app tasks merge marked blocks and the xremap task backs up the replaced file. Reload Ghostty after applying.
 
 The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config](config/xremap.yml) preserves the other Alt shortcuts and lets Ghostty and VS Code receive Alt+C/V directly. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. Use `--tags clipboard` for the first rollout so the exclusions and app shortcuts take effect together.

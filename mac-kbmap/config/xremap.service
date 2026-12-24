@@ -1,0 +1,11 @@
+[Unit]
+Description=Xremap key remapper
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/xremap --watch %h/.config/xremap/config.yml
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
