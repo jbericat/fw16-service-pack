@@ -18,3 +18,8 @@
     "command": "workbench.action.terminal.paste",
     "when": "terminalFocus"
 },
+{
+    "key": "alt+shift+e",
+    "command": "workbench.action.terminal.split",
+    "when": "terminalFocus"
+},
