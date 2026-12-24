@@ -115,7 +115,14 @@ These observations are the source of truth for reproducing the user's Mac behavi
 | Fn+Up / Down | No observed action |
 | Fn+Delete | Forward Delete (Supr) |
 
-Option and Control observations are pending.
+### VS Code integrated terminal on the Mac
+
+| Mac chord | Observed deletion | VS Code shortcut trace |
+| --- | --- | --- |
+| Option+Backspace | Deletes backward to a space in the observed example | Matched `workbench.action.terminal.sendSequence` |
+| Control+Backspace | Stops at punctuation or whitespace in the observed examples | No matching `when` clause |
+
+Record the active shell and the Option binding's `args.text` before reproducing this on Linux. For Control+Backspace, the trace confirms that no VS Code keybinding matched in that context. The terminal input and shell editing binding still need verification.
 
 ## Future idea — Keyboard layout interoperability
 
