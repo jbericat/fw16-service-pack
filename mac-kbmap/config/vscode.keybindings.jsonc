@@ -1,5 +1,5 @@
 {
-    "key": "f13",
+    "key": "ctrl+shift+c",
     "command": "editor.action.clipboardCopyAction",
     "when": "!terminalFocus"
 },
@@ -9,7 +9,7 @@
     "when": "!terminalFocus"
 },
 {
-    "key": "f13",
+    "key": "ctrl+shift+c",
     "command": "workbench.action.terminal.copySelection",
     "when": "terminalFocus && terminalTextSelected"
 },
