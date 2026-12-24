@@ -64,15 +64,23 @@
 
   vars:
     keyboard_config: "{{ playbook_dir }}/../mac-kbmap/config"
-    vscode_keybindings: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/Code/User/keybindings.json"
+    vscode_user_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/Code/User"
+    vscode_storage: "{{ lookup('ansible.builtin.file', vscode_user_dir + '/globalStorage/storage.json', errors='ignore') | default('{}', true) | from_json }}"
+    vscode_personal_profiles: "{{ vscode_storage.userDataProfiles | default([]) | selectattr('name', 'equalto', 'Personal') | map(attribute='location') | select('match', '^[a-zA-Z0-9_-]+$') | list }}"
 
   tasks:
     - name: Configure Ghostty clipboard shortcuts
       ansible.builtin.import_tasks: tasks/ghostty.yml
       tags: [never, ghostty, clipboard]
 
-    - name: Configure VS Code clipboard shortcuts
-      ansible.builtin.import_tasks: tasks/vscode.yml
+    - name: Configure VS Code clipboard shortcuts for each selected profile
+      ansible.builtin.include_tasks:
+        file: tasks/vscode.yml
+        apply:
+          tags: [vscode, clipboard]
+      loop: "{{ [vscode_keybindings] if vscode_keybindings is defined else [vscode_user_dir + '/keybindings.json'] + (vscode_personal_profiles | map('regex_replace', '^(.+)$', vscode_user_dir + '/profiles/\\1/keybindings.json') | list) }}"
+      loop_control:
+        loop_var: vscode_profile_keybindings
       tags: [never, vscode, clipboard]
 
     - name: Scope the xremap clipboard rules

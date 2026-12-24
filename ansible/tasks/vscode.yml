@@ -1,19 +1,19 @@
 ---
 - name: Inspect VS Code keybindings file
   ansible.builtin.stat:
-    path: "{{ vscode_keybindings }}"
+    path: "{{ vscode_profile_keybindings }}"
   register: vscode_bindings_file
 
 - name: Verify the existing JSONC file has a standalone opening array
   ansible.builtin.assert:
     that:
-      - (lookup('ansible.builtin.file', vscode_keybindings) | regex_search('(?m)^\\s*\\[\\s*$')) is not none
+      - (lookup('ansible.builtin.file', vscode_profile_keybindings) | regex_search('(?m)^\\s*\\[\\s*$')) is not none
     fail_msg: Open Keyboard Shortcuts (JSON) in VS Code and put the opening array bracket on its own line.
   when: vscode_bindings_file.stat.exists
 
 - name: Initialize a missing VS Code keybindings file
   ansible.builtin.copy:
-    dest: "{{ vscode_keybindings }}"
+    dest: "{{ vscode_profile_keybindings }}"
     content: "[\n]\n"
     mode: '0644'
     force: false
@@ -21,7 +21,7 @@
 
 - name: Merge clipboard shortcuts into VS Code keybindings
   ansible.builtin.blockinfile:
-    path: "{{ vscode_keybindings }}"
+    path: "{{ vscode_profile_keybindings }}"
     insertafter: '^\s*\[\s*$'
     marker: "// {mark} FW16 CLIPBOARD SHORTCUTS"
     block: "{{ lookup('ansible.builtin.file', keyboard_config + '/vscode.keybindings.jsonc') }}"
