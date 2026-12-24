@@ -1,4 +1,10 @@
 keymap:
+  - name: VS Code clipboard shortcuts
+    application:
+      only: [Code, code]
+    remap:
+      Alt_L-c: F13
+      Alt_L-v: F14
   - name: Command-position clipboard outside terminals and VS Code
     application:
       not: {{ xremap_clipboard_apps | to_json }}

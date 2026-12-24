@@ -1,20 +1,20 @@
 {
-    "key": "alt+c",
+    "key": "f13",
     "command": "editor.action.clipboardCopyAction",
-    "when": "editorTextFocus && !terminalFocus"
+    "when": "!terminalFocus"
 },
 {
-    "key": "alt+v",
+    "key": "f14",
     "command": "editor.action.clipboardPasteAction",
-    "when": "editorTextFocus && !terminalFocus"
+    "when": "!terminalFocus"
 },
 {
-    "key": "alt+c",
+    "key": "f13",
     "command": "workbench.action.terminal.copySelection",
     "when": "terminalFocus && terminalTextSelected"
 },
 {
-    "key": "alt+v",
+    "key": "f14",
     "command": "workbench.action.terminal.paste",
     "when": "terminalFocus"
 },
