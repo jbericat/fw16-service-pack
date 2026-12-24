@@ -22,7 +22,7 @@ The backup folder contains eight historical VIA JSON snapshots. The current live
 
 ## Linux shortcut history
 
-The two keyd configurations were recovered from this laptop. The [Wayland xremap notes](xremap-wayland-notes.md) came from the legacy workstation project. The running xremap service currently uses `~/.config/xremap/config.yml`, which maps Left Alt+C/V to Ctrl+C/V. Ghostty and VS Code's integrated terminal need clipboard handling that preserves Ctrl+C as an interrupt. That behavior still needs validation.
+The two keyd configurations were recovered from this laptop. The [Wayland xremap notes](xremap-wayland-notes.md) came from the legacy workstation project. The running xremap service uses `~/.config/xremap/config.yml`. It maps Left Alt+C/V to Ctrl+C/V in ordinary apps and passes those chords through in VS Code. Ghostty rollout is pending.
 
 ## Shortcut inventory
 
@@ -33,8 +33,8 @@ The two keyd configurations were recovered from this laptop. The [Wayland xremap
 | Action | Key or mapping | File or setting | Status and change |
 | --- | --- | --- | --- |
 | Match the Mac's Fn/Ctrl positions | Fn ↔ Ctrl | Keyboard module's VIA layout | Hardware swap and Dymo labels documented. Export the live ANSI layout. |
-| Copy and paste in ordinary GUI apps | Left Alt+C / Left Alt+V → Ctrl+C / Ctrl+V | `~/.config/xremap/config.yml`, loaded by `~/.local/share/systemd/user/xremap.service` | Mapping observed. Paste works in GNOME apps per user report. |
-| Pass clipboard chords to Ghostty and VS Code | Left Alt+C / Left Alt+V | `~/.config/xremap/config.yml` | Proposed. Move only the C/V rules into an app-scoped block that excludes the verified Ghostty and VS Code app IDs. Keep the existing X/Z/A/K/S/B/I/T/F rules in their own block. |
+| Copy and paste in ordinary GUI apps | Left Alt+C / Left Alt+V → Ctrl+C / Ctrl+V | `~/.config/xremap/config.yml`, loaded by `~/.local/share/systemd/user/xremap.service` | Configured outside VS Code. Paste works in GNOME apps per user report. |
+| Pass clipboard chords to Ghostty and VS Code | Left Alt+C / Left Alt+V | `~/.config/xremap/config.yml` | The C/V rules are scoped for VS Code. Ghostty is excluded once its clipboard bindings are installed. Other remaps stay in their own block. |
 | Keep terminal interrupt | Ctrl+C | Shared remapper and terminal keybindings | Acceptance check. Leave the Ctrl+C chord available to the terminal. |
 
 ### GNOME desktop and apps
@@ -64,10 +64,10 @@ Use **Preferences: Open Keyboard Shortcuts (JSON)** in the active VS Code profil
 
 | Action | Key | Command | When | Status |
 | --- | --- | --- | --- | --- |
-| Copy in editor | Left Alt+C | `editor.action.clipboardCopyAction` | `editorTextFocus && !terminalFocus` | Proposed |
-| Paste in editor | Left Alt+V | `editor.action.clipboardPasteAction` | `editorTextFocus && !terminalFocus` | Proposed |
-| Copy terminal selection | Left Alt+C | `workbench.action.terminal.copySelection` | `terminalFocus && terminalTextSelected` | Proposed |
-| Paste into terminal | Left Alt+V | `workbench.action.terminal.paste` | `terminalFocus` | Proposed |
+| Copy in editor | Left Alt+C | `editor.action.clipboardCopyAction` | `editorTextFocus && !terminalFocus` | Applied locally |
+| Paste in editor | Left Alt+V | `editor.action.clipboardPasteAction` | `editorTextFocus && !terminalFocus` | Applied locally |
+| Copy terminal selection | Left Alt+C | `workbench.action.terminal.copySelection` | `terminalFocus && terminalTextSelected` | Applied locally |
+| Paste into terminal | Left Alt+V | `workbench.action.terminal.paste` | `terminalFocus` | Applied locally |
 | Maximize or restore panel | Alt+M | `workbench.action.toggleMaximizedPanel` | Existing user binding | Configured |
 
 VS Code's binding syntax uses `alt+c` and `alt+v`. Confirm that the intended physical key reaches each app after scoping xremap. Test the editor and terminal separately, including terminal Ctrl+C, and recheck paste in a GNOME app.
@@ -80,13 +80,13 @@ VS Code's binding syntax uses `alt+c` and `alt+v`. Confirm that the intended phy
 
 ## Apply the configuration with Ansible
 
-[The workstation playbook](../ansible/workstation.yml) uses `gnome`, `ghostty`, `vscode`, and `xremap` tags. The `clipboard` tag applies the two app bindings first and switches xremap last. Untagged runs apply the existing GNOME setup. Clipboard changes are opt-in.
+[The workstation playbook](../ansible/workstation.yml) uses `gnome`, `ghostty`, `vscode`, and `xremap` tags. The `vscode` tag applies VS Code bindings and updates xremap together. The `clipboard` tag applies both apps before switching xremap. Untagged runs apply the existing GNOME setup. Clipboard changes are opt-in.
 
 ```bash
-ansible-playbook ansible/workstation.yml --tags clipboard --check
-ansible-playbook ansible/workstation.yml --tags clipboard
+ansible-playbook ansible/workstation.yml --tags vscode --check
+ansible-playbook ansible/workstation.yml --tags vscode
 ```
 
-Run as the logged-in desktop user. The clipboard tasks expect an existing Ghostty config, a VS Code user settings directory, and the GNOME-compatible xremap binary at `~/.local/bin/xremap`. The `xremap` tag installs the [systemd user unit](config/xremap.service) in `~/.config/systemd/user/`, enables it at login, and starts it. Ansible reloads systemd when the unit changes and restarts the service when the unit or its watched config changes. Override `vscode_keybindings` for a different VS Code profile. The app tasks merge marked blocks and the xremap task backs up the replaced file. Reload Ghostty after applying.
+Run as the logged-in desktop user. The VS Code tasks expect a VS Code user settings directory and the GNOME-compatible xremap binary at `~/.local/bin/xremap`. The `xremap` tag installs the [systemd user unit](config/xremap.service) in `~/.config/systemd/user/`, enables it at login, and starts it. Ansible reloads systemd when the unit changes and restarts the service when the unit or its watched config changes. Override `vscode_keybindings` for a different VS Code profile. The app tasks merge marked blocks and the xremap task backs up the replaced file. When applying the Ghostty tag or the combined clipboard tag, ensure the Ghostty config exists and reload Ghostty afterward.
 
-The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config](config/xremap.yml) preserves the other Alt shortcuts and lets Ghostty and VS Code receive Alt+C/V directly. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. Use `--tags clipboard` for the first rollout so the exclusions and app shortcuts take effect together.
+The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config template](config/xremap.yml.j2) preserves the other Alt shortcuts and lets VS Code receive Alt+C/V directly. It also excludes Ghostty when Ghostty has the matching clipboard bindings. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. The VS Code rollout passed Ansible syntax checks and a second run reported zero changes. Physical-key testing in the editor and terminal is a separate acceptance check.

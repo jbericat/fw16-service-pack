@@ -1,7 +1,7 @@
 keymap:
   - name: Command-position clipboard outside terminals and VS Code
     application:
-      not: [com.mitchellh.ghostty, ghostty, Code, code]
+      not: {{ xremap_clipboard_apps | to_json }}
     remap:
       Alt_L-c: C-c
       Alt_L-v: C-v

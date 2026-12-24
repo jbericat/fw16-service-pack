@@ -77,4 +77,4 @@
 
     - name: Scope the xremap clipboard rules
       ansible.builtin.import_tasks: tasks/xremap.yml
-      tags: [never, xremap, clipboard]
+      tags: [never, xremap, vscode, clipboard]
