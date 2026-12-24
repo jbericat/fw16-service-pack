@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+POLL_SECONDS=10
+LOW_BATTERY_THRESHOLD=25
+BALANCED_DISPLAY_BRIGHTNESS_PERCENT=60
+POWER_SAVER_DISPLAY_BRIGHTNESS_PERCENT=40
+AC_DISPLAY_BRIGHTNESS_PERCENT=100
+IDLE_DIM_BRIGHTNESS_PERCENT=15
+USER_NAME="desktop-user"
+USER_ID="1000"
+LAST_BRIGHTNESS_PROFILE=""
+LAST_IDLE_DIM_PROFILE=""
+
+find_power_supply_by_type() {
+  local wanted_type="$1"
+
+  for p in /sys/class/power_supply/*; do
+    [ -e "$p/type" ] || continue
+
+    if [ "$(cat "$p/type")" = "$wanted_type" ]; then
+      echo "$p"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+set_profile_if_needed() {
+  local target="$1"
+  local current
+
+  current="$(powerprofilesctl get 2>/dev/null || true)"
+
+  if [ "$current" != "$target" ]; then
+    logger -t fw16-power-profile-auto "Setting power profile to $target"
+    powerprofilesctl set "$target"
+  fi
+}
+
+set_display_brightness_percent_if_needed() {
+  local profile="$1"
+  local percent="$2"
+  local backlight current max target
+
+  case "$profile" in
+    performance|balanced|power-saver)
+      ;;
+    *)
+      LAST_BRIGHTNESS_PROFILE=""
+      return 0
+      ;;
+  esac
+
+  if [ "$LAST_BRIGHTNESS_PROFILE" = "$profile" ]; then
+    return 0
+  fi
+
+  for backlight in /sys/class/backlight/*; do
+    [ -e "$backlight/brightness" ] || continue
+    [ -e "$backlight/max_brightness" ] || continue
+
+    current="$(cat "$backlight/brightness" 2>/dev/null || echo 0)"
+    max="$(cat "$backlight/max_brightness" 2>/dev/null || echo 0)"
+
+    if [ "$max" -le 0 ]; then
+      continue
+    fi
+
+    target=$((max * percent / 100))
+
+    if [ "$current" != "$target" ]; then
+      logger -t fw16-power-profile-auto "Setting ${backlight##*/} brightness to ${percent}% for $profile"
+      echo "$target" > "$backlight/brightness"
+    fi
+  done
+
+  LAST_BRIGHTNESS_PROFILE="$profile"
+}
+
+run_user_gsettings() {
+  runuser -u "$USER_NAME" -- \
+    env XDG_RUNTIME_DIR="/run/user/$USER_ID" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$USER_ID/bus" \
+        gsettings "$@"
+}
+
+set_gnome_idle_dimming_for_profile() {
+  local profile="$1"
+  local target_state
+
+  case "$profile" in
+    balanced|power-saver)
+      target_state="enabled"
+      ;;
+    *)
+      target_state="disabled"
+      ;;
+  esac
+
+  if [ "$LAST_IDLE_DIM_PROFILE" = "$profile" ]; then
+    return 0
+  fi
+
+  if [ "$target_state" = "enabled" ]; then
+    logger -t fw16-power-profile-auto "Enabling GNOME idle dim at ${IDLE_DIM_BRIGHTNESS_PERCENT}% for $profile"
+    run_user_gsettings set org.gnome.settings-daemon.plugins.power idle-brightness "$IDLE_DIM_BRIGHTNESS_PERCENT" || true
+    run_user_gsettings set org.gnome.settings-daemon.plugins.power idle-dim true || true
+  else
+    logger -t fw16-power-profile-auto "Disabling GNOME idle dim for $profile"
+    run_user_gsettings set org.gnome.settings-daemon.plugins.power idle-dim false || true
+  fi
+
+  LAST_IDLE_DIM_PROFILE="$profile"
+}
+
+apply_battery_profile() {
+  local target="$1"
+  local brightness_percent
+
+  set_profile_if_needed "$target"
+
+  case "$target" in
+    power-saver)
+      brightness_percent="$POWER_SAVER_DISPLAY_BRIGHTNESS_PERCENT"
+      ;;
+    *)
+      brightness_percent="$BALANCED_DISPLAY_BRIGHTNESS_PERCENT"
+      ;;
+  esac
+
+  set_display_brightness_percent_if_needed "$target" "$brightness_percent"
+  set_gnome_idle_dimming_for_profile "$target"
+}
+
+choose_profile() {
+  local ac battery ac_online capacity
+
+  ac="$(find_power_supply_by_type Mains || true)"
+  battery="$(find_power_supply_by_type Battery || true)"
+
+  if [ -z "$ac" ]; then
+    logger -t fw16-power-profile-auto "No AC adapter found"
+    return 1
+  fi
+
+  ac_online="$(cat "$ac/online" 2>/dev/null || echo 0)"
+
+  if [ "$ac_online" = "1" ]; then
+    set_profile_if_needed performance
+    set_display_brightness_percent_if_needed performance "$AC_DISPLAY_BRIGHTNESS_PERCENT"
+    set_gnome_idle_dimming_for_profile performance
+    return 0
+  fi
+
+  if [ -n "$battery" ]; then
+    capacity="$(cat "$battery/capacity" 2>/dev/null || echo 100)"
+  else
+    capacity=100
+  fi
+
+  if [ "$capacity" -le "$LOW_BATTERY_THRESHOLD" ]; then
+    apply_battery_profile power-saver
+  else
+    apply_battery_profile balanced
+  fi
+}
+
+# Apply immediately, then keep watching.
+while true; do
+  choose_profile || true
+  sleep "$POLL_SECONDS"
+done

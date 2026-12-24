@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "== Time =="
+date
+
+echo
+echo "== Power profile =="
+powerprofilesctl get || true
+
+echo
+echo "== Battery =="
+upower -i /org/freedesktop/UPower/devices/battery_BAT1 \
+  | sed -n '/state:/p;/energy-rate:/p;/time to empty:/p;/percentage:/p'
+
+echo
+echo "== Display brightness =="
+for backlight in /sys/class/backlight/*; do
+  [ -e "$backlight/brightness" ] || continue
+  name=${backlight##*/}
+  current=$(cat "$backlight/brightness")
+  max=$(cat "$backlight/max_brightness")
+  percent=$((current * 100 / max))
+  printf '%s: %s/%s (%s%%)\n' "$name" "$current" "$max" "$percent"
+done
+
+echo
+echo "== Top CPU processes =="
+ps -eo pid,ppid,comm,%cpu,%mem,args --sort=-%cpu | head -n 20
+
+echo
+echo "== Browser / AI processes =="
+pgrep -a 'chrome|chromium|brave|firefox|codex|node|electron' || true

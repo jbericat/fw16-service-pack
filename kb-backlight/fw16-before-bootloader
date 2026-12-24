@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+QMK_HID=/usr/local/bin/qmk_hid
+
+# Stop idle daemon if available, so it cannot turn lights off again.
+systemctl --user stop fw16-backlight-idle.service >/dev/null 2>&1 || true
+
+# Keyboard + numpad: solid 100%, no breathing.
+"$QMK_HID" --pid 0012 via --backlight-breathing false >/dev/null 2>&1 || true
+"$QMK_HID" --pid 0014 via --backlight-breathing false >/dev/null 2>&1 || true
+"$QMK_HID" --pid 0012 via --backlight 100 >/dev/null 2>&1 || true
+"$QMK_HID" --pid 0014 via --backlight 100 >/dev/null 2>&1 || true
+
+# Give the modules a tiny moment to apply state.
+sleep 0.2

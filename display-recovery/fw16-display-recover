@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUS_DEST="org.gnome.Mutter.DisplayConfig"
+BUS_PATH="/org/gnome/Mutter/DisplayConfig"
+BUS_IFACE="org.gnome.Mutter.DisplayConfig"
+
+log() {
+  logger -t fw16-display-recover "$*"
+  printf '%s\n' "$*"
+}
+
+get_state() {
+  gdbus call --session \
+    --dest "$BUS_DEST" \
+    --object-path "$BUS_PATH" \
+    --method "$BUS_IFACE.GetCurrentState"
+}
+
+apply_config() {
+  local serial="$1"
+  local logical_monitors="$2"
+
+  gdbus call --session \
+    --dest "$BUS_DEST" \
+    --object-path "$BUS_PATH" \
+    --method "$BUS_IFACE.ApplyMonitorsConfig" \
+    "$serial" 1 "$logical_monitors" "{'layout-mode': <uint32 1>}"
+}
+
+state=""
+for attempt in 1 2 3 4 5; do
+  if state="$(get_state 2>/dev/null)"; then
+    break
+  fi
+  sleep 2
+done
+
+if [[ -z "$state" ]]; then
+  log "could not read GNOME DisplayConfig state"
+  exit 1
+fi
+
+serial="${state#"(uint32 "}"
+serial="${serial%%,*}"
+
+if [[ ! "$serial" =~ ^[0-9]+$ ]]; then
+  log "could not parse DisplayConfig serial"
+  exit 1
+fi
+
+if [[ "$state" == *"'DP-3'"* && "$state" == *"'eDP-1'"* ]]; then
+  log "applying docked recovery layout: DP-3 2560x1440@59.951 + eDP-1 primary 2560x1600@165.000 scale 1.3333333730697632"
+  apply_config "$serial" "[(0, 0, 1.0, 0, false, [('DP-3', '2560x1440@59.951', {})]), (349, 1440, 1.3333333730697632, 0, true, [('eDP-1', '2560x1600@165.000', {})])]"
+elif [[ "$state" == *"'eDP-1'"* ]]; then
+  log "applying internal-only recovery layout: eDP-1 2560x1600@165.000 scale 1.3333333730697632"
+  apply_config "$serial" "[(0, 0, 1.3333333730697632, 0, true, [('eDP-1', '2560x1600@165.000', {})])]"
+else
+  log "no known Framework display connector found"
+  exit 1
+fi

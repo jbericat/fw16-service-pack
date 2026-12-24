@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+/usr/local/sbin/fw16-before-bootloader
+systemctl poweroff

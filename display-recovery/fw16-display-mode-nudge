@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUS_DEST="org.gnome.Mutter.DisplayConfig"
+BUS_PATH="/org/gnome/Mutter/DisplayConfig"
+BUS_IFACE="org.gnome.Mutter.DisplayConfig"
+
+log() {
+  logger -t fw16-display-mode-nudge "$*"
+  printf '%s\n' "$*"
+}
+
+get_serial() {
+  local state serial
+
+  state="$(gdbus call --session \
+    --dest "$BUS_DEST" \
+    --object-path "$BUS_PATH" \
+    --method "$BUS_IFACE.GetCurrentState")"
+
+  serial="${state#"(uint32 "}"
+  serial="${serial%%,*}"
+
+  if [[ ! "$serial" =~ ^[0-9]+$ ]]; then
+    log "could not parse DisplayConfig serial"
+    return 1
+  fi
+
+  printf '%s\n' "$serial"
+}
+
+apply_layout() {
+  local serial="$1"
+  local internal_mode="$2"
+  local logical_monitors
+
+  if gdbus call --session \
+    --dest "$BUS_DEST" \
+    --object-path "$BUS_PATH" \
+    --method "$BUS_IFACE.GetCurrentState" | grep -q "'DP-3'"; then
+    logical_monitors="[(349, 1440, 1.3333333730697632, 0, true, [('eDP-1', '${internal_mode}', {})]), (0, 0, 1.0, 0, false, [('DP-3', '2560x1440@59.951', {})])]"
+  else
+    logical_monitors="[(0, 0, 1.3333333730697632, 0, true, [('eDP-1', '${internal_mode}', {})])]"
+  fi
+
+  gdbus call --session \
+    --dest "$BUS_DEST" \
+    --object-path "$BUS_PATH" \
+    --method "$BUS_IFACE.ApplyMonitorsConfig" \
+    "$serial" 1 "$logical_monitors" "{'layout-mode': <uint32 1>}"
+}
+
+for attempt in 1 2 3 4 5; do
+  if serial="$(get_serial 2>/dev/null)"; then
+    break
+  fi
+  sleep 2
+done
+
+if [[ -z "${serial:-}" ]]; then
+  log "could not read GNOME DisplayConfig state"
+  exit 1
+fi
+
+log "nudging eDP-1 to 60 Hz"
+apply_layout "$serial" "2560x1600@60.002"
+
+sleep 2
+serial="$(get_serial)"
+
+log "restoring eDP-1 to 165 Hz VRR"
+apply_layout "$serial" "2560x1600@165.000+vrr"

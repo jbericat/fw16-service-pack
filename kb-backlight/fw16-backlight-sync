@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG=/etc/default/fw16-backlight
+
+if [ -f "$CONFIG" ]; then
+  # shellcheck disable=SC1090
+  source "$CONFIG"
+fi
+
+BRIGHTNESS="${FW16_BACKLIGHT_BRIGHTNESS:-100}"
+
+QMK_HID=/usr/local/bin/qmk_hid
+
+# Framework Laptop 16 input modules
+KEYBOARD_PID=0012
+NUMPAD_PID=0014
+
+# Retry because USB/QMK devices may appear a bit after systemd starts this service.
+for i in {1..20}; do
+  if "$QMK_HID" -l 2>/dev/null | grep -qE '0012|0014|Keyboard|Numpad'; then
+    break
+  fi
+  sleep 0.5
+done
+
+# Disable breathing if supported; ignore errors on old firmware.
+"$QMK_HID" --pid "$KEYBOARD_PID" via --backlight-breathing false >/dev/null 2>&1 || true
+"$QMK_HID" --pid "$NUMPAD_PID" via --backlight-breathing false >/dev/null 2>&1 || true
+
+# Sync both devices to the same brightness.
+"$QMK_HID" --pid "$KEYBOARD_PID" via --backlight "$BRIGHTNESS"
+"$QMK_HID" --pid "$NUMPAD_PID" via --backlight "$BRIGHTNESS"

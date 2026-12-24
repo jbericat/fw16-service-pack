@@ -1,0 +1,11 @@
+[Unit]
+Description=Sync Framework 16 keyboard and numpad backlight at boot
+After=systemd-udev-trigger.service
+Wants=systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fw16-backlight-sync
+
+[Install]
+WantedBy=multi-user.target

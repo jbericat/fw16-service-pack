@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+QMK_HID=/usr/local/bin/qmk_hid
+
+KEYBOARD_PID=0012
+NUMPAD_PID=0014
+
+# Disable breathing first, then force solid brightness.
+"$QMK_HID" --pid "$KEYBOARD_PID" via --backlight-breathing false >/dev/null 2>&1 || true
+"$QMK_HID" --pid "$NUMPAD_PID" via --backlight-breathing false >/dev/null 2>&1 || true
+
+"$QMK_HID" --pid "$KEYBOARD_PID" via --backlight 100 >/dev/null 2>&1 || true
+"$QMK_HID" --pid "$NUMPAD_PID" via --backlight 100 >/dev/null 2>&1 || true

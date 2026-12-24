@@ -1,0 +1,14 @@
+[Unit]
+Description=Framework 16 keyboard and numpad backlight idle timeout
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/fw16-backlight-idle
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target

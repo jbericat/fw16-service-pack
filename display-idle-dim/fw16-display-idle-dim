@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG="$HOME/.config/fw16-display-idle-dim.env"
+
+if [ -f "$CONFIG" ]; then
+  source "$CONFIG"
+fi
+
+IDLE_SECONDS="${FW16_DISPLAY_DIM_IDLE_SECONDS:-30}"
+POLL_SECONDS="${FW16_DISPLAY_DIM_POLL_SECONDS:-1}"
+ACTIVE_SECONDS="${FW16_DISPLAY_DIM_ACTIVE_SECONDS:-2}"
+
+idle_dim_ms=$((IDLE_SECONDS * 1000))
+active_ms=$((ACTIVE_SECONDS * 1000))
+state="unknown"
+
+get_idle_ms() {
+  gdbus call --session \
+    --dest org.gnome.Mutter.IdleMonitor \
+    --object-path /org/gnome/Mutter/IdleMonitor/Core \
+    --method org.gnome.Mutter.IdleMonitor.GetIdletime \
+    2>/dev/null | sed -n 's/.*uint64 \([0-9]\+\).*/\1/p'
+}
+
+gnome_idle_dim_enabled() {
+  [ "$(gsettings get org.gnome.settings-daemon.plugins.power idle-dim 2>/dev/null || echo false)" = "true" ]
+}
+
+profile_allows_dim() {
+  case "$(powerprofilesctl get 2>/dev/null || true)" in
+    balanced|power-saver)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+set_shell_dimming() {
+  local value="$1"
+
+  gdbus call --session \
+    --dest org.gnome.Shell.Brightness \
+    --object-path /org/gnome/Shell/Brightness \
+    --method org.gnome.Shell.Brightness.SetDimming "$value" >/dev/null 2>&1 || true
+}
+
+cleanup() {
+  set_shell_dimming false
+  exit 0
+}
+
+trap cleanup SIGTERM SIGINT SIGHUP
+
+while true; do
+  idle_ms="$(get_idle_ms)"
+
+  if [ -z "$idle_ms" ]; then
+    if [ "$state" != "undimmed" ]; then
+      set_shell_dimming false
+      state="undimmed"
+    fi
+    sleep "$POLL_SECONDS"
+    continue
+  fi
+
+  allow_dim=false
+  if gnome_idle_dim_enabled && profile_allows_dim; then
+    allow_dim=true
+  fi
+
+  if [ "$state" = "dimmed" ] && [ "$allow_dim" = "true" ] && [ "$idle_ms" -ge "$active_ms" ]; then
+    sleep "$POLL_SECONDS"
+    continue
+  fi
+
+  if [ "$idle_ms" -ge "$idle_dim_ms" ] && [ "$allow_dim" = "true" ]; then
+    if [ "$state" != "dimmed" ]; then
+      set_shell_dimming true
+      echo "dimmed after ${idle_ms}ms idle"
+      state="dimmed"
+    fi
+  else
+    if [ "$state" != "undimmed" ]; then
+      set_shell_dimming false
+      echo "undimmed at ${idle_ms}ms idle"
+      state="undimmed"
+    fi
+  fi
+
+  sleep "$POLL_SECONDS"
+done

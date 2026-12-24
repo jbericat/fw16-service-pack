@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+log() {
+  logger -t fw16-hibernate-wifi "$*"
+}
+
+# The second argument stays suspend-then-hibernate during both stages.
+# SYSTEMD_SLEEP_ACTION identifies the stage actually being performed.
+case "${1:-}/${SYSTEMD_SLEEP_ACTION:-${2:-}}" in
+  pre/hibernate)
+    log "turning Wi-Fi off before hibernate"
+    nmcli radio wifi off || log "failed to turn Wi-Fi off before hibernate"
+    ;;
+  post/hibernate)
+    log "turning Wi-Fi on after hibernate"
+    nmcli radio wifi on || log "failed to turn Wi-Fi on after hibernate"
+    ;;
+  *)
+    exit 0
+    ;;
+esac

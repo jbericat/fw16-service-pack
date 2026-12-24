@@ -1,0 +1,29 @@
+#!/bin/sh
+
+PREREQ=""
+
+prereqs() {
+  echo "$PREREQ"
+}
+
+case "$1" in
+  prereqs)
+    prereqs
+    exit 0
+    ;;
+esac
+
+LOG=/run/fw16-numlock.log
+
+echo "fw16-numlock: start" > "$LOG"
+
+if command -v setleds >/dev/null 2>&1; then
+  # Enable Num Lock, explicitly disable Caps Lock and Scroll Lock.
+  setleds -D +num < /dev/console >> "$LOG" 2>&1 || true
+  setleds +num < /dev/console >> "$LOG" 2>&1 || true
+  echo "fw16-numlock: setleds attempted" >> "$LOG"
+else
+  echo "fw16-numlock: setleds not found" >> "$LOG"
+fi
+
+echo "fw16-numlock: end" >> "$LOG"

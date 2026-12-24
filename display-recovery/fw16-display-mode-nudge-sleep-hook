@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Only nudge after the hibernate stage, not after a short suspend.
+case "${1:-}/${SYSTEMD_SLEEP_ACTION:-${2:-}}" in
+  post/hibernate)
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+
+USER_NAME="desktop-user"
+USER_ID="1000"
+HELPER="/usr/local/sbin/fw16-display-mode-nudge"
+LOG="/tmp/fw16-display-mode-nudge.log"
+
+if [[ ! -x "$HELPER" ]]; then
+  logger -t fw16-display-mode-nudge "missing executable: $HELPER"
+  exit 0
+fi
+
+systemd-run \
+  --unit=fw16-display-mode-nudge \
+  --description="Framework 16 post-hibernate display mode nudge" \
+  --collect \
+  --uid="$USER_NAME" \
+  --setenv=XDG_RUNTIME_DIR="/run/user/$USER_ID" \
+  --setenv=DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$USER_ID/bus" \
+  /usr/bin/bash -lc "sleep 8; printf '\n[%s] post-hibernate display mode nudge\n' \"\$(date --iso-8601=seconds)\" >>'$LOG'; '$HELPER' >>'$LOG' 2>&1" \
+  >/dev/null

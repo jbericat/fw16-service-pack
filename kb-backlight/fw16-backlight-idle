@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG="$HOME/.config/fw16-backlight-idle.env"
+
+if [ -f "$CONFIG" ]; then
+  source "$CONFIG"
+fi
+
+BRIGHTNESS="${FW16_BACKLIGHT_BRIGHTNESS:-100}"
+IDLE_SECONDS="${FW16_BACKLIGHT_IDLE_SECONDS:-10}"
+BREATH_SECONDS="${FW16_BACKLIGHT_BREATH_SECONDS:-19}"
+POLL_SECONDS="${FW16_BACKLIGHT_POLL_SECONDS:-1}"
+
+QMK_HID="$(command -v qmk_hid || true)"
+
+if [ -z "$QMK_HID" ]; then
+  echo "qmk_hid not found in PATH" >&2
+  exit 1
+fi
+
+KEYBOARD_PID="0012"
+NUMPAD_PID="0014"
+
+set_backlight() {
+  local value="$1"
+
+  "$QMK_HID" --pid "$KEYBOARD_PID" via --backlight "$value" >/dev/null 2>&1 || true
+  "$QMK_HID" --pid "$NUMPAD_PID" via --backlight "$value" >/dev/null 2>&1 || true
+}
+
+set_breathing() {
+  local value="$1"
+
+  "$QMK_HID" --pid "$KEYBOARD_PID" via --backlight-breathing "$value" >/dev/null 2>&1 || true
+  "$QMK_HID" --pid "$NUMPAD_PID" via --backlight-breathing "$value" >/dev/null 2>&1 || true
+}
+
+solid_on() {
+  set_breathing false
+  set_backlight "$BRIGHTNESS"
+}
+
+breathing_on() {
+  set_backlight "$BRIGHTNESS"
+  set_breathing true
+}
+
+lights_off() {
+  # Avoid flash: force brightness to 0 while still in breathing mode,
+  # then disable breathing.
+  set_backlight 0
+  sleep 0.08
+  set_breathing false
+  set_backlight 0
+}
+
+shutdown_cleanup() {
+  # This is the important bit for logout/reboot/shutdown:
+  # leave firmware/BIOS/GRUB/LUKS with visible keyboard/numpad lights.
+  set_breathing false
+  set_backlight 100
+  exit 0
+}
+
+trap shutdown_cleanup SIGTERM SIGINT SIGHUP
+
+get_idle_ms() {
+  gdbus call --session \
+    --dest org.gnome.Mutter.IdleMonitor \
+    --object-path /org/gnome/Mutter/IdleMonitor/Core \
+    --method org.gnome.Mutter.IdleMonitor.GetIdletime \
+    2>/dev/null | sed -n 's/.*uint64 \([0-9]\+\).*/\1/p'
+}
+
+idle_breath_ms=$((IDLE_SECONDS * 1000))
+idle_off_ms=$(((IDLE_SECONDS + BREATH_SECONDS) * 1000))
+
+state="unknown"
+
+solid_on
+state="on"
+
+while true; do
+  idle_ms="$(get_idle_ms)"
+
+  if [ -z "$idle_ms" ]; then
+    sleep "$POLL_SECONDS"
+    continue
+  fi
+
+  if [ "$idle_ms" -lt "$idle_breath_ms" ]; then
+    if [ "$state" != "on" ]; then
+      solid_on
+      state="on"
+    fi
+
+  elif [ "$idle_ms" -lt "$idle_off_ms" ]; then
+    if [ "$state" != "breathing" ]; then
+      breathing_on
+      state="breathing"
+    fi
+
+  else
+    if [ "$state" != "off" ]; then
+      lights_off
+      state="off"
+    fi
+  fi
+
+  sleep "$POLL_SECONDS"
+done
