@@ -6,7 +6,7 @@ Recovered Framework Laptop 16 tools and configuration from Ubuntu 26.04 with GNO
 | --- | --- | --- | --- |
 | [Power management](power-mgmt/) | AC and battery profile switching and screen brightness | Installed files recovered | [System services](docs/setup.md#system-services). power-profiles-daemon, sysfs, GNOME |
 | [Keyboard backlight](kb-backlight/) | Keyboard and numpad lighting. Solid when active, breathing after 10 seconds, off after another 20 | Installed files recovered | [Backlight setup](docs/setup.md#keyboard-backlight). qmk_hid, QMK/VIA, Mutter |
-| [Mac keyboard map](mac-kbmap/) | Mac-style modifiers and shortcuts for the four keys left of Space | Two keyd configs recovered. Custom firmware source pending | [Keymap setup](docs/setup.md#mac-keyboard-map). keyd |
+| [Mac keyboard map](mac-kbmap/) | Mac-style modifiers and shortcuts for the four keys left of Space | Two keyd configs and Wayland xremap notes recovered. Custom firmware source pending | [Keymap setup](docs/setup.md#mac-keyboard-map). keyd |
 | [Sleep policy](sleep/) | Lid-close suspend and timed hibernate | Installed drop-ins recovered. Drain and resume need retesting | [Sleep and resume](docs/setup.md#sleep-and-resume). systemd, hibernate support |
 | [Display idle dimming](display-idle-dim/) | Dim on battery profiles and restore on activity | Installed user service recovered | [User services](docs/setup.md#user-services). GNOME/Mutter, power-profiles-daemon |
 | [Display recovery](display-recovery/) | Restore the internal display after hibernate | Installed mode nudge and historical recovery scripts recovered | [Sleep and resume](docs/setup.md#sleep-and-resume). GNOME/Mutter |
