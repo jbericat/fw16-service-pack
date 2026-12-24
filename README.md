@@ -13,5 +13,6 @@ Recovered Framework Laptop 16 tools and configuration from Ubuntu 26.04 with GNO
 | [Hibernate Wi-Fi](hibernate-wifi/) | Toggle Wi-Fi around hibernate | Installed hook recovered | [Sleep and resume](docs/setup.md#sleep-and-resume). NetworkManager |
 | [LUKS Num Lock](luks-numlock/) | Enable Num Lock at the early boot unlock prompt | Both installed hooks recovered | [Initramfs setup](docs/setup.md#luks-num-lock). initramfs-tools, setleds |
 | [Power diagnostics](power-diagnostics/) | Capture battery and system snapshots for comparisons | Snapshot script recovered | [Diagnostics](docs/setup.md#power-diagnostics). Bash, UPower, sysfs |
+| [OpenLogi and pointer settings](openlogi/) | Mac-style MX Master 3S gestures and GNOME mouse and touchpad preferences | OpenLogi profile and desktop settings recovered | [Restore guide](openlogi/README.md#restore). OpenLogi, GNOME |
 
 Track firmware, original Codex session recovery, and rebuild validation in issue #1.
