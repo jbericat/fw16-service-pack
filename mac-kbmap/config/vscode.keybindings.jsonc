@@ -1,0 +1,20 @@
+{
+    "key": "alt+c",
+    "command": "editor.action.clipboardCopyAction",
+    "when": "editorTextFocus && !terminalFocus"
+},
+{
+    "key": "alt+v",
+    "command": "editor.action.clipboardPasteAction",
+    "when": "editorTextFocus && !terminalFocus"
+},
+{
+    "key": "alt+c",
+    "command": "workbench.action.terminal.copySelection",
+    "when": "terminalFocus && terminalTextSelected"
+},
+{
+    "key": "alt+v",
+    "command": "workbench.action.terminal.paste",
+    "when": "terminalFocus"
+},

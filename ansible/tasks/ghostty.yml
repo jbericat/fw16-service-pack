@@ -1,0 +1,7 @@
+---
+- name: Add clipboard shortcuts to Ghostty
+  ansible.builtin.blockinfile:
+    path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/ghostty/config.ghostty"
+    marker: "# {mark} FW16 CLIPBOARD SHORTCUTS"
+    block: "{{ lookup('ansible.builtin.file', keyboard_config + '/ghostty.keybinds') }}"
+    backup: true

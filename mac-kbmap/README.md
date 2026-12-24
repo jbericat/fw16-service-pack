@@ -77,3 +77,16 @@ VS Code's binding syntax uses `alt+c` and `alt+v`. Confirm that the intended phy
 - **Nautilus, GNOME Terminal, Console, and Ptyxis** appear in the older `~/.config/gnome-macos-remap/config.yml`. It includes app-specific navigation, terminal clipboard actions, and interrupt behavior. The running xremap service points to a different file.
 - The [Wayland remapping notes](xremap-wayland-notes.md) from `devops-lab` already describe the shortcut-only copy/paste experiment.
 - The Framework optimization status notes also record a historical Terminator pane-split conflict involving Super+Alt+E/O. Ghostty pane navigation, browser shortcuts, and any extra iTerm2 bindings can be inventoried once the clipboard behavior is verified.
+
+## Apply the configuration with Ansible
+
+[The workstation playbook](../ansible/workstation.yml) uses `gnome`, `ghostty`, `vscode`, and `xremap` tags. The `clipboard` tag applies the two app bindings first and switches xremap last. Untagged runs apply the existing GNOME setup. Clipboard changes are opt-in.
+
+```bash
+ansible-playbook ansible/workstation.yml --tags clipboard --check
+ansible-playbook ansible/workstation.yml --tags clipboard
+```
+
+Run as the logged-in desktop user. The clipboard tasks expect the existing Ghostty config, VS Code user settings directory, and xremap config directory and user service. Override `vscode_keybindings` for a different VS Code profile. The app tasks merge marked blocks and the xremap task backs up the replaced file. Reload Ghostty after applying.
+
+The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config](config/xremap.yml) preserves the other Alt shortcuts and lets Ghostty and VS Code receive Alt+C/V directly. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. Use `--tags clipboard` for the first rollout so the exclusions and app shortcuts take effect together.

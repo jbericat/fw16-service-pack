@@ -1,0 +1,14 @@
+keymap:
+  - name: mac-like copy/paste only
+    remap:
+      Alt_L-c: C-c
+      Alt_L-v: C-v
+      Alt_L-x: C-x
+      Alt_L-z: C-z
+      Alt_L-a: C-a
+      Alt_L-k: C-k
+      Alt_L-s: C-s
+      Alt_L-b: C-b
+      Alt_L-i: C-i
+      Alt_L-t: C-t
+      Alt_L-f: C-f

@@ -1,0 +1,2 @@
+keybind = alt+c=copy_to_clipboard
+keybind = alt+v=paste_from_clipboard

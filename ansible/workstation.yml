@@ -5,6 +5,8 @@
   gather_facts: false
   become: false
 
+  tags: [gnome]
+
   vars:
     arcmenu_uuid: arcmenu@arcmenu.com
     desktop_settings: "{{ playbook_dir }}/../fw16-macos-desktop/gnome-desktop.ini"
@@ -52,3 +54,27 @@
       ansible.builtin.command:
         argv: [gnome-extensions, enable, "{{ arcmenu_uuid }}"]
       when: arcmenu_uuid not in enabled_extensions.stdout_lines
+
+
+- name: Configure Framework 16 keyboard shortcuts by component
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+
+  vars:
+    keyboard_config: "{{ playbook_dir }}/../mac-kbmap/config"
+    vscode_keybindings: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/Code/User/keybindings.json"
+
+  tasks:
+    - name: Configure Ghostty clipboard shortcuts
+      ansible.builtin.import_tasks: tasks/ghostty.yml
+      tags: [never, ghostty, clipboard]
+
+    - name: Configure VS Code clipboard shortcuts
+      ansible.builtin.import_tasks: tasks/vscode.yml
+      tags: [never, vscode, clipboard]
+
+    - name: Scope the xremap clipboard rules
+      ansible.builtin.import_tasks: tasks/xremap.yml
+      tags: [never, xremap, clipboard]
