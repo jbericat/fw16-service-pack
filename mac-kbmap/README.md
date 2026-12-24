@@ -23,3 +23,57 @@ The backup folder contains eight historical VIA JSON snapshots. The current live
 ## Linux shortcut history
 
 The two keyd configurations were recovered from this laptop. The [Wayland xremap notes](xremap-wayland-notes.md) came from the legacy workstation project. The running xremap service currently uses `~/.config/xremap/config.yml`, which maps Left Alt+C/V to Ctrl+C/V. Ghostty and VS Code's integrated terminal need clipboard handling that preserves Ctrl+C as an interrupt. That behavior still needs validation.
+
+## Shortcut inventory
+
+**Left Alt** means the physical key used as Command on the Framework. **Super** means the Linux Super modifier. Working shortcuts reported by the user, settings observed on disk, and proposed changes are marked separately.
+
+### Hardware and shared remapper
+
+| Action | Key or mapping | File or setting | Status and change |
+| --- | --- | --- | --- |
+| Match the Mac's Fn/Ctrl positions | Fn ↔ Ctrl | Keyboard module's VIA layout | Hardware swap and Dymo labels documented. Export the live ANSI layout. |
+| Copy and paste in ordinary GUI apps | Left Alt+C / Left Alt+V → Ctrl+C / Ctrl+V | `~/.config/xremap/config.yml`, loaded by `~/.local/share/systemd/user/xremap.service` | Mapping observed. Paste works in GNOME apps per user report. |
+| Pass clipboard chords to Ghostty and VS Code | Left Alt+C / Left Alt+V | `~/.config/xremap/config.yml` | Proposed. Move only the C/V rules into an app-scoped block that excludes the verified Ghostty and VS Code app IDs. Keep the existing X/Z/A/K/S/B/I/T/F rules in their own block. |
+| Keep terminal interrupt | Ctrl+C | Shared remapper and terminal keybindings | Acceptance check. Leave the Ctrl+C chord available to the terminal. |
+
+### GNOME desktop and apps
+
+| Action | Key | File or setting | Status and change |
+| --- | --- | --- | --- |
+| Clipboard in GNOME apps | Left Alt+C / Left Alt+V | Shared xremap clipboard rules above | Keep existing behavior. Verify copy in the same apps where paste works. |
+| Open Spotlight-style search | Alt+Space | ArcMenu `runner-hotkey` and GNOME `activate-window-menu` in [desktop snapshot](../fw16-macos-desktop/gnome-desktop.ini) | Configured. The GNOME window-menu chord is cleared. |
+| Open overview | Shift+Super+A | GNOME Shell `toggle-overview` in desktop snapshot | Configured. |
+| Switch workspace left or right | Ctrl+Super+Left / Right | GNOME WM `switch-to-workspace-left/right` in desktop snapshot | Configured. The [OpenLogi profile](../openlogi/profile.json) sends these chords from mouse gestures. |
+| Open terminal | Ctrl+Super+T | GNOME media keys `terminal` in desktop snapshot | Configured. |
+| Lock screen | Ctrl+Alt+Q | GNOME media keys `screensaver` in desktop snapshot | Configured. |
+| Open Settings | Menu key | GNOME media keys `control-center` in desktop snapshot | Configured. |
+| Screenshot / clipboard history | Ctrl+Super+X / Ctrl+Super+V | GNOME custom media keys. See [desktop restore notes](../fw16-macos-desktop/README.md) | Configured for Flameshot and CopyQ. Restore manually. |
+
+### Ghostty
+
+| Action | Key | File | Status and change |
+| --- | --- | --- | --- |
+| Copy terminal selection | Left Alt+C | `~/.config/ghostty/config.ghostty` | Proposed. Add `keybind = alt+c=copy_to_clipboard`. |
+| Paste clipboard | Left Alt+V | Same file | Proposed. Add `keybind = alt+v=paste_from_clipboard`. |
+| Interrupt foreground command | Ctrl+C | Same file | Preserve terminal behavior. Test by interrupting a foreground `sleep`. |
+
+### VS Code
+
+Use **Preferences: Open Keyboard Shortcuts (JSON)** in the active VS Code profile. The default profile file is `~/.config/Code/User/keybindings.json`. Merge the following entries with the existing bindings.
+
+| Action | Key | Command | When | Status |
+| --- | --- | --- | --- | --- |
+| Copy in editor | Left Alt+C | `editor.action.clipboardCopyAction` | `editorTextFocus && !terminalFocus` | Proposed |
+| Paste in editor | Left Alt+V | `editor.action.clipboardPasteAction` | `editorTextFocus && !terminalFocus` | Proposed |
+| Copy terminal selection | Left Alt+C | `workbench.action.terminal.copySelection` | `terminalFocus && terminalTextSelected` | Proposed |
+| Paste into terminal | Left Alt+V | `workbench.action.terminal.paste` | `terminalFocus` | Proposed |
+| Maximize or restore panel | Alt+M | `workbench.action.toggleMaximizedPanel` | Existing user binding | Configured |
+
+VS Code's binding syntax uses `alt+c` and `alt+v`. Confirm that the intended physical key reaches each app after scoping xremap. Test the editor and terminal separately, including terminal Ctrl+C, and recheck paste in a GNOME app.
+
+### Other apps and recovered notes
+
+- **Nautilus, GNOME Terminal, Console, and Ptyxis** appear in the older `~/.config/gnome-macos-remap/config.yml`. It includes app-specific navigation, terminal clipboard actions, and interrupt behavior. The running xremap service points to a different file.
+- The [Wayland remapping notes](xremap-wayland-notes.md) from `devops-lab` already describe the shortcut-only copy/paste experiment.
+- The Framework optimization status notes also record a historical Terminator pane-split conflict involving Super+Alt+E/O. Ghostty pane navigation, browser shortcuts, and any extra iTerm2 bindings can be inventoried once the clipboard behavior is verified.
