@@ -2,6 +2,16 @@
 
 The Framework Laptop 16 ANSI keyboard has four keys to the left of Space. The current hardware keymap swaps **Fn and Ctrl** to match Mac muscle memory. The two physical keys have swapped **Dymo labels** so the legends match what the keys do.
 
+## Approved keyboards
+
+| Keyboard | Layout | Use |
+| --- | --- | --- |
+| Framework Laptop 16 built-in keyboard | US ANSI | Linux laptop reference and hardware Fn/Ctrl swap |
+| Mac built-in keyboard | US ANSI | macOS reference for physical layout and shortcuts |
+| Logitech MX Keys Mini | US ANSI | Approved external keyboard for both platforms. Two units, including a spare |
+
+These are the keyboards used to verify layout and shortcut consistency between macOS and Linux. The shared US ANSI layout is the baseline. Verify modifier behavior on each keyboard when testing a shortcut.
+
 ## Installed modules
 
 | Module | USB ID | Reported firmware |
