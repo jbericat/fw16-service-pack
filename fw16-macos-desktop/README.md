@@ -4,7 +4,17 @@
 
 The [settings snapshot](gnome-desktop.ini) also captures the bottom Ubuntu Dock, dark Yaru theme preferences, and the terminal, lock-screen, and Settings shortcuts. Ubuntu Dock uses the Dash to Dock settings path.
 
-## Restore
+## Apply with Ansible
+
+[The workstation playbook](../ansible/workstation.yml) carries forward the local deployment approach from the old Ubuntu/Xfce playbook. It starts with GNOME preferences and ArcMenu. Install ArcMenu first, then run this from the repository root in your logged-in GNOME session as your desktop user.
+
+```bash
+ansible-playbook ansible/workstation.yml
+```
+
+The playbook loads the same preferences as the manual restore below and enables ArcMenu. The application shortcut steps below are manual.
+
+## Restore manually
 
 Install or enable ArcMenu and Ubuntu Dock. Review the snapshot, then load it as your desktop user. The listed keys replace any existing values for those keys.
 

@@ -1,0 +1,54 @@
+---
+- name: Configure the Framework 16 GNOME desktop
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+
+  vars:
+    arcmenu_uuid: arcmenu@arcmenu.com
+    desktop_settings: "{{ playbook_dir }}/../fw16-macos-desktop/gnome-desktop.ini"
+
+  tasks:
+    - name: List installed GNOME extensions
+      ansible.builtin.command: gnome-extensions list
+      register: installed_extensions
+      changed_when: false
+      check_mode: false
+
+    - name: Check that ArcMenu is installed in this GNOME session
+      ansible.builtin.assert:
+        that:
+          - arcmenu_uuid in installed_extensions.stdout_lines
+        fail_msg: Install ArcMenu and run this playbook from your logged-in GNOME session.
+
+    - name: List enabled GNOME extensions
+      ansible.builtin.command: gnome-extensions list --enabled
+      register: enabled_extensions
+      changed_when: false
+      check_mode: false
+
+    - name: Read current GNOME settings
+      ansible.builtin.command: dconf dump /org/gnome/
+      register: desktop_before
+      changed_when: false
+      no_log: true
+
+    - name: Load the saved desktop preferences
+      ansible.builtin.command:
+        argv: [dconf, load, /org/gnome/]
+        stdin: "{{ lookup('ansible.builtin.file', desktop_settings, rstrip=false) }}"
+        stdin_add_newline: false
+      changed_when: false
+      no_log: true
+
+    - name: Check whether desktop preferences changed
+      ansible.builtin.command: dconf dump /org/gnome/
+      register: desktop_after
+      changed_when: desktop_after.stdout != desktop_before.stdout
+      no_log: true
+
+    - name: Enable ArcMenu
+      ansible.builtin.command:
+        argv: [gnome-extensions, enable, "{{ arcmenu_uuid }}"]
+      when: arcmenu_uuid not in enabled_extensions.stdout_lines
