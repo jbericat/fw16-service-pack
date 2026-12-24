@@ -19,7 +19,7 @@
     "when": "terminalFocus"
 },
 {
-    "key": "alt+shift+e",
+    "key": "super+alt+e",
     "command": "workbench.action.terminal.split",
     "when": "terminalFocus"
 },

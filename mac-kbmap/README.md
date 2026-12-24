@@ -68,7 +68,7 @@ Use **Preferences: Open Keyboard Shortcuts (JSON)** in the active VS Code profil
 | Paste in editor | Left Alt+V | `editor.action.clipboardPasteAction` | `!terminalFocus` | Applied locally |
 | Copy terminal selection | Left Alt+C | `workbench.action.terminal.copySelection` | `terminalFocus && terminalTextSelected` | Applied locally |
 | Paste into terminal | Left Alt+V | `workbench.action.terminal.paste` | `terminalFocus` | Applied locally |
-| Split focused terminal | Alt+Shift+E | `workbench.action.terminal.split` | `terminalFocus` | Managed by Ansible |
+| Split focused terminal | Super+Alt+E | `workbench.action.terminal.split` | `terminalFocus` | Managed by Ansible |
 | Maximize or restore panel | Alt+M | `workbench.action.toggleMaximizedPanel` | Default and Personal profiles | Existing Default binding preserved, Personal managed by Ansible |
 
 The direct Alt bindings failed in the local test. xremap recognizes the VS Code window as `code`. Paste via F14 worked after applying the bindings to the Personal profile. Copy via F13 failed. The revised mapping sends Ctrl+Shift+C for Copy, matching the native integrated terminal shortcut. VS Code binds that chord to Copy in the editor as well. Copy and Paste were confirmed working in the Personal profile. Confirm the new route with **Developer: Toggle Keyboard Shortcuts Troubleshooting** if a chord fails. Test the editor and terminal separately, including terminal Ctrl+C, and recheck paste in a GNOME app.
