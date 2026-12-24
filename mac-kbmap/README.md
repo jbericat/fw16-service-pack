@@ -117,6 +117,8 @@ These observations are the source of truth for reproducing the user's Mac behavi
 
 ### VS Code integrated terminal on the Mac
 
+The user observes this deletion behavior in VS Code's integrated terminal and has grown accustomed to it. iTerm2 behaves differently with the same chords. Treat the observed VS Code behavior as the reference for that app and record iTerm2 separately when measured.
+
 | Mac chord | Observed deletion | VS Code shortcut trace |
 | --- | --- | --- |
 | Option+Backspace | Deletes backward to a space in the observed example | Matched `workbench.action.terminal.sendSequence` |
