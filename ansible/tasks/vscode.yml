@@ -27,3 +27,22 @@
     block: "{{ lookup('ansible.builtin.file', keyboard_config + '/vscode.keybindings.jsonc') }}"
     backup: true
   when: vscode_bindings_file.stat.exists or not ansible_check_mode
+
+- name: Add Alt+M panel toggle where the profile has no existing copy
+  vars:
+    bindings: "{{ lookup('ansible.builtin.file', vscode_profile_keybindings) }}"
+    panel_marker: "// BEGIN FW16 PANEL SHORTCUT"
+    panel_binding: '(?s)"key"\s*:\s*"alt\+m"\s*,\s*"command"\s*:\s*"workbench\.action\.toggleMaximizedPanel"'
+  ansible.builtin.blockinfile:
+    path: "{{ vscode_profile_keybindings }}"
+    insertafter: '^\s*\[\s*$'
+    marker: "// {mark} FW16 PANEL SHORTCUT"
+    block: |
+      {
+          "key": "alt+m",
+          "command": "workbench.action.toggleMaximizedPanel"
+      },
+    backup: true
+  when:
+    - vscode_bindings_file.stat.exists or not ansible_check_mode
+    - panel_marker in bindings or (bindings | regex_search(panel_binding)) is none
