@@ -74,6 +74,8 @@
           name: Show CopyQ
           command: copyq show
           binding: '<Super><Alt>v'
+          retired_id: custom1
+          retired_binding: '<Control><Super>v'
       tags: [copyq]
 
 

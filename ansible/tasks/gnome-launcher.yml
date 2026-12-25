@@ -29,9 +29,24 @@
       changed_when: false
       check_mode: false
 
-    - name: Enable the launcher shortcut alongside existing custom shortcuts
+    - name: Inspect the retired launcher for this app
+      vars:
+        retired_schema: "{{ media_keys }}.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/{{ gnome_launcher.retired_id }}/"
+      ansible.builtin.command:
+        argv: [gsettings, get, "{{ retired_schema }}", "{{ item }}"]
+      loop: [command, binding]
+      register: retired_launcher
+      when: gnome_launcher.retired_id is defined
+      changed_when: false
+      check_mode: false
+
+    - name: Register the launcher and retire its old shortcut if it matches
       vars:
         enabled_shortcuts: "{{ gnome_custom_shortcuts.stdout | regex_replace('^@as ', '') | from_yaml }}"
+        retired_path: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/{{ gnome_launcher.retired_id | default('') }}/"
+        retired_values: "{{ retired_launcher.results | selectattr('stdout', 'defined') | map(attribute='stdout') | map('from_yaml') | list }}"
+        retained_shortcuts: "{{ enabled_shortcuts | reject('equalto', retired_path) | list if retired_values == [gnome_launcher.command, gnome_launcher.retired_binding | default('')] else enabled_shortcuts }}"
+        desired_shortcuts: "{{ retained_shortcuts + [shortcut_path] if shortcut_path not in retained_shortcuts else retained_shortcuts }}"
       ansible.builtin.command:
-        argv: [gsettings, set, "{{ media_keys }}", custom-keybindings, "{{ (enabled_shortcuts + [shortcut_path]) | to_json }}"]
-      when: shortcut_path not in enabled_shortcuts
+        argv: [gsettings, set, "{{ media_keys }}", custom-keybindings, "{{ desired_shortcuts | to_json }}"]
+      when: desired_shortcuts != enabled_shortcuts
