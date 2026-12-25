@@ -1,19 +1,20 @@
 # Framework 16 Service Pack
 
-Recovered Framework Laptop 16 tools and configuration from Ubuntu 26.04 with GNOME. Each tool has its own folder.
+A modular collection of Linux services, hardware workarounds, and optional desktop presets for the Framework Laptop 16. The reference machine is a Framework Laptop 16 with an AMD Ryzen 7040 Series processor running Ubuntu 26.04 LTS and GNOME. The modules can be used independently.
 
-| Tool | Purpose | Status | Setup and dependencies |
-| --- | --- | --- | --- |
-| [Power management](power-mgmt/) | AC and battery profile switching and screen brightness | Installed files recovered | [System services](docs/setup.md#system-services). power-profiles-daemon, sysfs, GNOME |
-| [Keyboard backlight](kb-backlight/) | Keyboard and numpad lighting. Solid when active, breathing after 10 seconds, off after another 20 | Installed files recovered | [Backlight setup](docs/setup.md#keyboard-backlight). qmk_hid, QMK/VIA, Mutter |
-| [Mac input map](mac-input-map/README.md) | Mac-style keyboard, mouse, and touchpad behavior | Keyboard layout backups and GNOME pointer settings captured | VIA, Linux remapping, and GNOME pointer preferences |
-| [Sleep policy](sleep/) | Lid-close suspend and timed hibernate | Installed drop-ins recovered. Drain and resume need retesting | [Sleep and resume](docs/setup.md#sleep-and-resume). systemd, hibernate support |
-| [Display idle dimming](display-idle-dim/) | Dim on battery profiles and restore on activity | Installed user service recovered | [User services](docs/setup.md#user-services). GNOME/Mutter, power-profiles-daemon |
-| [Display recovery](display-recovery/) | Restore the internal display after hibernate | Installed mode nudge and historical recovery scripts recovered | [Sleep and resume](docs/setup.md#sleep-and-resume). GNOME/Mutter |
-| [Hibernate Wi-Fi](hibernate-wifi/) | Toggle Wi-Fi around hibernate | Installed hook recovered | [Sleep and resume](docs/setup.md#sleep-and-resume). NetworkManager |
-| [LUKS Num Lock](luks-numlock/) | Enable Num Lock at the early boot unlock prompt | Both installed hooks recovered | [Initramfs setup](docs/setup.md#luks-num-lock). initramfs-tools, setleds |
-| [Power diagnostics](power-diagnostics/) | Capture battery and system snapshots for comparisons | Snapshot script recovered | [Diagnostics](docs/setup.md#power-diagnostics). Bash, UPower, sysfs |
-| [macOS-style GNOME desktop](fw16-macos-desktop/) | Spotlight-style Alt+Space, workspace shortcuts, bottom dock, and theme | Current settings captured | [Restore guide](fw16-macos-desktop/README.md#restore). GNOME, ArcMenu, Ubuntu Dock |
-| [GNOME 3 tweaks](gnome-3-tweaks/) | Classic GNOME Shell tweaks and GNOME extension settings | Current settings captured | [Apply guide](gnome-3-tweaks/README.md). GNOME, dconf |
+| Module | What it provides |
+| --- | --- |
+| [Framework 16 power management](fw16-power-mgmt/README.md) | Power profiles, display brightness and idle dimming, suspend and hibernate policy, resume hooks, and battery diagnostics |
+| [Keyboard backlight](kb-backlight/) | Keyboard and numpad lighting with idle breathing and shutoff, plus boot and shutdown helpers |
+| [Mac input map](mac-input-map/README.md) | Mac-style keyboard shortcuts, keyboard layout references, and GNOME pointer settings |
+| [LUKS Num Lock](docs/setup.md#luks-num-lock) | Turns on Num Lock at the early boot unlock prompt on systems using initramfs-tools |
+| [macOS-style GNOME desktop](fw16-macos-desktop/README.md) | Spotlight-style search, workspace shortcuts, and dock preferences |
+| [GNOME 3 tweaks](gnome-3-tweaks/README.md) | GNOME Shell preferences and extension configuration, including native workspace thumbnail reordering |
 
-Track firmware, original Codex session recovery, and rebuild validation in issue #1.
+## Setup
+
+Start with the module guide and the [setup notes](docs/setup.md). The guides distinguish the laptop's recovered configuration from settings that need review for a new machine.
+
+## Public release
+
+The goal is to share this service pack publicly with the Framework community. Before publishing, review the repository and Git history for machine-specific assumptions and private data, choose a license, and validate installation and recovery on a fresh supported system. The installer should let users select individual modules or install all supported defaults.
