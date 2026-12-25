@@ -8,13 +8,13 @@ Get more out of your Framework Laptop 16 on Linux. Choose how the display and ke
 
 ## Modules
 
-Choose a module in the installer to apply its **Included** features together. **Manual** features have separate setup steps. **Reference** links open layout backups or shortcut guides.
+Choose a module, then keep all **Included** features or select just the ones you want. **Manual** features have separate setup steps. **Reference** links open layout backups or shortcut guides.
 
 | Module | Feature | What it does | Setup |
 | --- | --- | --- | --- |
 | **[Power management](fw16-power-mgmt/README.md)** | [Idle dimming](fw16-power-mgmt/display-idle-dim/) | Dims after 30 seconds in balanced or power-saver mode and brightens on activity. | Included |
 | | [Power diagnostics](fw16-power-mgmt/power-diagnostics/) | Captures battery status, power profile, brightness, and process activity with `power-ai-snapshot`. | Included |
-| | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | GNOME desktop preset |
+| | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | Optional in Power, included in desktop |
 | | [AC and battery profiles](fw16-power-mgmt/power-profiles/) | Uses performance on AC, balanced on battery, and power saver at 25% or below. Sets brightness to 100%, 60%, or 40% respectively. | Manual |
 | | [Boot brightness](fw16-power-mgmt/power-profiles/fw16-screen-brightness-100) | Sets the internal display to full brightness at startup. | Manual |
 | | [Lid and sleep policy](fw16-power-mgmt/sleep/) | Suspends on lid close and hibernates after two hours, including on AC. | Manual |
@@ -56,7 +56,7 @@ bash install.sh --help
 
 ### 2. Check prerequisites
 
-For a first run, try **Power management**. The installer checks dependencies when you apply your selection.
+For a first run, try **Power management**. The installer checks dependencies for your selected features. The list below covers each full module.
 
 - **Power management** requires `powerprofilesctl`, `upower`, `gdbus`, and `gsettings`. Enable GNOME idle dimming for the dimmer to work. Review the [power guide](fw16-power-mgmt/README.md) for account, panel, and hibernation requirements before installing the manual components.
 - **Keyboard backlight** requires `qmk_hid -l` to detect the input modules as your desktop user.
@@ -70,11 +70,23 @@ For a first run, try **Power management**. The installer checks dependencies whe
 bash install.sh
 ```
 
-Press **Space** to select modules and **Enter** to review them. Choose **Yes** to apply. **Select all** includes the four automated modules. Boot, hibernation, and hardware-specific recovery steps are manual.
+1. Use **Space** to select modules or **All installable modules**, then press **Enter**.
+2. Review each module’s checklist. Keep the defaults or press **Space** to toggle individual features. Keyboard backlight has one automatic feature and skips this step.
+3. Check the final selection and choose **Yes** to apply. Cancel exits before installation.
 
-You can also use module names at the command line. A preview lists the selected changes. Adding `--apply` runs them immediately.
+For example, to restore only your Vitals indicators, choose **Power management**, clear both defaults, and select **Vitals sensor preferences**. Install and enable Vitals separately. The **Replace GNOME extension lists** option applies the full saved lists, including Mission WS.
+
+Ghostty and VS Code bindings can be installed independently. Include **xremap** for Command-position clipboard shortcuts and **Bash line editing and history** for the matching shell behavior. Thunar tab navigation and browser shortcuts share the xremap rules. The Thunar launcher is a separate desktop choice.
+
+Run `bash install.sh --help` for module and feature names. Combine either on the command line to preview your selection. Add `--apply` to install it immediately.
 
 ```bash
+# Preview individual features from different modules
+bash install.sh diagnostics ghostty touchpad
+
+# Install just the Vitals sensor preferences
+bash install.sh vitals --apply
+
 # Preview a single module
 bash install.sh fw16-power-mgmt
 
@@ -97,7 +109,7 @@ systemctl --user status fw16-backlight-idle.service
 
 To stop a service and disable it at login, use its unit name. For example, to turn off idle dimming run `systemctl --user disable --now fw16-display-idle-dim.service`.
 
-The installer prints the GNOME backup path before applying the macOS-style input map or desktop. The default backup directory is `~/.local/state/fw16-service-pack/`.
+The installer prints the backup path before changing GNOME settings. The default backup directory is `~/.local/state/fw16-service-pack/`.
 
 ```bash
 # Substitute the backup path printed during installation
@@ -117,7 +129,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ### v1 — Initial release
 
-- Introduced an interactive module checklist and command-line previews for four automated selections.
+- Introduced interactive module and feature checklists with command-line previews.
 - Grouped six power-management components under `fw16-power-mgmt` and documented the system and desktop services separately.
 - Added keyboard and numpad idle lighting, macOS-style input mappings, and a unified GNOME desktop preset.
 - Documented manual setup for early boot Num Lock, power profiles, sleep policy, and resume workarounds.

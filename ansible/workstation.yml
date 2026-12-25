@@ -131,17 +131,17 @@
 
     - name: Configure Ghostty terminal shortcuts
       ansible.builtin.import_tasks: tasks/ghostty.yml
-      tags: [never, ghostty, clipboard, terminal]
+      tags: [never, ghostty-bindings, ghostty, clipboard, terminal]
 
     - name: Configure VS Code clipboard shortcuts for each selected profile
       ansible.builtin.include_tasks:
         file: tasks/vscode.yml
         apply:
-          tags: [vscode, clipboard, terminal]
+          tags: [vscode-bindings, vscode, clipboard, terminal]
       loop: "{{ [vscode_keybindings] if vscode_keybindings is defined else [vscode_user_dir + '/keybindings.json'] + (vscode_personal_profiles | map('regex_replace', '^(.+)$', vscode_user_dir + '/profiles/\\1/keybindings.json') | list) }}"
       loop_control:
         loop_var: vscode_profile_keybindings
-      tags: [never, vscode, clipboard, terminal]
+      tags: [never, vscode-bindings, vscode, clipboard, terminal]
 
     - name: Scope the xremap clipboard rules
       ansible.builtin.import_tasks: tasks/xremap.yml

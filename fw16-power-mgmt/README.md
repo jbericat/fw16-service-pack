@@ -17,7 +17,7 @@ The journal observations are from December 25, 2026, on Ubuntu 26.04 LTS. The in
 
 Use [Vitals](https://github.com/corecoding/Vitals) to watch battery power in watts alongside CPU frequency, CPU usage, memory usage, and Wi-Fi link quality. These five top-bar indicators match the active Vitals 86 configuration on the reference laptop. The sensor menu also has battery and GPU monitoring enabled.
 
-Install Vitals separately. To use these indicators alone, enable Vitals in GNOME Extensions and select them in its menu. To restore them with the rest of the desktop, apply the [macOS-style GNOME desktop preset](../fw16-macos-desktop/README.md). It stores the [sensor settings](../fw16-macos-desktop/preferences/gnome-extensions.ini) alongside the other GNOME extension preferences.
+Install Vitals separately. Enable Vitals in GNOME Extensions. To restore only its sensor preferences, run `bash install.sh vitals --apply` or select Vitals alone under Power management in the checklist. To restore them with the rest of the desktop, apply the [macOS-style GNOME desktop preset](../fw16-macos-desktop/README.md). It stores the [sensor settings](../fw16-macos-desktop/preferences/gnome-extensions.ini) alongside the other GNOME extension preferences.
 
 ## Configuration and recovery
 
