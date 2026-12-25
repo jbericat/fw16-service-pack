@@ -20,7 +20,7 @@ User scripts go in `~/.local/bin/` and units in `~/.config/systemd/user/`. Reloa
 
 ## Keyboard backlight
 
-Select `boot-lighting` for startup or `shutdown-lighting` for the optional `fw16-reboot` and `fw16-poweroff` commands. Normal desktop power actions remain unchanged. The installer places the boot sync and shutdown helpers in `/usr/local/sbin/`, the boot unit in `/etc/systemd/system/`, and its defaults in `/etc/default/fw16-backlight`. The idle helper uses the user-service layout above. The system helpers expect `qmk_hid` in `/usr/local/bin/` and the user helper finds it via PATH. Recover the dependency source and installation instructions for a fresh setup. The keyboard and numpad use PIDs `0012` and `0014` under vendor `32ac`. The 2026 notes record firmware revision 0.31 for both modules and BIOS 04.04.
+Under [Hardware and Firmware](../hardware-firmware/README.md), select `idle-lighting` for the user service, `boot-lighting` for startup or `shutdown-lighting` for the optional `fw16-reboot` and `fw16-poweroff` commands. Normal desktop power actions remain unchanged. The installer places the boot sync and shutdown helpers in `/usr/local/sbin/`, the boot unit in `/etc/systemd/system/`, and its defaults in `/etc/default/fw16-backlight`. The idle helper uses the user-service layout above. The system helpers expect `qmk_hid` in `/usr/local/bin/` and the user helper finds it via PATH. Recover the dependency source and installation instructions for a fresh setup. The keyboard and numpad use PIDs `0012` and `0014` under vendor `32ac`. The 2026 notes record firmware revision 0.31 for both modules and BIOS 04.04.
 
 ## macOS-style input map
 

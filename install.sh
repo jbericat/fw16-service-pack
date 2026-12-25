@@ -3,19 +3,18 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-modules=(hardware-firmware fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop workstation-toolset)
+modules=(hardware-firmware fw16-power-mgmt mac-input-map fw16-macos-desktop workstation-toolset)
 declare -A titles=(
   [fw16-power-mgmt]='Power management'
-  [kb-backlight]='Keyboard backlight'
   [hardware-firmware]='Hardware and Firmware'
   [workstation-toolset]='Linux workstation tools'
   [mac-input-map]='macOS-style input map'
   [fw16-macos-desktop]='macOS-style GNOME desktop'
 )
+lighting=(idle-lighting boot-lighting shutdown-lighting)
 declare -A features=(
   [fw16-power-mgmt]='idle-dim diagnostics profiles boot-brightness sleep display-recovery hibernate-wifi vitals'
-  [kb-backlight]='idle-lighting boot-lighting shutdown-lighting'
-  [hardware-firmware]='driver-snapshot panel-replay touchpad-recovery numlock'
+  [hardware-firmware]="driver-snapshot panel-replay touchpad-recovery numlock ${lighting[*]}"
   [workstation-toolset]='bash-customs apt-packages starship ghostty-style copyq-settings flameshot-settings openlogi insync bitwarden-desktop'
   [mac-input-map]='readline ghostty vscode xremap mouse touchpad'
   [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions'
@@ -36,15 +35,15 @@ declare -A labels=(
   [sleep]='Lid and sleep policy'
   [display-recovery]='Display recovery'
   [hibernate-wifi]='Hibernate Wi-Fi recovery'
-  [boot-lighting]='Boot lighting sync'
-  [shutdown-lighting]='Shutdown lighting helpers'
+  [boot-lighting]='Keyboard boot backlight'
+  [shutdown-lighting]='Shutdown backlight'
   [numlock]='LUKS Num Keypad'
   [driver-snapshot]='Driver diagnostics'
   [panel-replay]='Disable PSR/Replay (GRUB)'
   [touchpad-recovery]='Touchpad recovery at boot'
   [diagnostics]='Power diagnostics'
   [vitals]='Vitals sensor preferences'
-  [idle-lighting]='Keyboard and numpad idle lighting'
+  [idle-lighting]='Keyboard idle backlight'
   [readline]='Bash line editing and history'
   [ghostty]='Ghostty keybindings'
   [vscode]='VS Code keybindings'
@@ -138,14 +137,14 @@ for argument in "$@"; do
     --all|all)
       for module in "${modules[@]}"; do
         if [[ $module == hardware-firmware ]]; then
-          selected[driver-snapshot]=1
-          selected[numlock]=1
+          for feature in driver-snapshot numlock "${lighting[@]}"; do selected[$feature]=1; done
         else
           select_module "$module"
         fi
       done
       ;;
     # Preserve the old presets without adding boot changes to existing scripts.
+    kb-backlight) for feature in "${lighting[@]}"; do selected[$feature]=1; done ;;
     luks-numlock) selected[numlock]=1 ;;
     drivers-patches)
       selected[driver-snapshot]=1
@@ -383,7 +382,7 @@ if [[ -v 'selected[idle-dim]' ]]; then
   install_user_unit fw16-power-mgmt/display-idle-dim fw16-display-idle-dim
 fi
 if [[ -v 'selected[idle-lighting]' ]]; then
-  install_user_unit kb-backlight fw16-backlight-idle
+  install_user_unit hardware-firmware/kb-backlight fw16-backlight-idle
 fi
 if (( ${#tags[@]} )); then
   tag_list=$(IFS=,; printf '%s' "${tags[*]}")

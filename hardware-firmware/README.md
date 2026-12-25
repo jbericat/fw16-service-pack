@@ -1,6 +1,6 @@
 # Hardware and Firmware
 
-Choose hardware diagnostics, two device workarounds and [LUKS Num Keypad](../docs/setup.md#luks-num-keypad) independently. These features configure Linux on the Framework Laptop 16. They do not flash firmware.
+Choose hardware diagnostics, two device workarounds, [keyboard and numpad lighting](../docs/setup.md#keyboard-backlight) and [LUKS Num Keypad](../docs/setup.md#luks-num-keypad) independently. These features configure Linux on the Framework Laptop 16. They do not flash firmware.
 
 | Feature | Installer name | Effect |
 | --- | --- | --- |
@@ -8,8 +8,11 @@ Choose hardware diagnostics, two device workarounds and [LUKS Num Keypad](../doc
 | [Panel Replay and PSR](display-replay.md) | `panel-replay` | Updates GRUB to work around internal display flicker. |
 | [Touchpad recovery](touchpad-i2c-hid/README.md) | `touchpad-recovery` | Enables a boot-time check for the PIXA3854 touchpad. |
 | [LUKS Num Keypad](luks-numlock/) | `numlock` | Adds [setleds](luks-numlock/hooks/) and an [early boot hook](luks-numlock/init-premount/) to enable Num Lock before disk unlock. Rebuilds initramfs. |
+| [Keyboard idle backlight](kb-backlight/fw16-backlight-idle) | `idle-lighting` | Starts a breathing effect, turns off both lights while idle and restores lighting on activity. |
+| [Keyboard boot backlight](kb-backlight/fw16-backlight-sync) | `boot-lighting` | Synchronizes both input modules at startup. |
+| [Shutdown backlight](kb-backlight/fw16-before-bootloader) | `shutdown-lighting` | Adds reboot and power-off helpers for steady lighting before shutdown. |
 
-Run `bash install.sh hardware-firmware` to preview all four features. The legacy names `drivers-patches` and `luks-numlock` still select their original sets.
+Run `bash install.sh hardware-firmware` to preview all seven features. For just the three lighting features, use `bash install.sh kb-backlight --check` to verify access to both input modules through `qmk_hid`. The legacy names `drivers-patches` and `luks-numlock` still select their original sets.
 
 ## Device workarounds
 
@@ -72,7 +75,7 @@ Replace `--check` with `--apply` to install the selected fix. The display option
 
 ## Scope and boundaries
 
-- The global selection includes diagnostics and LUKS Num Keypad. Selecting the entire `hardware-firmware` module explicitly selects both workarounds too.
+- The global selection includes diagnostics, LUKS Num Keypad and all three lighting features. Selecting the entire `hardware-firmware` module explicitly selects both workarounds too.
 - `amdgpu.dcdebugmask` applies to all AMD GPUs on the machine; on this laptop the internal eDP panel is the affected display.
 - The [display recovery](../fw16-power-mgmt/display-recovery/) sleep hook still uses the 60 Hz → 165 Hz VRR nudge after hibernate. That is a separate resume workaround and can be kept alongside these patches.
 - Keep raw kernel logs and diagnostic output local; journal lines can include process identifiers and arguments.

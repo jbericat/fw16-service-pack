@@ -16,6 +16,9 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | | [Panel Replay and PSR](hardware-firmware/display-replay.md) | Adds the Radeon 780M flicker workaround to GRUB. It affects all AMD GPUs and may increase idle power use. | Opt-in · sudo |
 | | [Touchpad recovery](hardware-firmware/touchpad-i2c-hid/README.md) | Enables a boot check that retries the PIXA3854 driver when the touchpad fails to initialize. | Opt-in · sudo |
 | | [LUKS Num Keypad](docs/setup.md#luks-num-keypad) | Rebuilds the initramfs with `setleds` and enables Num Lock before disk unlock. | sudo |
+| | [Keyboard idle backlight](hardware-firmware/kb-backlight/fw16-backlight-idle) | Keyboard and numpad start breathing after 10 idle seconds, go dark about 20 seconds later, and relight on activity. | Included |
+| | [Keyboard boot backlight](hardware-firmware/kb-backlight/fw16-backlight-sync) | Sets both modules to the same brightness at startup. | sudo |
+| | [Shutdown backlight](hardware-firmware/kb-backlight/fw16-before-bootloader) | Adds `fw16-reboot` and `fw16-poweroff` commands that restore steady, full lighting before shutdown. | sudo |
 | **[Power management](fw16-power-mgmt/README.md)** | [Idle dimming](fw16-power-mgmt/display-idle-dim/) | Dims after 30 seconds in balanced or power-saver mode and brightens on activity. | Included |
 | | [Power diagnostics](fw16-power-mgmt/power-diagnostics/) | Captures battery status, power profile, brightness, and process activity with `power-ai-snapshot`. | Included |
 | | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | Included |
@@ -24,9 +27,6 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | | [Lid and sleep policy](fw16-power-mgmt/sleep/) | Suspends on lid close and hibernates after two hours, including on AC. | sudo |
 | | [Display recovery](fw16-power-mgmt/display-recovery/) | Temporarily changes the internal panel refresh rate after hibernation, then restores the original mode. | sudo |
 | | [Wi-Fi recovery](fw16-power-mgmt/hibernate-wifi/) | Turns Wi-Fi off before hibernation and back on after resume. | sudo |
-| **[Keyboard backlight](docs/setup.md#keyboard-backlight)** | [Idle lighting](kb-backlight/fw16-backlight-idle) | Keyboard and numpad start breathing after 10 idle seconds, go dark about 20 seconds later, and relight on activity. | Included |
-| | [Boot sync](kb-backlight/fw16-backlight-sync) | Sets both modules to the same brightness at startup. | sudo |
-| | [Reboot and shutdown](kb-backlight/fw16-before-bootloader) | Adds `fw16-reboot` and `fw16-poweroff` commands that restore steady, full lighting before shutdown. | sudo |
 | **[macOS-style input map](mac-input-map/README.md)** | [GNOME apps and xremap](mac-input-map/keyboard/config/xremap.yml.j2) | Uses Left Alt in the Command position for copy, paste, cut, undo, select all, and save. | Included |
 | | [Bash and Readline](mac-input-map/keyboard/config/readline.inputrc) | Searches history by typed prefix and moves or deletes by word or space-delimited chunk. | Included |
 | | [Ghostty](mac-input-map/keyboard/config/ghostty.keybinds) | Copies and pastes, switches tabs, splits panes, and moves focus in four directions. | Included |
@@ -70,8 +70,8 @@ bash install.sh --help
 For a first run, try `bash install.sh --check diagnostics driver-snapshot`. The installer checks dependencies for your selected features. The list below covers each full module.
 
 - **[Hardware and Firmware](hardware-firmware/README.md)** checks hardware and boot tools. LUKS Num Keypad requires `initramfs-tools` and `setleds`. Have a recovery method ready before [rebuilding the boot image](docs/setup.md#luks-num-keypad).
+  - [Keyboard backlight](docs/setup.md#keyboard-backlight) requires `qmk_hid -l` to detect both the keyboard and numpad as your desktop user. Boot and shutdown helpers use `/usr/local/bin/qmk_hid`.
 - **Power management** requires `powerprofilesctl`, `upower`, `gdbus`, and `gsettings`. Enable GNOME idle dimming for the dimmer to work. Review the [power guide](fw16-power-mgmt/README.md) for display mode and hibernation requirements.
-- **Keyboard backlight** requires `qmk_hid -l` to detect both the keyboard and numpad as your desktop user. Boot and shutdown helpers use `/usr/local/bin/qmk_hid`.
 - **macOS-style input map** requires `ansible-playbook`, a GNOME-compatible `~/.local/bin/xremap` executable, `~/.config/ghostty/config.ghostty`, and `~/.config/Code/User/`.
 - **macOS-style GNOME desktop** requires `ansible-playbook`, ArcMenu, and Mission WS. Install optional apps and extensions separately. Review the [extension lists](fw16-macos-desktop/preferences/README.md#extensions) before applying the preset because it replaces your enabled and disabled lists.
 - For **Linux workstation tools**, install apps for preference profiles first and stage missing OpenLogi and Insync packages before selecting the entire module. See the [package and setup guide](workstation-toolset/README.md). Quit CopyQ and Flameshot before changing their preferences.
@@ -157,7 +157,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ### Unreleased
 
-- Grouped driver diagnostics, hardware workarounds and LUKS Num Keypad under Hardware and Firmware.
+- Grouped driver diagnostics, hardware workarounds, LUKS Num Keypad and keyboard backlight under Hardware and Firmware.
 - Added descriptions to the picker and package choices for command-line utilities, OpenLogi, Insync and Bitwarden Desktop.
 - Integrated Linux workstation tools with independent Bash, Starship, Ghostty, CopyQ and Flameshot presets.
 - Added driver diagnostics and optional Panel Replay and touchpad workarounds.

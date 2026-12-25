@@ -31,6 +31,13 @@ class SelectionTests(unittest.TestCase):
         self.assertIn('driver-snapshot', all_features)
         self.assertIn('numlock', all_features)
         hardware = self.preview('hardware-firmware')
+        lights = ('idle-lighting', 'boot-lighting', 'shutdown-lighting')
+        self.assertEqual(self.preview('kb-backlight'), self.preview(*lights))
+        for light in lights:
+            self.assertIn(light, hardware)
+            self.assertIn(light, all_features)
+            self.assertNotIn(light, self.preview('drivers-patches'))
+        self.assertNotIn('(kb-backlight)', help_text)
         self.assertIn('Hardware and Firmware', help_text)
         self.assertIn('LUKS Num Keypad', help_text)
         self.assertIn('numlock', hardware)
