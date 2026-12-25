@@ -24,18 +24,18 @@ declare -A labels=(
   [readline]='Bash line editing and history'
   [ghostty]='Ghostty keybindings'
   [vscode]='VS Code keybindings'
-  [xremap]='xremap shortcuts for apps, Thunar and browsers'
+  [xremap]='xremap app and browser shortcuts'
   [mouse]='Mouse preferences'
   [touchpad]='Touchpad preferences'
   [arcmenu]='ArcMenu and desktop search'
-  [workspaces]='Activities, workspace and tiling shortcuts'
+  [workspaces]='Activities and workspace shortcuts'
   [dock]='Dock, theme and cursor'
   [shortcuts]='Terminal, Settings and lock shortcuts'
   [thunar]='Thunar launcher'
   [copyq]='CopyQ launcher'
   [flameshot]='Flameshot launcher'
-  [preferences]='Desktop, window and Files preferences'
-  [extensions]='Replace GNOME extension lists (includes Mission WS)'
+  [preferences]='Desktop, windows and Files'
+  [extensions]='Replace GNOME extension lists'
 )
 
 fail() {
@@ -63,7 +63,6 @@ usage() {
 }
 
 declare -A selected=()
-interactive=false
 apply=false
 
 full_desktop=false
@@ -77,58 +76,28 @@ select_module() {
   done
 }
 
-checklist() {
-  whiptail --backtitle 'Framework 16 Service Pack' --title "$1" --notags \
-    --separate-output --checklist "$2" 19 76 10 "${@:3}" 3>&1 1>&2 2>&3
-}
-
-choose_features() {
-  local module feature choices state
-  local -a chosen_modules=()
-  local -a entries=(all 'All installable modules' OFF)
-  for module in "${modules[@]}"; do
-    entries+=("$module" "${titles[$module]}" OFF)
-  done
-  choices=$(checklist 'Modules' 'Space selects modules. Enter opens their feature lists.' "${entries[@]}") || exit 0
-  [[ -n "$choices" ]] || exit 0
-  for module in "${modules[@]}"; do
-    if grep -Fxq -e all -e "$module" <<< "$choices"; then
-      chosen_modules+=("$module")
-      select_module "$module"
-    fi
-  done
-
-  # The desktop preset includes Vitals. Offer it under Power when that menu is open.
-  if grep -Fxq -e all -e fw16-power-mgmt <<< "$choices"; then
-    features[fw16-power-mgmt]+=' vitals'
-    features[fw16-macos-desktop]=${features[fw16-macos-desktop]// vitals/}
-  fi
-  for module in "${chosen_modules[@]}"; do
-    entries=()
-    for feature in ${features[$module]}; do
-      state=OFF
-      [[ -v 'selected[$feature]' ]] && state=ON
-      entries+=("$feature" "${labels[$feature]}" "$state")
-    done
-    # The backlight module has only one installable feature.
-    if (( ${#entries[@]} == 3 )); then
-      continue
-    fi
-    choices=$(checklist "${titles[$module]}" 'Space toggles features. Enter continues. Cancel exits.' "${entries[@]}") || exit 0
-    for feature in ${features[$module]}; do
-      unset 'selected[$feature]'
-    done
-    while IFS= read -r feature; do
-      [[ -z "$feature" ]] || selected[$feature]=1
-    done <<< "$choices"
-  done
-}
-
 if (( $# == 0 )); then
-  interactive=true
-  require_commands whiptail
+  require_commands python3
   [[ -t 0 && -t 1 ]] || fail 'Use --all or pass module names when running outside a terminal.'
-  choose_features
+
+  # Keep the CLI and the picker on the same catalog. Vitals is also available
+  # as an optional Power feature, outside that module's default selection.
+  catalog=()
+  for module in "${modules[@]}"; do
+    optional=''
+    if [[ $module == fw16-power-mgmt ]]; then
+      optional=vitals
+    fi
+    catalog+=(--module "${titles[$module]}" "${features[$module]}" "$optional")
+    for feature in ${features[$module]}; do
+      catalog+=(--feature "$feature" "${labels[$feature]}")
+    done
+  done
+  # Keep curses on the terminal and capture only confirmed feature names.
+  choices=$(python3 installer/menu.py "${catalog[@]}" 3>&1 1>&2)
+  [[ -n "$choices" ]] || exit 0
+  mapfile -t picks <<< "$choices"
+  set -- "${picks[@]}" --apply
 fi
 
 for argument in "$@"; do
@@ -173,18 +142,7 @@ done
 if [[ -v 'selected[legacy-preferences]' ]]; then
   plan+=('Legacy GNOME preferences and extension snapshot')
 fi
-if (( ${#plan[@]} == 0 )); then
-  "$interactive" && exit 0
-  fail 'Select at least one module or feature.'
-fi
-if "$interactive"; then
-  if [[ -v 'selected[extensions]' ]]; then
-    plan+=('This replaces your enabled and disabled GNOME extension lists.')
-  fi
-  summary=$(printf '%s\n' "${plan[@]}")
-  whiptail --title 'Apply these features?' --defaultno --yesno "$summary" 19 76 || exit 0
-  apply=true
-fi
+(( ${#plan[@]} )) || fail 'Select at least one module or feature.'
 printf '%s\n' "${plan[@]}"
 "$apply" || exit 0
 

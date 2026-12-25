@@ -50,7 +50,7 @@ Clone the repository using the URL from the **Code** menu, or extract the source
 On Ubuntu, install the checklist and desktop tools if needed.
 
 ```bash
-sudo apt install whiptail dconf-cli
+sudo apt install python3 dconf-cli
 bash install.sh --help
 ```
 
@@ -70,11 +70,12 @@ For a first run, try **Power management**. The installer checks dependencies for
 bash install.sh
 ```
 
-1. Use **Space** to select modules or **All installable modules**, then press **Enter**.
-2. Review each module’s checklist. Keep the defaults or press **Space** to toggle individual features. Keyboard backlight has one automatic feature and skips this step.
-3. Check the final selection and choose **Yes** to apply. Cancel exits before installation.
+1. Use **↑/↓** to browse modules. The **Submodules** pane shows the features for the highlighted module. On terminals narrower than 80 columns, press **Tab** to switch panes.
+2. Press **Space** to toggle a module’s defaults, or **A** to select or clear all features. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
+3. **Next (N)** moves from modules to submodules and then to review. **Prev (P)** takes you back with your choices intact. Scroll through the review with **↑/↓** or **Page Up/Page Down**.
+4. Choose **Install (I)** on the review screen to apply your selections. **Exit (Esc)** cancels at any step.
 
-For example, to restore only your Vitals indicators, choose **Power management**, clear both defaults, and select **Vitals sensor preferences**. Install and enable Vitals separately. The **Replace GNOME extension lists** option applies the full saved lists, including Mission WS.
+For example, highlight **Power management**, press **Tab**, and select **Vitals sensor preferences** to restore only the indicators. Vitals also appears in the desktop preset. Both entries share one selection. Install and enable Vitals separately. **Replace GNOME extension lists** restores the full saved lists, including Mission WS.
 
 Ghostty and VS Code bindings can be installed independently. Include **xremap** for Command-position clipboard shortcuts and **Bash line editing and history** for the matching shell behavior. Thunar tab navigation and browser shortcuts share the xremap rules. The Thunar launcher is a separate desktop choice.
 
