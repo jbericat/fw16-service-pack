@@ -115,6 +115,8 @@ Record these contexts separately before changing GUI bindings. Compare the same 
 
 ### Browser defaults and Thunar tab navigation
 
+Thunar and Nautilus currently use Ctrl+Click for noncontiguous selection. The target is Left Alt+Click in the file managers. Check a scoped mouse remap before changing that behavior.
+
 Finder’s **Show Previous Tab** and **Show Next Tab** App Shortcuts worked with Cmd+Left/Right. Thunar keeps the matching Left Alt+Left/Right rule. Chrome and Firefox use their own tab-navigation defaults on both platforms. This preserves their text and page-history shortcuts.
 
 For web editing, xremap translates Left Alt+U to Ctrl+U in Firefox and Chrome. The remap is browser-scoped. The focused page decides whether Ctrl+U underlines.
