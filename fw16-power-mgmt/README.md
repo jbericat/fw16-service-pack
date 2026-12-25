@@ -13,6 +13,12 @@ This module groups the Framework 16 power, display, and sleep components. Use se
 
 The journal observations are from December 25, 2026, on Ubuntu 26.04 LTS. The installed units, scripts, hooks, and drop-ins listed above matched the repository copies. The automatic profile service needs a separate functional check before it can be treated as active. Its recovered policy sets performance and 100% brightness on AC, balanced and 60% above 25% battery, and power saver and 40% at or below 25%.
 
+## Vitals
+
+Use [Vitals](https://github.com/corecoding/Vitals) to watch battery power in watts alongside CPU frequency, CPU usage, memory usage, and Wi-Fi link quality. These five top-bar indicators match the active Vitals 86 configuration on the reference laptop. The sensor menu also has battery and GPU monitoring enabled.
+
+Install Vitals separately. To use these indicators alone, enable Vitals in GNOME Extensions and select them in its menu. To restore them with the rest of the desktop, apply the [macOS-style GNOME desktop preset](../fw16-macos-desktop/README.md). It stores the [sensor settings](../fw16-macos-desktop/preferences/gnome-extensions.ini) alongside the other GNOME extension preferences.
+
 ## Configuration and recovery
 
 - Review the desktop account and panel configuration in the power-profile and display-recovery helpers before installing them on another laptop. The brightness one-shot expects `amdgpu_bl1`. The mode nudge assumes specific Mutter connector names, modes, and scaling. Install only one display recovery workaround.
