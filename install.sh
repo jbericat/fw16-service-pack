@@ -38,6 +38,13 @@ declare -A labels=(
   [extensions]='Replace GNOME extension lists'
 )
 
+power_manual=(
+  'Profiles and boot brightness'
+  'Lid and sleep policy'
+  'Display recovery'
+  'Hibernate Wi-Fi recovery'
+)
+
 fail() {
   printf '%s\n' "$*" >&2
   exit 1
@@ -59,7 +66,9 @@ usage() {
       printf '  %-16s %s\n' "$feature" "${labels[$feature]}"
     done
   done
-  printf '\nSee docs/setup.md for manual boot and hibernate configuration.\n'
+  printf '\nManual power setup (fw16-power-mgmt/README.md)\n'
+  printf '  %s\n' "${power_manual[@]}"
+  printf '\nSee docs/setup.md for manual boot configuration.\n'
 }
 
 declare -A selected=()
@@ -80,15 +89,16 @@ if (( $# == 0 )); then
   require_commands python3
   [[ -t 0 && -t 1 ]] || fail 'Use --all or pass module names when running outside a terminal.'
 
-  # Keep the CLI and the picker on the same catalog. Vitals is also available
-  # as an optional Power feature, outside that module's default selection.
+  # The picker also exposes the shared Vitals settings under Power.
   catalog=()
   for module in "${modules[@]}"; do
-    optional=''
+    picker_features=${features[$module]}
+    manual=()
     if [[ $module == fw16-power-mgmt ]]; then
-      optional=vitals
+      picker_features+=" vitals"
+      manual=("${power_manual[@]}")
     fi
-    catalog+=(--module "${titles[$module]}" "${features[$module]}" "$optional")
+    catalog+=(--module "${titles[$module]}" "$picker_features" "${manual[@]}")
     for feature in ${features[$module]}; do
       catalog+=(--feature "$feature" "${labels[$feature]}")
     done

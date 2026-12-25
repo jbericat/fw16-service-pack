@@ -71,9 +71,11 @@ bash install.sh
 ```
 
 1. Use **↑/↓** to browse modules. The **Submodules** pane shows the features for the highlighted module. On terminals narrower than 80 columns, press **Tab** to switch panes.
-2. Press **Space** to toggle every feature shown for a module, or **A** to select or clear all features. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
+2. Press **Space** to toggle every installable feature in a module, or **A** to select or clear all features. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
 3. **Next (N)** moves from modules to submodules and then to review. **Prev (P)** takes you back with your choices intact. Scroll through the review with **↑/↓** or **Page Up/Page Down**.
 4. Choose **Install (I)** on the review screen to apply your selections. **Exit (Esc)** cancels at any step.
+
+**Power management** shows six submodules plus Vitals. Power profiles includes boot brightness. Highlight a **Manual** row for the [setup guide](fw16-power-mgmt/README.md). Only rows with checkboxes are included in automatic installation.
 
 For example, highlight **Power management**, press **Tab**, and select **Vitals sensor preferences** to restore only the indicators. Vitals also appears in the desktop preset. Toggling either module updates the shared Vitals selection. The command-line Power preset includes idle dimming and diagnostics. Add `vitals` to include the sensor settings. Install and enable Vitals separately. **Replace GNOME extension lists** restores the full saved lists, including Mission WS.
 
