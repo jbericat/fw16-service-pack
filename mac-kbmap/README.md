@@ -119,10 +119,12 @@ These observations are the source of truth for reproducing the user's Mac behavi
 
 The user observes this deletion behavior in VS Code's integrated terminal and has grown accustomed to it. iTerm2 behaves differently with the same chords. Treat the observed VS Code behavior as the reference for that app and record iTerm2 separately when measured.
 
-| Mac chord | Observed deletion | VS Code shortcut trace |
+| Mac chord | Observed behavior | VS Code shortcut trace |
 | --- | --- | --- |
 | Option+Backspace | Deletes backward to a space in the observed example | Matched `workbench.action.terminal.sendSequence` |
 | Control+Backspace | Stops at punctuation or whitespace in the observed examples | No matching `when` clause |
+| Option+Left / Right | Move backward / forward by whitespace-delimited chunks | Not captured |
+| Control+Left / Right | Move backward / forward by smaller units, stopping at punctuation or whitespace | Not captured |
 
 Record the active shell and the Option binding's `args.text` before reproducing this on Linux. For Control+Backspace, the trace confirms that no VS Code keybinding matched in that context. The terminal input and shell editing binding still need verification.
 
