@@ -48,7 +48,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | System | Lock the screen | Ctrl+Alt+Q | Ctrl+Cmd+Q |
 | System | Open system settings | Menu | TBD |
 | System | Open screenshot tool | Ctrl+Super+X | Cmd+Shift+5 |
-| Clipboard | Open clipboard history | Ctrl+Super+V | TBD |
+| Clipboard | Open clipboard history | Super+Alt+V | TBD |
 | Clipboard | Copy / paste in a text field | Left Alt+C / V | Cmd+C / V |
 | Clipboard | Cut / select all in a text field | Left Alt+X / A | Cmd+X / A |
 | Editing | Undo / redo in a text field | Left Alt+Z / Left Alt+Shift+Z | Cmd+Z / Cmd+Shift+Z |

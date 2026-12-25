@@ -1,0 +1,37 @@
+---
+- name: Configure a GNOME launcher shortcut
+  vars:
+    media_keys: org.gnome.settings-daemon.plugins.media-keys
+    shortcut_path: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/{{ gnome_launcher.id }}/"
+    shortcut_schema: "{{ media_keys }}.custom-keybinding:{{ shortcut_path }}"
+  block:
+    - name: Read current launcher shortcut values
+      ansible.builtin.command:
+        argv: [gsettings, get, "{{ shortcut_schema }}", "{{ item.key }}"]
+      loop:
+        - { key: name, value: "{{ gnome_launcher.name }}" }
+        - { key: command, value: "{{ gnome_launcher.command }}" }
+        - { key: binding, value: "{{ gnome_launcher.binding }}" }
+      register: launcher_current
+      changed_when: false
+      check_mode: false
+
+    - name: Save launcher shortcut values
+      ansible.builtin.command:
+        argv: [gsettings, set, "{{ shortcut_schema }}", "{{ item.item.key }}", "{{ item.item.value | to_json }}"]
+      loop: "{{ launcher_current.results }}"
+      when: (item.stdout | from_yaml) != item.item.value
+
+    - name: Read enabled GNOME custom shortcuts
+      ansible.builtin.command:
+        argv: [gsettings, get, "{{ media_keys }}", custom-keybindings]
+      register: gnome_custom_shortcuts
+      changed_when: false
+      check_mode: false
+
+    - name: Enable the launcher shortcut alongside existing custom shortcuts
+      vars:
+        enabled_shortcuts: "{{ gnome_custom_shortcuts.stdout | regex_replace('^@as ', '') | from_yaml }}"
+      ansible.builtin.command:
+        argv: [gsettings, set, "{{ media_keys }}", custom-keybindings, "{{ (enabled_shortcuts + [shortcut_path]) | to_json }}"]
+      when: shortcut_path not in enabled_shortcuts

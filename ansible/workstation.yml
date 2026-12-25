@@ -57,8 +57,24 @@
 
 
     - name: Configure the GNOME file manager shortcut
-      ansible.builtin.import_tasks: tasks/thunar.yml
+      ansible.builtin.import_tasks: tasks/gnome-launcher.yml
+      vars:
+        gnome_launcher:
+          id: fw16-thunar
+          name: Open Thunar
+          command: thunar
+          binding: '<Super><Alt>space'
       tags: [thunar]
+
+    - name: Configure the GNOME clipboard history shortcut
+      ansible.builtin.import_tasks: tasks/gnome-launcher.yml
+      vars:
+        gnome_launcher:
+          id: workstation-copyq
+          name: Show CopyQ
+          command: copyq show
+          binding: '<Super><Alt>v'
+      tags: [copyq]
 
 
 - name: Configure Framework 16 keyboard shortcuts by component
