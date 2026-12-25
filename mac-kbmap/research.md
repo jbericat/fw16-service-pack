@@ -60,6 +60,8 @@ The two keyd configurations were recovered from this laptop. The [Wayland xremap
 | Open Settings | Menu key | GNOME media keys `control-center` in desktop snapshot | Configured. |
 | Screenshot / clipboard history | Ctrl+Super+X / Ctrl+Super+V | GNOME custom media keys. See [desktop restore notes](../fw16-macos-desktop/README.md) | Configured for Flameshot and CopyQ. Restore manually. |
 
+The workspace chord is Ctrl+Option+Left/Right on macOS and Ctrl+Super+Left/Right on the Framework. Both are user-confirmed. GNOME Mutter's half-tiling shortcuts were already empty. Ubuntu Tiling Assistant still bound Super+Left/Right, so those two entries were removed and the separate keypad tiling bindings were retained. The GNOME Ansible snapshot persists the change. On macOS, the goal is to free Fn+Ctrl+Left/Right. The local Mac change still needs to be done and verified.
+
 ### Ghostty
 
 | Action | Key | File | Status and change |
