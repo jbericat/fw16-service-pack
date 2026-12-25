@@ -1,0 +1,8 @@
+.env
+.env.*
+*.local
+*.cpq
+*.plist
+copyq.conf
+flameshot.ini
+config.toml

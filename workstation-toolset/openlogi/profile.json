@@ -1,0 +1,41 @@
+{
+  "schema_version": 11,
+  "app_settings": {
+    "launch_at_login": true,
+    "capture_mouse_events": true,
+    "smooth_scroll": true,
+    "vertical_scroll_sensitivity": 17,
+    "thumbwheel_sensitivity": 14,
+    "mouse_profile_target": "focused",
+    "animate_desktop_switch": true,
+    "momentum_scrolling": {
+      "enabled": true,
+      "pixels_per_notch": 42,
+      "glide_shape": "smooth",
+      "max_glide_speed": 10000,
+      "glide_ms": 550,
+      "repeat_boost": 200
+    }
+  },
+  "devices": {
+    "MX Keys Mini for Mac": {},
+    "MX Master 3S": {
+      "dpi": 1700,
+      "bindings": {
+        "GestureButton": {
+          "Up": {
+            "CustomShortcut": "Super+Shift+A"
+          },
+          "Down": "ShowActionsRing",
+          "Click": "None",
+          "Right": {
+            "HoldShortcut": "Super+Ctrl+Left"
+          },
+          "Left": {
+            "HoldShortcut": "Super+Ctrl+Right"
+          }
+        }
+      }
+    }
+  }
+}

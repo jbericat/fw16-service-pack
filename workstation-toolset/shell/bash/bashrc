@@ -1,0 +1,25 @@
+# Sourced after the user's own Bash settings.
+[[ $- == *i* ]] || return
+HISTCONTROL=ignoreboth
+HISTSIZE=10000000
+HISTFILESIZE=2000000
+shopt -s histappend checkwinsize
+
+for fw16_dir in "$HOME/.cargo/bin" "$HOME/.local/bin"; do
+  case ":$PATH:" in
+    *":$fw16_dir:"*) ;;
+    *) PATH="$fw16_dir:$PATH" ;;
+  esac
+done
+export PATH
+fw16_dir="$(dirname -- "${BASH_SOURCE[0]}")"
+source "$fw16_dir/aliases.bash"
+if command -v kubectl >/dev/null; then
+  source "$fw16_dir/functions.bash"
+  source <(kubectl completion bash)
+  complete -o default -F __start_kubectl k
+fi
+unset fw16_dir
+if [[ -r ~/.fzf.bash ]] && ! declare -F __fzf_select__ >/dev/null; then
+  source ~/.fzf.bash
+fi

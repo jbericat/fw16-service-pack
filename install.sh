@@ -3,12 +3,13 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-modules=(fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop luks-numlock drivers-patches)
+modules=(fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop luks-numlock drivers-patches workstation-toolset)
 declare -A titles=(
   [fw16-power-mgmt]='Power management'
   [kb-backlight]='Keyboard backlight'
   [luks-numlock]='LUKS Num Keypad'
   [drivers-patches]='Driver patches'
+  [workstation-toolset]='Linux workstation tools'
   [mac-input-map]='macOS-style input map'
   [fw16-macos-desktop]='macOS-style GNOME desktop'
 )
@@ -17,10 +18,16 @@ declare -A features=(
   [kb-backlight]='idle-lighting boot-lighting shutdown-lighting'
   [luks-numlock]='numlock'
   [drivers-patches]='driver-snapshot panel-replay touchpad-recovery'
+  [workstation-toolset]='bash-customs starship ghostty-style copyq-settings flameshot-settings'
   [mac-input-map]='readline ghostty vscode xremap mouse touchpad'
   [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions vitals'
 )
 declare -A labels=(
+  [bash-customs]='Bash aliases and kubectl helpers'
+  [starship]='Starship Tokyo Night prompt'
+  [ghostty-style]='Ghostty font and contrast'
+  [copyq-settings]='CopyQ theme and preferences'
+  [flameshot-settings]='Flameshot toolbar and PNGs'
   [idle-dim]='Display idle dimming'
   [profiles]='AC and battery profiles'
   [boot-brightness]='Boot brightness'
@@ -207,10 +214,15 @@ if (( ${#system_picks[@]} )); then
   fi
 fi
 
+tool_picks=()
 tags=()
 needs_backup=false
 for feature in "${!selected[@]}"; do
   if [[ " ${system_picks[*]} " == *" $feature "* ]]; then
+    continue
+  fi
+  if [[ " ${features[workstation-toolset]} " == *" $feature "* ]]; then
+    tool_picks+=("$feature")
     continue
   fi
   case "$feature" in
@@ -223,7 +235,10 @@ for feature in "${!selected[@]}"; do
       grep -ixq '32ac:0012' <<< "$devices" && grep -ixq '32ac:0014' <<< "$devices" || fail 'Verify that qmk_hid can access the Framework input modules.'
       ;;
     ghostty)
-      [[ -f "$HOME/.config/ghostty/config.ghostty" ]] || fail 'Create your Ghostty config first.'
+      if [[ ! -f "$HOME/.config/ghostty/config.ghostty" ]]; then
+        [[ -v 'selected[ghostty-style]' && ${XDG_CONFIG_HOME:-$HOME/.config} == "$HOME/.config" ]] ||
+          fail 'Create ~/.config/ghostty/config.ghostty before applying Ghostty keybindings.'
+      fi
       tags+=(ghostty-bindings)
       ;;
     vscode)
@@ -242,6 +257,10 @@ for feature in "${!selected[@]}"; do
     *) needs_backup=true ;;
   esac
 done
+if (( ${#tool_picks[@]} )); then
+  require_commands python3
+  python3 -I installer/toolset.py check "${tool_picks[@]}"
+fi
 if (( ${#tags[@]} )); then
   require_commands ansible-playbook
 fi
@@ -279,6 +298,10 @@ fi
 
 if (( ${#system_picks[@]} )); then
   sudo /usr/bin/python3 -I installer/system.py "$action" "${system_picks[@]}"
+fi
+
+if (( ${#tool_picks[@]} )); then
+  python3 -I installer/toolset.py install "${tool_picks[@]}"
 fi
 
 install_user_unit() {
