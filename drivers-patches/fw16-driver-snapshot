@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Read-only snapshot of AMD GPU, internal-panel, and touchpad state on Framework 16.
+set -u
+
+card=""
+for candidate in /sys/class/drm/card[0-9]*; do
+  if [ -r "$candidate/device/uevent" ] && grep -qx 'DRIVER=amdgpu' "$candidate/device/uevent"; then
+    card="$candidate"
+    break
+  fi
+done
+
+pci_slot=""
+debug_root=""
+if [ -n "$card" ]; then
+  pci_slot="$(basename "$(readlink -f "$card/device")")"
+  debug_root="/sys/kernel/debug/dri/$pci_slot"
+fi
+
+section() {
+  printf '\n== %s\n' "$1"
+}
+
+kv() {
+  printf '%-32s %s\n' "$1:" "$2"
+}
+
+pkg_version() {
+  version="$(dpkg-query -W -f='${Version}\n' "$1:amd64" 2>/dev/null || true)"
+  if [ -z "$version" ]; then
+    version="$(dpkg-query -W -f='${Version}\n' "$1" 2>/dev/null | head -1 || true)"
+  fi
+  printf '%s' "${version:-unknown}"
+}
+
+section "System"
+kv "kernel" "$(uname -r)"
+kv "ubuntu" "$(. /etc/os-release; printf '%s' "${PRETTY_NAME:-unknown}")"
+kv "mesa (mesa-libgallium)" "$(pkg_version mesa-libgallium)"
+kv "amd firmware" "$(pkg_version linux-firmware-amd-graphics)"
+
+section "GPU"
+if [ -n "$pci_slot" ]; then
+  kv "pci slot" "$pci_slot"
+  kv "device" "$(lspci -nn -s "$pci_slot" | sed 's/^[^ ]* //')"
+  for param in dcdebugmask dcfeaturemask; do
+    if [ -r "/sys/module/amdgpu/parameters/$param" ]; then
+      kv "amdgpu.$param" "$(cat "/sys/module/amdgpu/parameters/$param")"
+    fi
+  done
+else
+  kv "amdgpu" "not found"
+fi
+
+section "Internal panel (GNOME Mutter)"
+mode_line="$(gdbus call --session \
+  --dest org.gnome.Mutter.DisplayConfig \
+  --object-path /org/gnome/Mutter/DisplayConfig \
+  --method org.gnome.Mutter.DisplayConfig.GetCurrentState 2>/dev/null \
+  | python3 -c '
+import re, sys
+s = sys.stdin.read()
+pat = re.compile(r"\('\''([^'\'']+)'\'',\s*\d+,\s*\d+,\s*[\d.]+,\s*[\d.]+,\s*\[[^]]*\],\s*(\{[^}]*\})\)")
+for m in pat.finditer(s):
+    if "'\''is-current'\'': <true>" in m.group(2):
+        vrr = "variable" if "variable" in m.group(2) else "fixed"
+        print("%s  vrr=%s" % (m.group(1), vrr))
+        break
+')"
+kv "current mode" "${mode_line:-unknown}"
+
+section "Panel power features (debugfs)"
+if [ -n "$debug_root" ] && sudo -n test -d "$debug_root/eDP-1" 2>/dev/null; then
+  for name in replay_capability replay_state replay_residency psr_capability psr_state vrr_range; do
+    if sudo -n test -r "$debug_root/eDP-1/$name" 2>/dev/null; then
+      value="$(sudo -n cat "$debug_root/eDP-1/$name" | tr '\n' ' ' | sed 's/  */ /g; s/ $//')"
+      kv "$name" "$value"
+    fi
+  done
+else
+  kv "debugfs" "not readable without sudo -n; run with sudo to inspect PSR/Replay state"
+fi
+
+section "GPU fault events (current boot)"
+journal="$(journalctl -b -k --no-pager 2>/dev/null || true)"
+while IFS='|' read -r label pattern; do
+  count="$(printf '%s\n' "$journal" | grep -cE "$pattern" || true)"
+  kv "$label" "$count"
+done <<'EOF'
+gfxhub page fault|\[gfxhub\] page fault
+ring timeout|ring .* timeout
+device wedged|device wedged
+ring reset succeeded|reset succeeded
+devcoredump|devcoredump
+EOF
+last_event="$(printf '%s\n' "$journal" | grep -E '\[gfxhub\] page fault|device wedged|devcoredump' | tail -1 | cut -c1-120 || true)"
+kv "last event" "${last_event:-none}"
+
+section "Touchpad (I2C-HID)"
+i2c_dev="i2c-PIXA3854:00"
+driver_dir="/sys/bus/i2c/drivers/i2c_hid_acpi"
+if [ -d "/sys/bus/i2c/devices/$i2c_dev" ]; then
+  kv "I2C device" "$i2c_dev present"
+else
+  kv "I2C device" "$i2c_dev missing"
+fi
+if [ -e "$driver_dir/$i2c_dev" ]; then
+  kv "i2c_hid_acpi bound" "yes"
+else
+  kv "i2c_hid_acpi bound" "no"
+fi
+touchpad_ok=false
+for hid_dev in /sys/bus/hid/devices/0018:093A:0274.*; do
+  [ -d "$hid_dev" ] || continue
+  for input_name in "$hid_dev"/input/*/name; do
+    if [ -r "$input_name" ] && grep -q 'Touchpad' "$input_name"; then
+      touchpad_ok=true
+    fi
+  done
+done
+kv "hid-multitouch Touchpad" "$touchpad_ok"
+kv "boot -121 errors" "$(printf '%s\n' "$journal" | grep -cE "i2c_hid_acpi $i2c_dev: (failed to fetch HID descriptor|Failed to fetch the HID Descriptor|failed to change power setting)" || true)"
+
+section "VS Code GPU acceleration"
+argv="$HOME/.vscode/argv.json"
+if [ -f "$argv" ]; then
+  if grep -qE '^\s*"disable-(hardware-acceleration|gpu)"\s*:\s*true' "$argv"; then
+    kv "status" "disabled in $argv"
+  else
+    kv "status" "enabled (default) in $argv"
+  fi
+else
+  kv "status" "no $argv (enabled by default)"
+fi

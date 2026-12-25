@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Framework 16 touchpad I2C-HID (PIXA3854:00 / 093A:0274) status and recovery.
+# Default is read-only. --apply requires root and unbinds/rebinds i2c_hid_acpi.
+set -u
+
+BUS_DRIVER="i2c_hid_acpi"
+I2C_DEV="i2c-PIXA3854:00"
+HID_PREFIX="0018:093A:0274"
+I2C_DRIVER_DIR="/sys/bus/i2c/drivers/$BUS_DRIVER"
+I2C_DEV_DIR="/sys/bus/i2c/devices/$I2C_DEV"
+HID_DEV_DIR="/sys/bus/hid/devices"
+
+usage() {
+  cat <<'EOF'
+Usage: fw16-touchpad-recover [--status|--apply|--help]
+
+  --status  (default) Read-only check of touchpad I2C-HID state.
+  --apply   Rebind i2c-PIXA3854:00 on i2c_hid_acpi if the touchpad is missing.
+            Requires root; briefly drops the touchpad while reprobing.
+EOF
+}
+
+log() {
+  logger -t fw16-touchpad-recover "$*" 2>/dev/null || true
+  printf '%s\n' "$*"
+}
+
+i2c_present() {
+  [ -d "$I2C_DEV_DIR" ]
+}
+
+i2c_bound() {
+  [ -e "$I2C_DRIVER_DIR/$I2C_DEV" ]
+}
+
+hid_touchpad_present() {
+  local hid_dev input_name
+  for hid_dev in "$HID_DEV_DIR"/"$HID_PREFIX".*; do
+    [ -d "$hid_dev" ] || continue
+    [ "$(readlink -f "$hid_dev/driver")" = "/sys/bus/hid/drivers/hid-multitouch" ] || continue
+    for input_name in "$hid_dev"/input/*/name; do
+      if [ -r "$input_name" ] && grep -q 'Touchpad' "$input_name"; then
+        return 0
+      fi
+    done
+  done
+  return 1
+}
+
+boot_descriptor_error() {
+  journalctl -b -k --no-pager 2>/dev/null \
+    | grep -qE "i2c_hid_acpi $I2C_DEV: (failed to fetch HID descriptor|Failed to fetch the HID Descriptor|failed to change power setting)"
+}
+
+yes_no() {
+  if [ "$1" -eq 0 ]; then printf 'yes'; else printf 'no'; fi
+}
+
+status() {
+  local i2c_state=1 bound_state=1 hid_state=1 err_state=1
+  i2c_present && i2c_state=0
+  i2c_bound && bound_state=0
+  hid_touchpad_present && hid_state=0
+  boot_descriptor_error && err_state=0
+
+  printf 'I2C device %s present:        %s\n' "$I2C_DEV" "$(yes_no "$i2c_state")"
+  printf '%s bound:                 %s\n' "$BUS_DRIVER" "$(yes_no "$bound_state")"
+  printf 'hid-multitouch Touchpad:       %s\n' "$(yes_no "$hid_state")"
+  printf 'boot descriptor/power error:   %s\n' "$(yes_no "$err_state")"
+
+  if [ "$bound_state" -eq 0 ] && [ "$hid_state" -eq 0 ]; then
+    printf 'touchpad status:               healthy\n'
+    return 0
+  fi
+  printf 'touchpad status:               missing or not bound\n'
+  return 1
+}
+
+apply() {
+  local attempt
+
+  if [ "$(id -u)" -ne 0 ]; then
+    printf 'root is required for --apply (run with sudo)\n' >&2
+    return 1
+  fi
+
+  if i2c_bound && hid_touchpad_present; then
+    printf 'touchpad healthy; no rebind needed\n'
+    return 0
+  fi
+
+  if ! i2c_present; then
+    log "$I2C_DEV is not on the I2C bus; rebind cannot recover it"
+    return 1
+  fi
+
+  if [ ! -w "$I2C_DRIVER_DIR/bind" ]; then
+    log "$BUS_DRIVER driver interface unavailable"
+    return 1
+  fi
+
+  for attempt in 1 2 3 4 5 6; do
+    if i2c_bound; then
+      printf '%s' "$I2C_DEV" > "$I2C_DRIVER_DIR/unbind" || true
+      sleep 1
+    fi
+    printf '%s' "$I2C_DEV" > "$I2C_DRIVER_DIR/bind" || true
+    sleep 2
+    if i2c_bound && hid_touchpad_present; then
+      log "touchpad recovered via $BUS_DRIVER rebind (attempt $attempt)"
+      return 0
+    fi
+  done
+
+  log "touchpad still missing after 6 $BUS_DRIVER rebind attempts"
+  return 1
+}
+
+case "${1:---status}" in
+  --status) status ;;
+  --apply)  apply ;;
+  --help|-h) usage ;;
+  *)
+    printf 'unknown option: %s\n' "$1" >&2
+    usage >&2
+    exit 2
+    ;;
+esac

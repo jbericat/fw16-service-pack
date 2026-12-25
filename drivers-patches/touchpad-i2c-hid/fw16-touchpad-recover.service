@@ -1,0 +1,14 @@
+[Unit]
+Description=Framework 16 touchpad I2C-HID recovery after boot
+After=systemd-udev-settle.service
+ConditionPathExists=/sys/bus/i2c/devices/i2c-PIXA3854:00
+
+[Service]
+Type=oneshot
+RemainAfterExit=no
+ExecStartPre=/bin/sleep 10
+ExecStart=/usr/local/sbin/fw16-touchpad-recover --apply
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target
