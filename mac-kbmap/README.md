@@ -21,8 +21,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Tabs | Switch to previous / next terminal tab | Left Alt+← / → | Cmd+← / → |
 | Panes | Split right in Ghostty / iTerm2 | Super+Alt+E | Option+Cmd+E |
 | Panes | Split down in Ghostty / iTerm2 | Super+Alt+O | Option+Cmd+O |
-| Panes | Focus the pane above / below | Ctrl+Super+↑ / ↓ | Option+Cmd+↑ / ↓ |
-| Panes | Focus the pane left / right | Super+Alt+← / → | Option+Cmd+← / → |
+| Panes | Focus the pane above / below / left / right | Super+Alt+↑ / ↓ / ← / → | Option+Cmd+↑ / ↓ / ← / → |
 
 ## VS Code
 
@@ -41,6 +40,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Search | Open desktop search | Alt+Space | Cmd+Space |
 | Navigation | Open the application menu | Tap and release Left Super | TBD |
 | Workspaces | Open overview / Mission Control | Shift+Super+A | Ctrl+↑ |
+| Navigation | Move between desktop, Activities, and app grid | Ctrl+Super+↑ / ↓ | TBD |
 | Workspaces | Switch workspace left / right | Ctrl+Super+← / → | Ctrl+Option+← / → |
 | Windows | Tile window to left / right half using arrow keys | Disabled (Super+← / →) | Disabled (Fn+Ctrl+← / →) |
 | System | Open terminal | Ctrl+Super+T | TBD |
