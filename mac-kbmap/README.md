@@ -38,6 +38,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Type | Action | Linux combo | Mac combo |
 | --- | --- | --- | --- |
 | Search | Open desktop search | Alt+Space | Cmd+Space |
+| Navigation | Open the application menu | Tap and release Left Super | TBD |
 | Workspaces | Open overview / Mission Control | Shift+Super+A | Ctrl+↑ |
 | Workspaces | Switch workspace left / right | Ctrl+Super+← / → | Ctrl+Option+← / → |
 | Windows | Tile window to left / right half using arrow keys | Disabled (Super+← / →) | Disabled (Fn+Ctrl+← / →) |

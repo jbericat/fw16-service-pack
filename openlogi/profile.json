@@ -23,7 +23,9 @@
       "dpi": 1700,
       "bindings": {
         "GestureButton": {
-          "Up": "MissionControl",
+          "Up": {
+            "CustomShortcut": "Super+Shift+A"
+          },
           "Down": "ShowActionsRing",
           "Click": "None",
           "Right": {
