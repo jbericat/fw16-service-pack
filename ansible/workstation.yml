@@ -119,7 +119,7 @@
   become: false
 
   vars:
-    keyboard_config: "{{ playbook_dir }}/../mac-kbmap/config"
+    keyboard_config: "{{ playbook_dir }}/../mac-input-map/keyboard/config"
     vscode_user_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/Code/User"
     vscode_storage: "{{ lookup('ansible.builtin.file', vscode_user_dir + '/globalStorage/storage.json', errors='ignore') | default('{}', true) | from_json }}"
     vscode_personal_profiles: "{{ vscode_storage.userDataProfiles | default([]) | selectattr('name', 'equalto', 'Personal') | map(attribute='location') | select('match', '^[a-zA-Z0-9_-]+$') | list }}"

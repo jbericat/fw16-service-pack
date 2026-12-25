@@ -16,9 +16,9 @@ Place the boot sync and shutdown helpers in `/usr/local/sbin/`, the boot unit in
 
 ## Mac keyboard map
 
-The two keyd variants both match all devices. Compare them and choose or scope a single mapping before installing it in `/etc/keyd/`. Verify shortcuts with the internal keyboard and any external keyboard. The [VIA layout backups](../mac-kbmap/layout-backups/) are available. The custom firmware source and flashing procedure still need recovery. The old `desktop-user/kb-map` checkout contained only a starter README.
+The two keyd variants both match all devices. Compare them and choose or scope a single mapping before installing it in `/etc/keyd/`. Verify shortcuts with the internal keyboard and any external keyboard. The [VIA layout backups](../mac-input-map/keyboard/layout-backups/) are available. The custom firmware source and flashing procedure still need recovery. The old `desktop-user/kb-map` checkout contained only a starter README.
 
-The [Ubuntu 24.04 Wayland xremap notes](../mac-kbmap/xremap-wayland-notes.md) were recovered from the local devops-lab checkout. They document an earlier shortcut-only experiment and need validation on Ubuntu 26.04. Test one remapper at a time. Review the historical udev rules before using them because they grant access across input devices.
+The [Ubuntu 24.04 Wayland xremap notes](../mac-input-map/keyboard/xremap-wayland-notes.md) were recovered from the local devops-lab checkout. They document an earlier shortcut-only experiment and need validation on Ubuntu 26.04. Test one remapper at a time. Review the historical udev rules before using them because they grant access across input devices.
 
 The [legacy Ubuntu/Xfce playbook](https://github.com/jbericat/devops-lab/blob/a80cfa41/linux/deploy-ubuntu/custom-workstation.yml) and its desktop settings are a reference for a future workstation bootstrap.
 

@@ -52,13 +52,13 @@ The two keyd configurations were recovered from this laptop. The [Wayland xremap
 | Action | Key | File or setting | Status and change |
 | --- | --- | --- | --- |
 | Clipboard in GNOME apps | Left Alt+C / Left Alt+V | Shared xremap clipboard rules above | Keep existing behavior. Verify copy in the same apps where paste works. |
-| Open Spotlight-style search | Alt+Space | ArcMenu `runner-hotkey` and GNOME `activate-window-menu` in [desktop snapshot](../fw16-macos-desktop/gnome-desktop.ini) | Configured. The GNOME window-menu chord is cleared. |
+| Open Spotlight-style search | Alt+Space | ArcMenu `runner-hotkey` and GNOME `activate-window-menu` in [desktop snapshot](../../fw16-macos-desktop/gnome-desktop.ini) | Configured. The GNOME window-menu chord is cleared. |
 | Open overview | Shift+Super+A | GNOME Shell `toggle-overview` in desktop snapshot | Configured. |
 | Switch workspace left or right | Ctrl+Super+Left / Right | GNOME WM `switch-to-workspace-left/right` in desktop snapshot | Configured. The OpenLogi profile sends these chords from mouse gestures. |
 | Open terminal | Ctrl+Super+T | GNOME media keys `terminal` in desktop snapshot | Configured. |
 | Lock screen | Ctrl+Alt+Q | GNOME media keys `screensaver` in desktop snapshot | Configured. |
 | Open Settings | Menu key | GNOME media keys `control-center` in desktop snapshot | Configured. |
-| Screenshot / clipboard history | Ctrl+Super+X / Ctrl+Super+V | GNOME custom media keys. See [desktop restore notes](../fw16-macos-desktop/README.md) | Configured for Flameshot and CopyQ. Restore manually. |
+| Screenshot / clipboard history | Ctrl+Super+X / Ctrl+Super+V | GNOME custom media keys. See [desktop restore notes](../../fw16-macos-desktop/README.md) | Configured for Flameshot and CopyQ. Restore manually. |
 
 The workspace chord is Ctrl+Option+Left/Right on macOS and Ctrl+Super+Left/Right on the Framework. Both are user-confirmed. GNOME Mutter's half-tiling shortcuts were already empty. Ubuntu Tiling Assistant still bound Super+Left/Right, so those two entries were removed and the separate keypad tiling bindings were retained. The GNOME Ansible snapshot persists the change. On macOS, the goal is to free Fn+Ctrl+Left/Right. The local Mac change still needs to be done and verified.
 
@@ -133,7 +133,7 @@ Fn activates VIA Layer 1. Backspace is at matrix row 5, column 14. Layer 1 was t
 
 ## Apply the configuration with Ansible
 
-[The workstation playbook](../ansible/workstation.yml) uses `gnome`, `ghostty`, `vscode`, and `xremap` tags. The `vscode` tag applies VS Code bindings and updates xremap together. The `clipboard` tag applies both apps before switching xremap. Untagged runs apply the existing GNOME setup. Clipboard changes are opt-in.
+[The workstation playbook](../../ansible/workstation.yml) uses `gnome`, `ghostty`, `vscode`, and `xremap` tags. The `vscode` tag applies VS Code bindings and updates xremap together. The `clipboard` tag applies both apps before switching xremap. Untagged runs apply the existing GNOME setup. Clipboard changes are opt-in.
 
 ```bash
 ansible-playbook ansible/workstation.yml --tags vscode --check

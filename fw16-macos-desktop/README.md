@@ -31,4 +31,4 @@ Open GNOME Settings to recreate these two app shortcuts with the matching apps i
 | Ctrl+Super+X | `flameshot gui` (set the screenshot folder in Flameshot preferences) |
 | Super+Alt+V | `copyq show` |
 
-Test Alt+Space, workspace switching from the keyboard and mouse, and the dock on your monitor layout. The [Mac keyboard map](../mac-kbmap/) and GNOME pointer settings are tracked in their own components.
+Test Alt+Space, workspace switching from the keyboard and mouse, and the dock on your monitor layout. The [Mac input map](../mac-input-map/README.md) covers the keyboard shortcuts and GNOME pointer settings.
