@@ -192,3 +192,29 @@ class BannerTests(unittest.TestCase):
             centers.append([sum(values) / len(values) for values in zip(*frame.bright)])
         self.assertGreater(centers[0][0], centers[1][0])
         self.assertGreater(centers[0][1], centers[1][1])
+
+
+class FooterTests(unittest.TestCase):
+    def test_hints_do_not_intersect_click_targets(self):
+        for width, height in [(46, 10), (78, 24), (80, 24), (82, 24), (112, 30), (150, 38)]:
+            screen = unittest.mock.Mock(encoding='utf-8')
+            screen.getmaxyx.return_value = (height, width)
+            left, top, _, hits = menu.draw(
+                screen, (0, 1, 2, 3), [('Tools', ['ghostty'])], {'ghostty': 'Ghostty'},
+                set(), menu.FEATURES, 0, 0, 0, banner=menu.banner_for(width, height, 'utf-8'))
+            rows = {}
+            for call in screen.addnstr.call_args_list:
+                y, x, text, *_ = call.args
+                if any(key in text for key in ('(Space)', '(Tab)', '(A)', 'MIT License')):
+                    rows[text.strip()] = y
+                    for row, start, end, *_ in hits:
+                        if row == y - top:
+                            self.assertTrue(x + len(text) <= left + start or x >= left + end)
+            self.assertEqual(len(rows), 4)
+            self.assertIn('By Jordi  ·  MIT License', rows)
+
+    def test_input_map_labels(self):
+        help_text = subprocess.check_output(['bash', 'install.sh', '--help'], text=True)
+        self.assertIn('Ghostty keybindings', help_text)
+        self.assertIn('GNOME keybindings', help_text)
+        self.assertNotIn('readline', help_text)

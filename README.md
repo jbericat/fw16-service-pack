@@ -27,9 +27,8 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | | [Lid and sleep policy](fw16-power-mgmt/sleep/) | Suspends on lid close and hibernates after two hours, including on AC. | sudo |
 | | [Display recovery](fw16-power-mgmt/display-recovery/) | Temporarily changes the internal panel refresh rate after hibernation, then restores the original mode. | sudo |
 | | [Wi-Fi recovery](fw16-power-mgmt/hibernate-wifi/) | Turns Wi-Fi off before hibernation and back on after resume. | sudo |
-| **[macOS-style input map](mac-input-map/README.md)** | [GNOME apps and xremap](mac-input-map/keyboard/config/xremap.yml.j2) | Uses Left Alt in the Command position for copy, paste, cut, undo, select all, and save. | Included |
-| | [Bash and Readline](mac-input-map/keyboard/config/readline.inputrc) | Searches history by typed prefix and moves or deletes by word or space-delimited chunk. | Included |
-| | [Ghostty](mac-input-map/keyboard/config/ghostty.keybinds) | Copies and pastes, switches tabs, splits panes, and moves focus in four directions. | Included |
+| **[macOS-style input map](mac-input-map/README.md)** | [GNOME keybindings](mac-input-map/keyboard/config/xremap.yml.j2) | Uses Left Alt in the Command position for copy, paste, cut, undo, select all, and save. | Included |
+| | [Ghostty keybindings](mac-input-map/keyboard/config/ghostty.keybinds) | Configures clipboard, tabs and panes, plus [Bash Readline](mac-input-map/keyboard/config/readline.inputrc) word navigation and prefix history search. | Included |
 | | [VS Code](mac-input-map/keyboard/config/vscode.keybindings.jsonc) | Maps editor and terminal clipboard actions, terminal switching, splits, and command-line navigation. | Included |
 | | Thunar | Switches tabs with **Left Alt+←/→**. | Included |
 | | Firefox and Chrome | Keeps browser tab shortcuts and maps **Left Alt+U** to underline in editors such as Google Docs and Microsoft 365. | Included |
@@ -93,7 +92,7 @@ The animated header adapts to your terminal. For the full [Framework wordmark](h
 
 **Power management** has eight checkboxes. AC and battery profiles and boot brightness can be selected independently. Select Vitals under Power management to restore the sensor preferences. Install and enable Vitals separately.
 
-Ghostty and VS Code bindings can be installed independently. Include **xremap** for Command-position clipboard shortcuts and **Bash line editing and history** for the matching shell behavior. Thunar tab navigation and browser shortcuts share the xremap rules. The Thunar launcher is a separate desktop choice.
+Ghostty and VS Code bindings can be installed independently. Ghostty keybindings include Bash line editing and history in `~/.inputrc`, which also affects other Readline applications. Choose **GNOME keybindings** (`xremap`) for Command-position clipboard shortcuts. Thunar tab navigation and browser shortcuts share the xremap rules. The Thunar launcher is a separate desktop choice.
 
 Run `bash install.sh --help` for module and feature names. Combine either on the command line to preview your selection. Add `--check` to test prerequisites without writing files or `--apply` to install.
 
@@ -172,3 +171,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 - Grouped six power-management components under `fw16-power-mgmt` and documented the system and desktop services separately.
 - Added keyboard and numpad idle lighting, macOS-style input mappings, and a unified GNOME desktop preset.
 - Documented manual setup for early boot Num Lock, power profiles, sleep policy, and resume workarounds.
+
+## Author and license
+
+Created by Jordi. The service pack is available under the [MIT License](LICENSE). Third-party applications and Framework branding retain their respective terms.

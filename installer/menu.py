@@ -104,7 +104,8 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
     padding = 3 if h >= 16 else 2
     first = padding + (3 if h >= 16 else 2) + extra
     footer = h - padding
-    rows = footer - first - (0 if wide else 1)
+    stacked = page != REVIEW and w < 76
+    rows = footer - first - int(stacked)
     below = page != REVIEW and not third and height >= 19
     if below:
         rows -= 5
@@ -150,6 +151,7 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
             warnings.append('initramfs')
         if warnings:
             hint = 'Updates ' + ', '.join(warnings)
+        write(first - 2, max(1, (w - len(hint)) // 2), hint, accent)
     else:
         module_rows = [
             f'{checkbox(group, selected)} {name}'
@@ -171,18 +173,21 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
             description = DETAILS.get(item, labels.get(item, item))
             for n, line in enumerate(textwrap.wrap(description, span - 1, max_lines=rows if third else 4)):
                 write(dy + 1 + n, dx, ' ' + line)
-        if wide:
-            hint = 'Space toggle   Tab switch pane   A all except driver fixes'
-        else:
-            hint = 'Space toggle  Tab pane  A skips fixes'
-    write(first - 2, max(1, (w - len(hint)) // 2), hint, accent)
+        # These labels are informational. Only the navigation buttons get hit targets.
+        legend = ('Toggle (Space)', 'Pane (Tab)', 'All (A)')
+        if w >= 110:
+            legend = ('Toggle (Space)', 'Switch pane (Tab)', 'All except driver fixes (A)')
+        if 76 <= w < 80:
+            legend = ('Set (Space)', 'Pane (Tab)', 'All (A)')
+        x = 2
+        for label in legend:
+            write(footer - int(stacked), x, f' {label} ', active | curses.A_BOLD)
+            x += len(label) + 3
+
+    credit = 'By Jordi  ·  MIT License' if screen.encoding.lower().startswith('utf') else 'By Jordi  |  MIT License'
     count = f'{len(selected)} selected'
-    if page == FEATURES and not selected:
-        count = 'Space selects a feature'
-    if w >= 74:
-        write(footer, 3, count, accent)
-    else:
-        write(footer - 1, 2, count, accent)
+    write(h - 1, 2, credit, accent)
+    write(h - 1, w - len(count) - 2, count, accent)
     buttons = [('Exit (Esc)', 'q')]
     if page != MODULES:
         buttons.append(('Prev (P)', 'p'))
