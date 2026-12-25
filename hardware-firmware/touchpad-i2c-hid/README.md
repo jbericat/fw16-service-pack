@@ -1,6 +1,6 @@
 # Touchpad I2C-HID boot patch
 
-Recover the Framework 16 touchpad when it fails to initialize early in boot. This is part of the [driver patches](../README.md) module.
+Recover the Framework 16 touchpad when it fails to initialize early in boot. This is part of the [Hardware and Firmware](../README.md) module.
 
 ## What was observed
 
@@ -23,8 +23,8 @@ The `Returned feature report did not match the request` line appears on every su
 ## Diagnostics
 
 ```bash
-bash drivers-patches/touchpad-i2c-hid/fw16-touchpad-recover
-bash drivers-patches/fw16-driver-snapshot
+bash hardware-firmware/touchpad-i2c-hid/fw16-touchpad-recover
+bash hardware-firmware/fw16-driver-snapshot
 ```
 
 The first command is read-only and checks four things: the `i2c-PIXA3854:00` device on the I2C bus, the `i2c_hid_acpi` binding, the `hid-multitouch` Touchpad input node, and `-121` descriptor/power errors in the current boot. It exits 0 only when the driver is bound and the Touchpad input node exists.
@@ -34,7 +34,7 @@ The first command is read-only and checks four things: the `i2c-PIXA3854:00` dev
 When the touchpad is missing, reprobing the I2C-HID driver re-runs the ACPI power-on and HID descriptor read:
 
 ```bash
-sudo bash drivers-patches/touchpad-i2c-hid/fw16-touchpad-recover --apply
+sudo bash hardware-firmware/touchpad-i2c-hid/fw16-touchpad-recover --apply
 ```
 
 Equivalent manual commands, if you prefer to run them directly:
@@ -51,9 +51,9 @@ Keep a USB mouse or the keyboard handy: the touchpad drops for about two seconds
 To retry the rebind automatically after boot, install the helper and enable the oneshot unit:
 
 ```bash
-sudo install -m 0755 drivers-patches/touchpad-i2c-hid/fw16-touchpad-recover \
+sudo install -m 0755 hardware-firmware/touchpad-i2c-hid/fw16-touchpad-recover \
   /usr/local/sbin/fw16-touchpad-recover
-sudo install -m 0644 drivers-patches/touchpad-i2c-hid/fw16-touchpad-recover.service \
+sudo install -m 0644 hardware-firmware/touchpad-i2c-hid/fw16-touchpad-recover.service \
   /etc/systemd/system/fw16-touchpad-recover.service
 sudo systemctl daemon-reload
 sudo systemctl enable fw16-touchpad-recover.service

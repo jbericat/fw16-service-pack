@@ -14,12 +14,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = Path('/var/lib/fw16-service-pack')
-DRIVERS = ROOT / 'drivers-patches'
+HARDWARE = ROOT / 'hardware-firmware'
 GRUB_DROPIN = Path('/etc/default/grub.d/99-fw16-amdgpu-dcdebugmask.cfg')
 GRUB_CONFIG = Path('/boot/grub/grub.cfg')
 POWER = ROOT / 'fw16-power-mgmt'
 KEYBOARD = ROOT / 'kb-backlight'
-NUMLOCK = ROOT / 'luks-numlock'
+NUMLOCK = HARDWARE / 'luks-numlock'
 SBIN = Path('/usr/local/sbin')
 UNITS = Path('/etc/systemd/system')
 HOOKS = Path('/usr/lib/systemd/system-sleep')
@@ -38,8 +38,8 @@ def service_files(directory, feature):
 
 
 FILES = {
-    'touchpad-recovery': service_files(DRIVERS / 'touchpad-i2c-hid', 'touchpad-recovery'),
-    'panel-replay': {GRUB_DROPIN: DRIVERS / 'grub.d' / GRUB_DROPIN.name},
+    'touchpad-recovery': service_files(HARDWARE / 'touchpad-i2c-hid', 'touchpad-recovery'),
+    'panel-replay': {GRUB_DROPIN: HARDWARE / 'grub.d' / GRUB_DROPIN.name},
     'profiles': service_files(POWER / 'power-profiles', 'profiles'),
     'boot-brightness': service_files(POWER / 'power-profiles', 'boot-brightness'),
     'sleep': {

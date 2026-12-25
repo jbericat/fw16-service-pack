@@ -1,6 +1,6 @@
 # Display Panel Replay patch
 
-Diagnose intermittent visual miniglitches on the internal eDP panel and apply the AMD display-power workaround. This is part of the [driver patches](README.md) module and does not change the installer, GNOME settings, sleep hooks, or idle dimming in the other modules.
+Diagnose intermittent visual miniglitches on the internal eDP panel and apply the AMD display-power workaround. This is part of the [Hardware and Firmware](README.md) module and does not change the installer, GNOME settings, sleep hooks, or idle dimming in the other modules.
 
 **Reference laptop** — Framework Laptop 16 (Ryzen 7040 Series, Radeon 780M / `Phoenix1`, `1002:15bf`), BOE `0x0bc9` internal panel, Ubuntu 26.04.1 LTS, GNOME on Wayland, Mesa 26.2.4, `linux-firmware` 20260319.
 
@@ -26,7 +26,7 @@ Start with the kernel parameter for the frequent, brief miniglitches. If the dia
 Run the read-only snapshot before and after a change. It prints driver versions, the active mode and VRR state, PSR/Panel Replay capabilities (using `sudo -n` for debugfs when available), and counts of GPU fault events in the current boot. It does not print process command lines.
 
 ```bash
-bash drivers-patches/fw16-driver-snapshot
+bash hardware-firmware/fw16-driver-snapshot
 ```
 
 A `page fault` followed by `ring gfx_0.0.0 timeout` and `device wedged, but recovered through reset` points to an accelerated application. Rare artifacts with no kernel fault lines, while `replay_capability` reports `Driver support: yes`, point to Panel Replay.
@@ -49,7 +49,7 @@ Verify after reboot:
 ```bash
 cat /sys/module/amdgpu/parameters/dcdebugmask          # 1040 (0x410)
 sudo cat /sys/kernel/debug/dri/*/eDP-1/replay_capability
-bash drivers-patches/fw16-driver-snapshot
+bash hardware-firmware/fw16-driver-snapshot
 ```
 
 `replay_capability` should report `Driver support: no`. Classic PSR (`0x10`) and Panel Replay (`0x400`) are both disabled.

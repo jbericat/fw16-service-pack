@@ -12,6 +12,10 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 
 | Module | Feature | What it does | Setup |
 | --- | --- | --- | --- |
+| **[Hardware and Firmware](hardware-firmware/README.md)** | [Driver diagnostics](hardware-firmware/fw16-driver-snapshot) | Installs `fw16-driver-snapshot` to check the GPU, internal panel and touchpad on demand. | Included |
+| | [Panel Replay and PSR](hardware-firmware/display-replay.md) | Adds the Radeon 780M flicker workaround to GRUB. It affects all AMD GPUs and may increase idle power use. | Opt-in · sudo |
+| | [Touchpad recovery](hardware-firmware/touchpad-i2c-hid/README.md) | Enables a boot check that retries the PIXA3854 driver when the touchpad fails to initialize. | Opt-in · sudo |
+| | [LUKS Num Keypad](docs/setup.md#luks-num-keypad) | Rebuilds the initramfs with `setleds` and enables Num Lock before disk unlock. | sudo |
 | **[Power management](fw16-power-mgmt/README.md)** | [Idle dimming](fw16-power-mgmt/display-idle-dim/) | Dims after 30 seconds in balanced or power-saver mode and brightens on activity. | Included |
 | | [Power diagnostics](fw16-power-mgmt/power-diagnostics/) | Captures battery status, power profile, brightness, and process activity with `power-ai-snapshot`. | Included |
 | | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | Included |
@@ -38,11 +42,6 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | | Dock and appearance | Places the dock at the bottom, applies dark Yaru, and sets a 24 px cursor. | Included |
 | | [Desktop preferences](fw16-macos-desktop/preferences/README.md) | Configures window controls, tiling, notifications, fonts, the top bar, and Files. | Included |
 | | [GNOME extensions](fw16-macos-desktop/preferences/README.md#extensions) | Restores desktop extension lists and preferences while preserving Vitals. | Included |
-| **[LUKS Num Keypad](docs/setup.md#luks-num-keypad)** | [Boot image](luks-numlock/hooks/) | Includes `setleds` in the initramfs. | sudo |
-| | [Disk unlock](luks-numlock/init-premount/) | Turns on Num Lock before the encrypted disk prompts for a passphrase. | sudo |
-| **[Driver patches](drivers-patches/README.md)** | [Driver diagnostics](drivers-patches/fw16-driver-snapshot) | Installs `fw16-driver-snapshot` to check the GPU, internal panel and touchpad on demand. | Included |
-| | [Panel Replay and PSR](drivers-patches/display-replay.md) | Adds the Radeon 780M flicker workaround to GRUB. It affects all AMD GPUs and may increase idle power use. | Opt-in · sudo |
-| | [Touchpad recovery](drivers-patches/touchpad-i2c-hid/README.md) | Enables a boot check that retries the PIXA3854 driver when the touchpad fails to initialize. | Opt-in · sudo |
 | **[Linux workstation tools](workstation-toolset/README.md)** | [Shell customs](workstation-toolset/shell/bash/) | Adds aliases, history settings, kubectl completion and the `k ns` helper. | Included |
 | | [Starship](workstation-toolset/shell/starship/) | Enables a Tokyo Night prompt with Kubernetes context and namespace. | Included |
 | | [Ghostty](workstation-toolset/ghostty/appearance.conf) | Applies the terminal font and contrast preferences separately from shortcuts. | Included |
@@ -70,12 +69,11 @@ bash install.sh --help
 
 For a first run, try `bash install.sh --check diagnostics driver-snapshot`. The installer checks dependencies for your selected features. The list below covers each full module.
 
+- **[Hardware and Firmware](hardware-firmware/README.md)** checks hardware and boot tools. LUKS Num Keypad requires `initramfs-tools` and `setleds`. Have a recovery method ready before [rebuilding the boot image](docs/setup.md#luks-num-keypad).
 - **Power management** requires `powerprofilesctl`, `upower`, `gdbus`, and `gsettings`. Enable GNOME idle dimming for the dimmer to work. Review the [power guide](fw16-power-mgmt/README.md) for display mode and hibernation requirements.
 - **Keyboard backlight** requires `qmk_hid -l` to detect both the keyboard and numpad as your desktop user. Boot and shutdown helpers use `/usr/local/bin/qmk_hid`.
 - **macOS-style input map** requires `ansible-playbook`, a GNOME-compatible `~/.local/bin/xremap` executable, `~/.config/ghostty/config.ghostty`, and `~/.config/Code/User/`.
 - **macOS-style GNOME desktop** requires `ansible-playbook`, ArcMenu, and Mission WS. Install optional apps and extensions separately. Review the [extension lists](fw16-macos-desktop/preferences/README.md#extensions) before applying the preset because it replaces your enabled and disabled lists.
-- **LUKS Num Keypad** requires `initramfs-tools` and `setleds`. Have a recovery method available before [rebuilding the boot image](docs/setup.md#luks-num-keypad).
-- **Driver patches** checks for the relevant hardware and boot tools. Read the [driver guide](drivers-patches/README.md) before enabling either workaround.
 - For **Linux workstation tools**, install apps for preference profiles first and stage missing OpenLogi and Insync packages before selecting the entire module. See the [package and setup guide](workstation-toolset/README.md). Quit CopyQ and Flameshot before changing their preferences.
 
 ### 3. Review and apply
@@ -85,7 +83,7 @@ bash install.sh
 ```
 
 1. Use **↑/↓** to browse modules. The **Submodules** pane shows the features for the highlighted module. Hover over a row or navigate with the keyboard to read its description. Details appear on the right at 108 columns or more, or below the lists from 19 rows on narrower terminals. On terminals narrower than 80 columns, press **Tab** to switch panes.
-2. Press **Space** to toggle every installable feature in a module, or **A** to toggle the global selection. **A** and `--all` include boot changes and skip the two driver workarounds. Selecting **Driver patches** directly includes both fixes. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
+2. Press **Space** to toggle every installable feature in a module, or **A** to toggle the global selection. **A** and `--all` include boot changes and skip the two driver workarounds. Selecting **Hardware and Firmware** directly includes both fixes. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
 3. **Next (N)** moves from modules to submodules and then to review. **Prev (P)** takes you back with your choices intact. Scroll through the review with **↑/↓** or **Page Up/Page Down**.
 4. Choose **Install (I)** on the review screen to apply your selections. **Exit (Esc)** cancels at any step.
 
@@ -159,6 +157,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ### Unreleased
 
+- Grouped driver diagnostics, hardware workarounds and LUKS Num Keypad under Hardware and Firmware.
 - Added descriptions to the picker and package choices for command-line utilities, OpenLogi, Insync and Bitwarden Desktop.
 - Integrated Linux workstation tools with independent Bash, Starship, Ghostty, CopyQ and Flameshot presets.
 - Added driver diagnostics and optional Panel Replay and touchpad workarounds.

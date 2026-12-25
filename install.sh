@@ -3,12 +3,11 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-modules=(fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop luks-numlock drivers-patches workstation-toolset)
+modules=(hardware-firmware fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop workstation-toolset)
 declare -A titles=(
   [fw16-power-mgmt]='Power management'
   [kb-backlight]='Keyboard backlight'
-  [luks-numlock]='LUKS Num Keypad'
-  [drivers-patches]='Driver patches'
+  [hardware-firmware]='Hardware and Firmware'
   [workstation-toolset]='Linux workstation tools'
   [mac-input-map]='macOS-style input map'
   [fw16-macos-desktop]='macOS-style GNOME desktop'
@@ -16,8 +15,7 @@ declare -A titles=(
 declare -A features=(
   [fw16-power-mgmt]='idle-dim diagnostics profiles boot-brightness sleep display-recovery hibernate-wifi vitals'
   [kb-backlight]='idle-lighting boot-lighting shutdown-lighting'
-  [luks-numlock]='numlock'
-  [drivers-patches]='driver-snapshot panel-replay touchpad-recovery'
+  [hardware-firmware]='driver-snapshot panel-replay touchpad-recovery numlock'
   [workstation-toolset]='bash-customs apt-packages starship ghostty-style copyq-settings flameshot-settings openlogi insync bitwarden-desktop'
   [mac-input-map]='readline ghostty vscode xremap mouse touchpad'
   [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions'
@@ -40,7 +38,7 @@ declare -A labels=(
   [hibernate-wifi]='Hibernate Wi-Fi recovery'
   [boot-lighting]='Boot lighting sync'
   [shutdown-lighting]='Shutdown lighting helpers'
-  [numlock]='Num Lock in initramfs'
+  [numlock]='LUKS Num Keypad'
   [driver-snapshot]='Driver diagnostics'
   [panel-replay]='Disable PSR/Replay (GRUB)'
   [touchpad-recovery]='Touchpad recovery at boot'
@@ -139,12 +137,19 @@ for argument in "$@"; do
     --uninstall) action=uninstall ;;
     --all|all)
       for module in "${modules[@]}"; do
-        if [[ $module == drivers-patches ]]; then
+        if [[ $module == hardware-firmware ]]; then
           selected[driver-snapshot]=1
+          selected[numlock]=1
         else
           select_module "$module"
         fi
       done
+      ;;
+    # Preserve the old presets without adding boot changes to existing scripts.
+    luks-numlock) selected[numlock]=1 ;;
+    drivers-patches)
+      selected[driver-snapshot]=1
+      for feature in "${opt_in[@]}"; do selected[$feature]=1; done
       ;;
     gnome-3-tweaks) selected[legacy-preferences]=1 ;;
     *)
@@ -369,7 +374,7 @@ install_user_unit() {
 }
 
 if [[ -v 'selected[driver-snapshot]' ]]; then
-  install -D -C -m 0755 --backup=numbered drivers-patches/fw16-driver-snapshot "$HOME/.local/bin/fw16-driver-snapshot"
+  install -D -C -m 0755 --backup=numbered hardware-firmware/fw16-driver-snapshot "$HOME/.local/bin/fw16-driver-snapshot"
 fi
 if [[ -v 'selected[diagnostics]' ]]; then
   install -D -C -m 0755 --backup=numbered fw16-power-mgmt/power-diagnostics/power-ai-snapshot "$HOME/.local/bin/power-ai-snapshot"

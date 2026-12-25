@@ -1,10 +1,9 @@
 {
+  "Hardware and Firmware": "Check hardware or enable Num Lock at disk unlock. Selecting this entire module also applies both driver fixes. No firmware is flashed.",
   "Power management": "Tune AC and battery behavior, screen brightness and sleep. Choose recovery hooks independently. Vitals displays live sensor readings.",
   "Keyboard backlight": "Control the keyboard and numpad at startup, while idle and before shutdown. The lighting helpers require qmk_hid and both input modules.",
   "macOS-style input map": "Bring familiar shortcuts to GNOME, Bash, Ghostty and VS Code. Configure mouse and touchpad behavior separately.",
   "macOS-style GNOME desktop": "Set up desktop navigation, app launchers, appearance and extension preferences. GNOME settings are backed up before changes.",
-  "LUKS Num Keypad": "Turn on Num Lock at the early disk unlock prompt. This rebuilds boot images. Have a working recovery option ready.",
-  "Driver patches": "Inspect the GPU and touchpad or enable targeted fixes. Selecting this whole module includes both fixes. The global preset skips them.",
   "Linux workstation tools": "Choose shell and desktop profiles or install utilities. Missing APT, Snap and vendor packages require sudo. Pair devices and sign in locally.",
   "bash-customs": "Add Bash history settings, color aliases, local paths and optional fzf integration. Includes kubectl completion and the k ns namespace shortcut.",
   "apt-packages": "Install missing utilities from the editable APT list, including htop, fzf, jq and power diagnostics. Requires sudo for new packages.",

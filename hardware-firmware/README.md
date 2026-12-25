@@ -1,6 +1,17 @@
-# Framework 16 driver patches
+# Hardware and Firmware
 
-Kernel and driver-level workarounds for Ubuntu 26.04 on the Framework Laptop 16 (AMD Ryzen 7040 Series). The three features are independently selectable in the service pack.
+Choose hardware diagnostics, two device workarounds and [LUKS Num Keypad](../docs/setup.md#luks-num-keypad) independently. These features configure Linux on the Framework Laptop 16. They do not flash firmware.
+
+| Feature | Installer name | Effect |
+| --- | --- | --- |
+| [Driver diagnostics](fw16-driver-snapshot) | `driver-snapshot` | Installs a read-only diagnostic command. |
+| [Panel Replay and PSR](display-replay.md) | `panel-replay` | Updates GRUB to work around internal display flicker. |
+| [Touchpad recovery](touchpad-i2c-hid/README.md) | `touchpad-recovery` | Enables a boot-time check for the PIXA3854 touchpad. |
+| [LUKS Num Keypad](luks-numlock/) | `numlock` | Adds [setleds](luks-numlock/hooks/) and an [early boot hook](luks-numlock/init-premount/) to enable Num Lock before disk unlock. Rebuilds initramfs. |
+
+Run `bash install.sh hardware-firmware` to preview all four features. The legacy names `drivers-patches` and `luks-numlock` still select their original sets.
+
+## Device workarounds
 
 **Reference laptop** — Framework Laptop 16 (`Phoenix1`, Radeon 780M, `1002:15bf`), BOE `0x0bc9` internal panel, PIXA3854 I2C-HID touchpad (`093A:0274`), Ubuntu 26.04.1 LTS, GNOME on Wayland, Mesa 26.2.4, `linux-firmware` 20260319.
 
@@ -23,7 +34,7 @@ A future kernel may fix either one; the rollback steps in each sub-README let yo
 Run the read-only snapshot to check both patches at once. It uses `sudo -n` for debugfs when available and prints no process command lines.
 
 ```bash
-bash drivers-patches/fw16-driver-snapshot
+bash hardware-firmware/fw16-driver-snapshot
 ```
 
 The snapshot reports:
@@ -40,7 +51,7 @@ The snapshot reports:
 The display patch requires a reboot. On Ubuntu with GRUB, use a drop-in rather than editing `/etc/default/grub`:
 
 ```bash
-sudo install -m 0644 drivers-patches/grub.d/99-fw16-amdgpu-dcdebugmask.cfg \
+sudo install -m 0644 hardware-firmware/grub.d/99-fw16-amdgpu-dcdebugmask.cfg \
   /etc/default/grub.d/99-fw16-amdgpu-dcdebugmask.cfg
 sudo update-grub
 sudo reboot
@@ -61,7 +72,7 @@ Replace `--check` with `--apply` to install the selected fix. The display option
 
 ## Scope and boundaries
 
-- The global selection includes diagnostics only for this module. Selecting the entire `drivers-patches` module explicitly selects both workarounds too.
+- The global selection includes diagnostics and LUKS Num Keypad. Selecting the entire `hardware-firmware` module explicitly selects both workarounds too.
 - `amdgpu.dcdebugmask` applies to all AMD GPUs on the machine; on this laptop the internal eDP panel is the affected display.
 - The [display recovery](../fw16-power-mgmt/display-recovery/) sleep hook still uses the 60 Hz → 165 Hz VRR nudge after hibernate. That is a separate resume workaround and can be kept alongside these patches.
 - Keep raw kernel logs and diagnostic output local; journal lines can include process identifiers and arguments.
