@@ -1,28 +1,28 @@
-# Framework 16 Service Pack
+# Framework 16 Linux Service Pack
 
 Get more out of your Framework Laptop 16 on Linux. Choose how the display and keyboard respond to inactivity, tune your GNOME desktop, or bring familiar macOS shortcuts to Linux. You can install one feature group at a time and keep the rest of your setup.
 
-**v1 · Reference system** — Framework Laptop 16 (AMD Ryzen 7040 Series), Ubuntu 26.04 LTS, GNOME on Wayland. The installer checks for a Framework Laptop 16 and a running GNOME session. Other hardware configurations still need community testing.
+**Reference system** — Framework Laptop 16 (AMD Ryzen 7040 Series), Ubuntu 26.04 LTS, GNOME on Wayland. The installer checks the laptop model and the prerequisites for your selection. Other hardware configurations still need community testing.
 
 [Modules](#modules) · [Installation](#installation) · [Verification and recovery](#verification-and-recovery) · [Contributing](#contributing) · [Changelog](#changelog)
 
 ## Modules
 
-Choose a module, then keep all **Included** features or select just the ones you want. **Manual** features have separate setup steps. **Reference** links open layout backups or shortcut guides.
+Pick a module or individual features. **Included** runs as your desktop user. **sudo** installs system files. **Opt-in** marks hardware workarounds excluded from the global selection. **Reference** links open layout backups or shortcut guides.
 
 | Module | Feature | What it does | Setup |
 | --- | --- | --- | --- |
 | **[Power management](fw16-power-mgmt/README.md)** | [Idle dimming](fw16-power-mgmt/display-idle-dim/) | Dims after 30 seconds in balanced or power-saver mode and brightens on activity. | Included |
 | | [Power diagnostics](fw16-power-mgmt/power-diagnostics/) | Captures battery status, power profile, brightness, and process activity with `power-ai-snapshot`. | Included |
 | | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | Shared by Power and desktop in the picker |
-| | [AC and battery profiles](fw16-power-mgmt/power-profiles/) | Uses performance on AC, balanced on battery, and power saver at 25% or below. Sets brightness to 100%, 60%, or 40% respectively. | Manual |
-| | [Boot brightness](fw16-power-mgmt/power-profiles/fw16-screen-brightness-100) | Sets the internal display to full brightness at startup. | Manual |
-| | [Lid and sleep policy](fw16-power-mgmt/sleep/) | Suspends on lid close and hibernates after two hours, including on AC. | Manual |
-| | [Display recovery](fw16-power-mgmt/display-recovery/) | Switches the panel to 60 Hz and back to 165 Hz VRR after hibernate. | Manual |
-| | [Wi-Fi recovery](fw16-power-mgmt/hibernate-wifi/) | Turns Wi-Fi off before hibernation and back on after resume. | Manual |
+| | [AC and battery profiles](fw16-power-mgmt/power-profiles/) | Uses performance on AC, balanced on battery, and power saver at 25% or below. Sets brightness to 100%, 60%, or 40% respectively. | sudo |
+| | [Boot brightness](fw16-power-mgmt/power-profiles/fw16-screen-brightness-100) | Sets the internal display to full brightness at startup. | sudo |
+| | [Lid and sleep policy](fw16-power-mgmt/sleep/) | Suspends on lid close and hibernates after two hours, including on AC. | sudo |
+| | [Display recovery](fw16-power-mgmt/display-recovery/) | Temporarily changes the internal panel refresh rate after hibernation, then restores the original mode. | sudo |
+| | [Wi-Fi recovery](fw16-power-mgmt/hibernate-wifi/) | Turns Wi-Fi off before hibernation and back on after resume. | sudo |
 | **[Keyboard backlight](docs/setup.md#keyboard-backlight)** | [Idle lighting](kb-backlight/fw16-backlight-idle) | Keyboard and numpad start breathing after 10 idle seconds, go dark about 20 seconds later, and relight on activity. | Included |
-| | [Boot sync](kb-backlight/fw16-backlight-sync) | Sets both modules to the same brightness at startup. | Manual |
-| | [Reboot and shutdown](kb-backlight/fw16-before-bootloader) | Restores steady, full lighting before reboot or power-off for the next boot. | Manual |
+| | [Boot sync](kb-backlight/fw16-backlight-sync) | Sets both modules to the same brightness at startup. | sudo |
+| | [Reboot and shutdown](kb-backlight/fw16-before-bootloader) | Adds `fw16-reboot` and `fw16-poweroff` commands that restore steady, full lighting before shutdown. | sudo |
 | **[macOS-style input map](mac-input-map/README.md)** | [GNOME apps and xremap](mac-input-map/keyboard/config/xremap.yml.j2) | Uses Left Alt in the Command position for copy, paste, cut, undo, select all, and save. | Included |
 | | [Bash and Readline](mac-input-map/keyboard/config/readline.inputrc) | Searches history by typed prefix and moves or deletes by word or space-delimited chunk. | Included |
 | | [Ghostty](mac-input-map/keyboard/config/ghostty.keybinds) | Copies and pastes, switches tabs, splits panes, and moves focus in four directions. | Included |
@@ -38,8 +38,11 @@ Choose a module, then keep all **Included** features or select just the ones you
 | | Dock and appearance | Places the dock at the bottom, applies dark Yaru, and sets a 24 px cursor. | Included |
 | | [Desktop preferences](fw16-macos-desktop/preferences/README.md) | Configures window controls, tiling, notifications, fonts, the top bar, and Files. | Included |
 | | [GNOME extensions](fw16-macos-desktop/preferences/README.md#extensions) | Restores extension lists and preferences, including the Vitals indicators. | Included |
-| **[LUKS Num Keypad](docs/setup.md#luks-num-keypad)** | [Boot image](luks-numlock/hooks/) | Includes `setleds` in the initramfs. | Manual |
-| | [Disk unlock](luks-numlock/init-premount/) | Turns on Num Lock before the encrypted disk prompts for a passphrase. | Manual |
+| **[LUKS Num Keypad](docs/setup.md#luks-num-keypad)** | [Boot image](luks-numlock/hooks/) | Includes `setleds` in the initramfs. | sudo |
+| | [Disk unlock](luks-numlock/init-premount/) | Turns on Num Lock before the encrypted disk prompts for a passphrase. | sudo |
+| **[Driver patches](drivers-patches/README.md)** | [Driver diagnostics](drivers-patches/fw16-driver-snapshot) | Installs `fw16-driver-snapshot` to check the GPU, internal panel and touchpad on demand. | Included |
+| | [Panel Replay and PSR](drivers-patches/display-replay.md) | Adds the Radeon 780M flicker workaround to GRUB. It affects all AMD GPUs and may increase idle power use. | Opt-in · sudo |
+| | [Touchpad recovery](drivers-patches/touchpad-i2c-hid/README.md) | Enables a boot check that retries the PIXA3854 driver when the touchpad fails to initialize. | Opt-in · sudo |
 
 ## Installation
 
@@ -56,13 +59,14 @@ bash install.sh --help
 
 ### 2. Check prerequisites
 
-For a first run, try **Power management**. The installer checks dependencies for your selected features. The list below covers each full module.
+For a first run, try `bash install.sh --check diagnostics driver-snapshot`. The installer checks dependencies for your selected features. The list below covers each full module.
 
-- **Power management** requires `powerprofilesctl`, `upower`, `gdbus`, and `gsettings`. Enable GNOME idle dimming for the dimmer to work. Review the [power guide](fw16-power-mgmt/README.md) for account, panel, and hibernation requirements before installing the manual components.
-- **Keyboard backlight** requires `qmk_hid -l` to detect the input modules as your desktop user.
+- **Power management** requires `powerprofilesctl`, `upower`, `gdbus`, and `gsettings`. Enable GNOME idle dimming for the dimmer to work. Review the [power guide](fw16-power-mgmt/README.md) for display mode and hibernation requirements.
+- **Keyboard backlight** requires `qmk_hid -l` to detect both the keyboard and numpad as your desktop user. Boot and shutdown helpers use `/usr/local/bin/qmk_hid`.
 - **macOS-style input map** requires `ansible-playbook`, a GNOME-compatible `~/.local/bin/xremap` executable, `~/.config/ghostty/config.ghostty`, and `~/.config/Code/User/`.
 - **macOS-style GNOME desktop** requires `ansible-playbook`, ArcMenu, and Mission WS. Install optional apps and extensions separately. Review the [extension lists](fw16-macos-desktop/preferences/README.md#extensions) before applying the preset because it replaces your enabled and disabled lists.
 - **LUKS Num Keypad** requires `initramfs-tools` and `setleds`. Have a recovery method available before [rebuilding the boot image](docs/setup.md#luks-num-keypad).
+- **Driver patches** checks for the relevant hardware and boot tools. Read the [driver guide](drivers-patches/README.md) before enabling either workaround.
 
 ### 3. Review and apply
 
@@ -71,17 +75,17 @@ bash install.sh
 ```
 
 1. Use **↑/↓** to browse modules. The **Submodules** pane shows the features for the highlighted module. On terminals narrower than 80 columns, press **Tab** to switch panes.
-2. Press **Space** to toggle every installable feature in a module, or **A** to select or clear all features. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
+2. Press **Space** to toggle every installable feature in a module, or **A** to toggle the global selection. **A** and `--all` include boot changes and skip the two driver workarounds. Selecting **Driver patches** directly includes both fixes. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
 3. **Next (N)** moves from modules to submodules and then to review. **Prev (P)** takes you back with your choices intact. Scroll through the review with **↑/↓** or **Page Up/Page Down**.
 4. Choose **Install (I)** on the review screen to apply your selections. **Exit (Esc)** cancels at any step.
 
-**Power management** shows six submodules plus Vitals. Power profiles includes boot brightness. Highlight a **Manual** row for the [setup guide](fw16-power-mgmt/README.md). Only rows with checkboxes are included in automatic installation.
+The picker marks system features with **[sudo]**. Review the system changes before confirming. The installer asks for elevation once after prerequisite checks. It never reboots the laptop.
 
-For example, highlight **Power management**, press **Tab**, and select **Vitals sensor preferences** to restore only the indicators. Vitals also appears in the desktop preset. Toggling either module updates the shared Vitals selection. The command-line Power preset includes idle dimming and diagnostics. Add `vitals` to include the sensor settings. Install and enable Vitals separately. **Replace GNOME extension lists** restores the full saved lists, including Mission WS.
+**Power management** has eight checkboxes. AC and battery profiles and boot brightness can be selected independently. Vitals is shared with the desktop preset. Select it in either module to restore the sensor preferences once. Install and enable Vitals separately.
 
 Ghostty and VS Code bindings can be installed independently. Include **xremap** for Command-position clipboard shortcuts and **Bash line editing and history** for the matching shell behavior. Thunar tab navigation and browser shortcuts share the xremap rules. The Thunar launcher is a separate desktop choice.
 
-Run `bash install.sh --help` for module and feature names. Combine either on the command line to preview your selection. Add `--apply` to install it immediately.
+Run `bash install.sh --help` for module and feature names. Combine either on the command line to preview your selection. Add `--check` to test prerequisites without writing files or `--apply` to install.
 
 ```bash
 # Preview individual features from different modules
@@ -93,15 +97,28 @@ bash install.sh vitals --apply
 # Preview a single module
 bash install.sh fw16-power-mgmt
 
-# Install two modules together
-bash install.sh fw16-power-mgmt kb-backlight --apply
+# Check one workaround before enabling it
+bash install.sh touchpad-recovery --check
+bash install.sh touchpad-recovery --apply
 
-# Preview all automated selections, then apply them
+# Preview the global selection including the initramfs rebuild
 bash install.sh --all
-bash install.sh --all --apply
 ```
 
 ## Verification and recovery
+
+### System features
+
+Reapply a selection to upgrade it. The installer keeps the original files and service settings in `/var/lib/fw16-service-pack/`. Restore individual **[sudo]** features by name. If a workaround was already present before installation, restoring it puts that version back.
+
+```bash
+bash install.sh --uninstall touchpad-recovery
+bash install.sh --uninstall touchpad-recovery --apply
+```
+
+A failed system installation triggers a rollback of that system batch. A later failure in a desktop task leaves the completed system batch installed. See [setup and recovery](docs/setup.md) for boot checks and backup limits.
+
+### Desktop features
 
 For lighting and dimming, check the service you installed. The installer enables each selected service at login. Look for both `enabled` and `active (running)`.
 
@@ -130,7 +147,13 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ## Changelog
 
-### v1 — Initial release
+### Unreleased
+
+- Added driver diagnostics and optional Panel Replay and touchpad workarounds.
+- Added selectable system services, sleep hooks, boot lighting, and LUKS keypad support.
+- Added prerequisite checks and per-feature restoration for system changes.
+
+### v1.0.0-beta
 
 - Introduced interactive module and feature checklists with command-line previews.
 - Grouped six power-management components under `fw16-power-mgmt` and documented the system and desktop services separately.

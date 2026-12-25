@@ -11,7 +11,7 @@ This module groups the Framework 16 power, display, and sleep components. Use se
 | [Sleep policy](sleep/) | Drop-ins in `/etc/systemd/logind.conf.d/` and `/etc/systemd/sleep.conf.d/`. Lid close selects suspend-then-hibernate with a two-hour delay, including on AC. | The journal records suspend, hibernate two hours later, and successful resume. |
 | [Power diagnostics](power-diagnostics/) | Run the snapshot script when measuring battery drain or comparing power profiles. | Available in the checkout. |
 
-The journal observations are from December 25, 2026, on Ubuntu 26.04 LTS. The installed units, scripts, hooks, and drop-ins listed above matched the repository copies. The automatic profile service needs a separate functional check before it can be treated as active. Its recovered policy sets performance and 100% brightness on AC, balanced and 60% above 25% battery, and power saver and 40% at or below 25%.
+The journal observations are from December 25, 2026, on Ubuntu 26.04 LTS. These observations describe the original configuration before installer templating. The automatic profile service needs a separate functional check before it can be treated as active. Its recovered policy sets performance and 100% brightness on AC, balanced and 60% above 25% battery, and power saver and 40% at or below 25%.
 
 ## Vitals
 
@@ -21,7 +21,11 @@ Install Vitals separately. Enable Vitals in GNOME Extensions. To restore only it
 
 ## Configuration and recovery
 
-- Review the desktop account and panel configuration in the power-profile and display-recovery helpers before installing them on another laptop. The brightness one-shot expects `amdgpu_bl1`. The mode nudge assumes specific Mutter connector names, modes, and scaling. Install only one display recovery workaround.
+Run `bash install.sh fw16-power-mgmt --check` from the repository root. Omit unavailable features by listing only the ones you want, for example `bash install.sh profiles boot-brightness idle-dim --apply`.
+
+- The installer fills in the desktop UID and detected panel backlight. Use the installer for files containing `@DESKTOP_UID@` or `@BACKLIGHT@`. The profile service starts immediately and can change brightness and GNOME idle settings.
+- Display recovery requires `python3-gi`, an active GNOME session and two refresh rates at the current resolution and scale. Try the native panel resolution if the check fails. The installer uses only the mode nudge pair. The older `fw16-display-recover` files remain for reference.
+- The lid policy requires kernel hibernation support, active swap matching the resume device and a positive logind check. Test hibernation separately before enabling lid automation. Installing the policy leaves the current login session running. Reboot to pick up the policy.
 - The display hook delegates its desktop work to a transient service because systemd freezes the user slice while sleep hooks run. The Wi-Fi hook talks to the system NetworkManager service. Keep wake handling independent of the GNOME idle loop. [systemd sleep service manual](https://www.freedesktop.org/software/systemd/man/latest/systemd-sleep.html)
 - Verify swap, resume configuration, and resume-image encryption before relying on hibernate. To diagnose a real sleep cycle, compare the before and after battery energy in Wh over the elapsed time and review the journal timestamps.
 

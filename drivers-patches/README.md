@@ -1,6 +1,6 @@
 # Framework 16 driver patches
 
-Kernel and driver-level workarounds for Ubuntu 26.04 on the Framework Laptop 16 (AMD Ryzen 7040 Series). This is a standalone module: it does not change the installer, GNOME settings, power profiles, sleep hooks, or idle dimming in the other modules.
+Kernel and driver-level workarounds for Ubuntu 26.04 on the Framework Laptop 16 (AMD Ryzen 7040 Series). The three features are independently selectable in the service pack.
 
 **Reference laptop** — Framework Laptop 16 (`Phoenix1`, Radeon 780M, `1002:15bf`), BOE `0x0bc9` internal panel, PIXA3854 I2C-HID touchpad (`093A:0274`), Ubuntu 26.04.1 LTS, GNOME on Wayland, Mesa 26.2.4, `linux-firmware` 20260319.
 
@@ -48,9 +48,20 @@ sudo reboot
 
 Preview without changing the boot config with `sudo grub-mkconfig -o /tmp/opencode/fw16-grub-preview.cfg` and inspect the `linux` lines. Revert by removing the drop-in, running `sudo update-grub`, and rebooting.
 
+## Service pack installer
+
+From the repository root, use `bash install.sh driver-snapshot --apply` to install the diagnostic command in `~/.local/bin`. Choose a workaround only if you encounter its symptom.
+
+```bash
+bash install.sh panel-replay --check
+bash install.sh touchpad-recovery --check
+```
+
+Replace `--check` with `--apply` to install the selected fix. The display option regenerates GRUB. The touchpad option enables the service for next boot without rebinding the device during installation. To restore the original state, use `bash install.sh --uninstall FEATURE --apply` with the same feature name.
+
 ## Scope and boundaries
 
-- These patches only propose kernel boot parameters, read-only diagnostics, and an opt-in touchpad recovery unit. They do not install anything automatically through the service pack installer.
+- The global selection includes diagnostics only for this module. Selecting the entire `drivers-patches` module explicitly selects both workarounds too.
 - `amdgpu.dcdebugmask` applies to all AMD GPUs on the machine; on this laptop the internal eDP panel is the affected display.
 - The [display recovery](../fw16-power-mgmt/display-recovery/) sleep hook still uses the 60 Hz → 165 Hz VRR nudge after hibernate. That is a separate resume workaround and can be kept alongside these patches.
 - Keep raw kernel logs and diagnostic output local; journal lines can include process identifiers and arguments.
