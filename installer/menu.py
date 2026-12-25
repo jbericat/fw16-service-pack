@@ -2,7 +2,13 @@
 
 import argparse
 import curses
+import json
 import os
+from pathlib import Path
+import sys
+import textwrap
+
+DETAILS = json.loads(Path(__file__).with_name('descriptions.json').read_text())
 
 MODULES, FEATURES, REVIEW = range(3)
 
@@ -25,19 +31,23 @@ def checkbox(keys, selected):
     return '[-]' if selected.intersection(keys) else '[ ]'
 
 
-def draw(screen, colors, modules, labels, selected, page, module, feature, review):
+def draw(screen, colors, modules, labels, selected, page, module, feature, review, hover=None):
     height, width = screen.getmaxyx()
     normal, accent, yellow, focus, active = colors
     _, keys = modules[module]
     wide = width >= 80
-    w = min(112, width - 2)
-    h = min(21, height - 1)
+    third = width >= 108 and page != REVIEW
+    w = min(148 if third else 112, width - 2)
+    h = min(24, height - 1)
     left = (width - w) // 2
     top = (height - h) // 2
     padding = 3 if h >= 16 else 2
     first = padding + (3 if h >= 16 else 2)
     footer = h - padding
     rows = footer - first - (0 if wide else 1)
+    below = page != REVIEW and not third and height >= 19
+    if below:
+        rows -= 5
     hits = []
 
     def write(y, x, text, style=normal):
@@ -52,7 +62,9 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
         for offset, text in enumerate(entries[start:start + rows]):
             index = start + offset
             style = normal
-            if index == cursor:
+            if hover == (pane, index):
+                style = active
+            elif index == cursor:
                 style = focus if page == pane else active
             if len(text) > size - 2:
                 text = text[:size - 5] + '...'
@@ -68,6 +80,8 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
         panel(2, w - 4, 'Review installation', lines, review, REVIEW)
         hint = 'Scroll to review before installing.'
         warnings = []
+        if selected & {'apt-packages', 'openlogi', 'insync', 'bitwarden-desktop'}:
+            warnings.append('packages (sudo)')
         if 'panel-replay' in selected:
             warnings.append('GRUB')
         if 'extensions' in selected:
@@ -86,7 +100,17 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
             panel(2, 32 if wide else w - 4, 'Modules', module_rows, module, MODULES)
         if wide or page == FEATURES:
             x = 37 if wide else 2
-            panel(x, w - x - 2, 'Submodules', feature_rows, feature, FEATURES)
+            panel(x, 36 if third else w - x - 2, 'Submodules', feature_rows, feature, FEATURES)
+        if third or below:
+            pane, index = hover or (page, module if page == MODULES else feature)
+            item = modules[index][0] if pane == MODULES else keys[index]
+            dx, dy = (76, first - 1) if third else (2, first + rows)
+            span = w - dx - 2
+            heading = 'Details' if pane == MODULES else labels[item].removeprefix('[sudo] ')
+            write(dy, dx, ' ' + textwrap.shorten(heading, span - 1), accent | curses.A_BOLD)
+            description = DETAILS.get(item, labels.get(item, item))
+            for n, line in enumerate(textwrap.wrap(description, span - 1, max_lines=rows if third else 4)):
+                write(dy + 1 + n, dx, ' ' + line)
         if wide:
             hint = 'Space toggle   Tab switch pane   A all except driver fixes'
         else:
@@ -124,7 +148,12 @@ def picker(screen, modules, labels, opt_in):
     except curses.error:
         pass
     curses.set_escdelay(40)
-    curses.mousemask(curses.BUTTON1_CLICKED | curses.BUTTON1_DOUBLE_CLICKED)
+    clicks = curses.BUTTON1_CLICKED | curses.BUTTON1_DOUBLE_CLICKED
+    curses.mousemask(clicks | curses.REPORT_MOUSE_POSITION)
+    if sys.stdout.isatty():
+        sys.stdout.write('\033[?1003h')
+        sys.stdout.flush()
+    hover = None
     colors = palette()
     selected = set()
     page = MODULES
@@ -142,17 +171,23 @@ def picker(screen, modules, labels, opt_in):
 
         _, keys = modules[module]
         left, top, rows, hits = draw(
-            screen, colors, modules, labels, selected, page, module, feature, review
+            screen, colors, modules, labels, selected, page, module, feature, review, hover
         )
         key = screen.getch()
+        hover = None
         if key == curses.KEY_MOUSE:
             try:
-                _, mx, my, _, _ = curses.getmouse()
+                _, mx, my, _, state = curses.getmouse()
             except curses.error:
                 continue
             for y, start, end, target, index in hits:
                 if my - top != y or not start <= mx - left < end:
                     continue
+                if not state & clicks:
+                    # Hover previews a row without moving focus or toggling a choice.
+                    if target in (MODULES, FEATURES):
+                        hover = target, index
+                    break
                 if index is None:
                     key = ord(target)
                 elif target == MODULES:
@@ -209,7 +244,12 @@ def main():
     parser.add_argument('--opt-in', nargs='+', default=[])
     args = parser.parse_args()
     modules = [(title, features.split()) for title, features in args.module]
-    choices = curses.wrapper(picker, modules, dict(args.feature), set(args.opt_in))
+    # Ask compatible terminals to report motion without a button pressed.
+    try:
+        choices = curses.wrapper(picker, modules, dict(args.feature), set(args.opt_in))
+    finally:
+        sys.stdout.write('\033[?1003l')
+        sys.stdout.flush()
     with os.fdopen(3, 'w') as result:
         for key in choices:
             print(key, file=result)

@@ -8,7 +8,7 @@ Get more out of your Framework Laptop 16 on Linux. Choose how the display and ke
 
 ## Modules
 
-Pick a module or individual features. **Included** runs as your desktop user. **sudo** installs system files. **Opt-in** marks hardware workarounds excluded from the global selection. **Reference** links open layout backups or shortcut guides.
+Pick a module or individual features. **Included** runs as your desktop user. **sudo** installs system files. **Opt-in** marks hardware workarounds excluded from the global selection. **Package** choices may need sudo and are outside the system restore feature. **Reference** links open layout backups or shortcut guides.
 
 | Module | Feature | What it does | Setup |
 | --- | --- | --- | --- |
@@ -43,13 +43,15 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | **[Driver patches](drivers-patches/README.md)** | [Driver diagnostics](drivers-patches/fw16-driver-snapshot) | Installs `fw16-driver-snapshot` to check the GPU, internal panel and touchpad on demand. | Included |
 | | [Panel Replay and PSR](drivers-patches/display-replay.md) | Adds the Radeon 780M flicker workaround to GRUB. It affects all AMD GPUs and may increase idle power use. | Opt-in · sudo |
 | | [Touchpad recovery](drivers-patches/touchpad-i2c-hid/README.md) | Enables a boot check that retries the PIXA3854 driver when the touchpad fails to initialize. | Opt-in · sudo |
-| **[Linux workstation tools](workstation-toolset/README.md)** | [Bash](workstation-toolset/shell/bash/) | Adds aliases, history settings, kubectl completion and the `k ns` helper. | Included |
+| **[Linux workstation tools](workstation-toolset/README.md)** | [Shell customs](workstation-toolset/shell/bash/) | Adds aliases, history settings, kubectl completion and the `k ns` helper. | Included |
 | | [Starship](workstation-toolset/shell/starship/) | Enables a Tokyo Night prompt with Kubernetes context and namespace. | Included |
 | | [Ghostty](workstation-toolset/ghostty/appearance.conf) | Applies the terminal font and contrast preferences separately from shortcuts. | Included |
 | | [CopyQ](workstation-toolset/copyq/preferences.ini) | Configures clipboard window behavior, theme and in-app shortcuts. | Included |
 | | [Flameshot](workstation-toolset/flameshot/preferences.ini) | Applies the capture toolbar, pin tool, annotations and PNG settings. | Included |
-| | [OpenLogi](workstation-toolset/openlogi/README.md) | Documents Logitech mouse gestures, scrolling and DPI for GNOME. | Reference |
-| | [Insync](workstation-toolset/insync/README.md) | Guides Linux desktop authorization and selective sync. | Reference |
+| | [APT packages](workstation-toolset/apt/packages.txt) | Installs missing command-line utilities from an editable list. | Package |
+| | [OpenLogi](workstation-toolset/openlogi/README.md) | Installs the local vendor package when missing. Pair devices and configure gestures locally. | Package |
+| | [Insync](workstation-toolset/insync/README.md) | Installs the local vendor package when missing. Authorize accounts and choose sync folders locally. | Package |
+| | [Bitwarden Desktop](workstation-toolset/README.md#package-choices) | Installs the desktop Snap when missing. | Package |
 
 ## Installation
 
@@ -74,7 +76,7 @@ For a first run, try `bash install.sh --check diagnostics driver-snapshot`. The 
 - **macOS-style GNOME desktop** requires `ansible-playbook`, ArcMenu, and Mission WS. Install optional apps and extensions separately. Review the [extension lists](fw16-macos-desktop/preferences/README.md#extensions) before applying the preset because it replaces your enabled and disabled lists.
 - **LUKS Num Keypad** requires `initramfs-tools` and `setleds`. Have a recovery method available before [rebuilding the boot image](docs/setup.md#luks-num-keypad).
 - **Driver patches** checks for the relevant hardware and boot tools. Read the [driver guide](drivers-patches/README.md) before enabling either workaround.
-- For **Linux workstation tools**, install the selected apps first. See the [package and setup guide](workstation-toolset/README.md). Quit CopyQ and Flameshot before changing their preferences.
+- For **Linux workstation tools**, install apps for preference profiles first and stage missing OpenLogi and Insync packages before selecting the entire module. See the [package and setup guide](workstation-toolset/README.md). Quit CopyQ and Flameshot before changing their preferences.
 
 ### 3. Review and apply
 
@@ -82,7 +84,7 @@ For a first run, try `bash install.sh --check diagnostics driver-snapshot`. The 
 bash install.sh
 ```
 
-1. Use **↑/↓** to browse modules. The **Submodules** pane shows the features for the highlighted module. On terminals narrower than 80 columns, press **Tab** to switch panes.
+1. Use **↑/↓** to browse modules. The **Submodules** pane shows the features for the highlighted module. Hover over a row or navigate with the keyboard to read its description. Details appear on the right at 108 columns or more, or below the lists from 19 rows on narrower terminals. On terminals narrower than 80 columns, press **Tab** to switch panes.
 2. Press **Space** to toggle every installable feature in a module, or **A** to toggle the global selection. **A** and `--all` include boot changes and skip the two driver workarounds. Selecting **Driver patches** directly includes both fixes. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
 3. **Next (N)** moves from modules to submodules and then to review. **Prev (P)** takes you back with your choices intact. Scroll through the review with **↑/↓** or **Page Up/Page Down**.
 4. Choose **Install (I)** on the review screen to apply your selections. **Exit (Esc)** cancels at any step.
@@ -157,6 +159,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ### Unreleased
 
+- Added descriptions to the picker and package choices for command-line utilities, OpenLogi, Insync and Bitwarden Desktop.
 - Integrated Linux workstation tools with independent Bash, Starship, Ghostty, CopyQ and Flameshot presets.
 - Added driver diagnostics and optional Panel Replay and touchpad workarounds.
 - Added selectable system services, sleep hooks, boot lighting, and LUKS keypad support.
