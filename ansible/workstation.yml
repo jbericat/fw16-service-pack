@@ -56,6 +56,11 @@
       when: arcmenu_uuid not in enabled_extensions.stdout_lines
 
 
+    - name: Configure the GNOME file manager shortcut
+      ansible.builtin.import_tasks: tasks/thunar.yml
+      tags: [thunar]
+
+
 - name: Configure Framework 16 keyboard shortcuts by component
   hosts: localhost
   connection: local

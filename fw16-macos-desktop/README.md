@@ -14,6 +14,8 @@ ansible-playbook ansible/workstation.yml
 
 The playbook loads the same preferences as the manual restore below and enables ArcMenu. The application shortcut steps below are manual.
 
+The playbook also registers Super+Alt+Space to open Thunar. Use `--tags thunar` to apply just that launcher shortcut. The existing GNOME custom shortcuts stay registered.
+
 ## Restore manually
 
 Install or enable ArcMenu and Ubuntu Dock. Review the snapshot, then load it as your desktop user. The listed keys replace any existing values for those keys.

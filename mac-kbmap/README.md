@@ -76,6 +76,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 
 | Type | Action | Linux combo | Mac combo |
 | --- | --- | --- | --- |
+| Launcher | Open file explorer | Super+Alt+Space | Option+Cmd+Space |
 | Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
 
 ## Firefox
