@@ -28,7 +28,7 @@ def checkbox(keys, selected):
 def draw(screen, colors, modules, labels, selected, page, module, feature, review):
     height, width = screen.getmaxyx()
     normal, accent, yellow, focus, active = colors
-    _, keys, manual = modules[module]
+    _, keys = modules[module]
     wide = width >= 80
     w = min(112, width - 2)
     h = min(21, height - 1)
@@ -61,35 +61,39 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
 
     for y in range(h):
         write(y, 0, ' ' * w)
-    header = '  Framework 16 Service Pack  '
+    header = '  Framework 16 Linux Service Pack  '
     write(1 if h >= 12 else 0, (w - len(header)) // 2, header, yellow)
     if page == REVIEW:
         lines = [labels[key] for key in labels if key in selected]
         panel(2, w - 4, 'Review installation', lines, review, REVIEW)
         hint = 'Scroll to review before installing.'
+        warnings = []
+        if 'panel-replay' in selected:
+            warnings.append('GRUB')
         if 'extensions' in selected:
-            hint = 'This replaces the GNOME extension lists.'
+            warnings.append('Extension lists')
+        if 'numlock' in selected:
+            warnings.append('initramfs')
+        if warnings:
+            hint = 'Updates ' + ', '.join(warnings)
     else:
         module_rows = [
             f'{checkbox(group, selected)} {name}'
-            for name, group, _ in modules
+            for name, group in modules
         ]
         feature_rows = [f'{checkbox([key], selected)} {labels[key]}' for key in keys]
-        feature_rows.extend(f'Manual  {name}' for name in manual)
         if wide or page == MODULES:
             panel(2, 32 if wide else w - 4, 'Modules', module_rows, module, MODULES)
         if wide or page == FEATURES:
             x = 37 if wide else 2
             panel(x, w - x - 2, 'Submodules', feature_rows, feature, FEATURES)
         if wide:
-            hint = 'Up/Down move   Space toggle   Tab switch pane   A select all'
+            hint = 'Space toggle   Tab switch pane   A all except driver fixes'
         else:
-            hint = 'Space toggle   Tab submodules   A all'
-        if page == FEATURES and feature >= len(keys):
-            hint = 'Manual setup in fw16-power-mgmt/README.md'
+            hint = 'Space toggle  Tab pane  A skips fixes'
     write(first - 2, max(1, (w - len(hint)) // 2), hint, accent)
     count = f'{len(selected)} selected'
-    if page == FEATURES and feature < len(keys) and not selected:
+    if page == FEATURES and not selected:
         count = 'Space selects a feature'
     if w >= 74:
         write(footer, 3, count, accent)
@@ -114,7 +118,7 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
     return left, top, rows, hits
 
 
-def picker(screen, modules, labels):
+def picker(screen, modules, labels, opt_in):
     try:
         curses.curs_set(0)
     except curses.error:
@@ -136,7 +140,7 @@ def picker(screen, modules, labels):
                 return []
             continue
 
-        _, keys, manual = modules[module]
+        _, keys = modules[module]
         left, top, rows, hits = draw(
             screen, colors, modules, labels, selected, page, module, feature, review
         )
@@ -182,18 +186,16 @@ def picker(screen, modules, labels):
                 module = (module + step) % len(modules)
                 feature = 0
             elif page == FEATURES:
-                feature = (feature + step) % (len(keys) + len(manual))
+                feature = (feature + step) % len(keys)
             else:
                 review = max(0, min(review + step, len(selected) - 1))
         elif page != REVIEW and key in (ord(' '), ord('a'), ord('A')):
             if key != ord(' '):
-                group = labels.keys()
+                group = labels.keys() - opt_in
             elif page == MODULES:
                 group = keys
-            elif feature < len(keys):
-                group = [keys[feature]]
             else:
-                continue
+                group = [keys[feature]]
             if selected.issuperset(group):
                 selected.difference_update(group)
             else:
@@ -202,15 +204,12 @@ def picker(screen, modules, labels):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--module', nargs='+', action='append', required=True)
+    parser.add_argument('--module', nargs=2, action='append', required=True)
     parser.add_argument('--feature', nargs=2, action='append', required=True)
+    parser.add_argument('--opt-in', nargs='+', default=[])
     args = parser.parse_args()
-    # Manual entries are visible but have no installer key.
-    modules = [
-        (title, features.split(), manual)
-        for title, features, *manual in args.module
-    ]
-    choices = curses.wrapper(picker, modules, dict(args.feature))
+    modules = [(title, features.split()) for title, features in args.module]
+    choices = curses.wrapper(picker, modules, dict(args.feature), set(args.opt_in))
     with os.fdopen(3, 'w') as result:
         for key in choices:
             print(key, file=result)

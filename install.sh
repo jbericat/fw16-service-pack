@@ -3,21 +3,36 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-modules=(fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop)
+modules=(fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop luks-numlock drivers-patches)
 declare -A titles=(
   [fw16-power-mgmt]='Power management'
   [kb-backlight]='Keyboard backlight'
+  [luks-numlock]='LUKS Num Keypad'
+  [drivers-patches]='Driver patches'
   [mac-input-map]='macOS-style input map'
   [fw16-macos-desktop]='macOS-style GNOME desktop'
 )
 declare -A features=(
-  [fw16-power-mgmt]='idle-dim diagnostics'
-  [kb-backlight]='idle-lighting'
+  [fw16-power-mgmt]='idle-dim diagnostics profiles boot-brightness sleep display-recovery hibernate-wifi vitals'
+  [kb-backlight]='idle-lighting boot-lighting shutdown-lighting'
+  [luks-numlock]='numlock'
+  [drivers-patches]='driver-snapshot panel-replay touchpad-recovery'
   [mac-input-map]='readline ghostty vscode xremap mouse touchpad'
   [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions vitals'
 )
 declare -A labels=(
   [idle-dim]='Display idle dimming'
+  [profiles]='AC and battery profiles'
+  [boot-brightness]='Boot brightness'
+  [sleep]='Lid and sleep policy'
+  [display-recovery]='Display recovery'
+  [hibernate-wifi]='Hibernate Wi-Fi recovery'
+  [boot-lighting]='Boot lighting sync'
+  [shutdown-lighting]='Shutdown lighting helpers'
+  [numlock]='Num Lock in initramfs'
+  [driver-snapshot]='Driver diagnostics'
+  [panel-replay]='Disable PSR/Replay (GRUB)'
+  [touchpad-recovery]='Touchpad recovery at boot'
   [diagnostics]='Power diagnostics'
   [vitals]='Vitals sensor preferences'
   [idle-lighting]='Keyboard and numpad idle lighting'
@@ -38,12 +53,11 @@ declare -A labels=(
   [extensions]='Replace GNOME extension lists'
 )
 
-power_manual=(
-  'Profiles and boot brightness'
-  'Lid and sleep policy'
-  'Display recovery'
-  'Hibernate Wi-Fi recovery'
-)
+opt_in=(panel-replay touchpad-recovery)
+system_features=(profiles boot-brightness sleep display-recovery hibernate-wifi boot-lighting shutdown-lighting numlock "${opt_in[@]}")
+for feature in "${system_features[@]}"; do
+  labels[$feature]="[sudo] ${labels[$feature]}"
+done
 
 fail() {
   printf '%s\n' "$*" >&2
@@ -58,21 +72,23 @@ require_commands() {
 }
 
 usage() {
-  printf 'Usage: %s [--all | MODULE | FEATURE ...] [--apply]\n' "${0##*/}"
+  printf 'Framework 16 Linux Service Pack\n'
+  printf 'Usage: %s [--all | MODULE | FEATURE ...] [--check | --apply]\n' "${0##*/}"
   printf 'Open the checklist with no arguments. Named selections preview by default.\n'
+  printf 'The --all preset excludes panel-replay and touchpad-recovery. Select those explicitly.\n'
   for module in "${modules[@]}"; do
     printf '\n%s  (%s)\n' "${titles[$module]}" "$module"
     for feature in ${features[$module]}; do
       printf '  %-16s %s\n' "$feature" "${labels[$feature]}"
     done
   done
-  printf '\nManual power setup (fw16-power-mgmt/README.md)\n'
-  printf '  %s\n' "${power_manual[@]}"
-  printf '\nSee docs/setup.md for manual boot configuration.\n'
+  printf '\nUse --check to verify prerequisites, or --uninstall FEATURE ... --apply to restore system features.\n'
 }
 
 declare -A selected=()
 apply=false
+check_only=false
+action=install
 
 full_desktop=false
 select_module() {
@@ -89,16 +105,10 @@ if (( $# == 0 )); then
   require_commands python3
   [[ -t 0 && -t 1 ]] || fail 'Use --all or pass module names when running outside a terminal.'
 
-  # The picker also exposes the shared Vitals settings under Power.
-  catalog=()
+  # Both Power and Desktop refer to the same Vitals selection.
+  catalog=(--opt-in "${opt_in[@]}")
   for module in "${modules[@]}"; do
-    picker_features=${features[$module]}
-    manual=()
-    if [[ $module == fw16-power-mgmt ]]; then
-      picker_features+=" vitals"
-      manual=("${power_manual[@]}")
-    fi
-    catalog+=(--module "${titles[$module]}" "$picker_features" "${manual[@]}")
+    catalog+=(--module "${titles[$module]}" "${features[$module]}")
     for feature in ${features[$module]}; do
       catalog+=(--feature "$feature" "${labels[$feature]}")
     done
@@ -115,8 +125,16 @@ for argument in "$@"; do
     "") fail "Empty selection." ;;
     --help|-h) usage; exit 0 ;;
     --apply) apply=true ;;
+    --check) check_only=true ;;
+    --uninstall) action=uninstall ;;
     --all|all)
-      for module in "${modules[@]}"; do select_module "$module"; done
+      for module in "${modules[@]}"; do
+        if [[ $module == drivers-patches ]]; then
+          selected[driver-snapshot]=1
+        else
+          select_module "$module"
+        fi
+      done
       ;;
     gnome-3-tweaks) selected[legacy-preferences]=1 ;;
     *)
@@ -137,10 +155,12 @@ if "$full_desktop"; then
 fi
 
 plan=()
+declare -A listed=()
 for module in "${modules[@]}"; do
   items=()
   for feature in ${features[$module]}; do
-    if [[ -v 'selected[$feature]' ]]; then
+    if [[ -v 'selected[$feature]' && ! -v 'listed[$feature]' ]]; then
+      listed[$feature]=1
       items+=("$feature")
     fi
   done
@@ -153,22 +173,54 @@ if [[ -v 'selected[legacy-preferences]' ]]; then
   plan+=('Legacy GNOME preferences and extension snapshot')
 fi
 (( ${#plan[@]} )) || fail 'Select at least one module or feature.'
+if "$apply" && "$check_only"; then
+  fail 'Choose either --apply or --check.'
+fi
+system_picks=()
+for feature in "${system_features[@]}"; do
+  if [[ -v 'selected[$feature]' ]]; then
+    system_picks+=("$feature")
+  fi
+done
+if [[ $action == uninstall ]]; then
+  if "$check_only"; then fail 'Use --uninstall alone to preview restoration.'; fi
+  (( ${#system_picks[@]} == ${#selected[@]} )) || fail 'Use --uninstall with individual [sudo] features only.'
+  printf 'Restore the configuration saved before first installation\n'
+fi
 printf '%s\n' "${plan[@]}"
-"$apply" || exit 0
+if (( ${#system_picks[@]} )); then
+  if [[ -v 'selected[panel-replay]' ]]; then printf 'Will update GRUB for all AMD GPUs.\n'; fi
+  if [[ -v 'selected[numlock]' ]]; then printf 'Will rebuild all initramfs images. Have a recovery boot option ready.\n'; fi
+  printf 'Requires sudo: %s\n' "${system_picks[*]}"
+fi
+if ! "$apply" && ! "$check_only"; then exit 0; fi
 
 [[ $EUID -ne 0 ]] || fail 'Run as your logged-in GNOME desktop user.'
 [[ $(< /sys/class/dmi/id/sys_vendor) == Framework && $(< /sys/class/dmi/id/product_name) == 'Laptop 16'* ]] ||
   fail 'This installer expects a Framework Laptop 16.'
 
+system_failed=false
+if (( ${#system_picks[@]} )); then
+  require_commands sudo
+  if [[ $action == install ]]; then
+    /usr/bin/python3 -I installer/system.py check "${system_picks[@]}" || system_failed=true
+  fi
+fi
+
 tags=()
 needs_backup=false
 for feature in "${!selected[@]}"; do
+  if [[ " ${system_picks[*]} " == *" $feature "* ]]; then
+    continue
+  fi
   case "$feature" in
     idle-dim) require_commands powerprofilesctl gdbus gsettings ;;
+    driver-snapshot) require_commands lspci gdbus python3 journalctl ;;
     diagnostics) require_commands powerprofilesctl upower ;;
     idle-lighting)
       require_commands qmk_hid gdbus
-      qmk_hid -l >/dev/null || fail 'Verify that qmk_hid can access the Framework input modules.'
+      devices=$(qmk_hid -l)
+      grep -ixq '32ac:0012' <<< "$devices" && grep -ixq '32ac:0014' <<< "$devices" || fail 'Verify that qmk_hid can access the Framework input modules.'
       ;;
     ghostty)
       [[ -f "$HOME/.config/ghostty/config.ghostty" ]] || fail 'Create your Ghostty config first.'
@@ -209,11 +261,24 @@ if "$needs_backup"; then
   if [[ -v 'selected[extensions]' || -v 'selected[legacy-preferences]' ]]; then
     grep -Fxq 'mission-ws@geraldhofbauer.net' <<< "$extensions" || fail 'Install the Mission WS GNOME extension first.'
   fi
+fi
+if "$system_failed"; then
+  fail 'Resolve the system checks or deselect those features. No changes were made.'
+fi
+if "$check_only"; then
+  printf 'Prerequisite checks complete.\n'
+  exit 0
+fi
+if "$needs_backup"; then
   backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/fw16-service-pack"
   mkdir -p "$backup_dir"
   backup=$(mktemp "$backup_dir/gnome-XXXXXXXX.ini")
   dconf dump /org/gnome/ > "$backup"
   printf 'Saved GNOME settings to %s\n' "$backup"
+fi
+
+if (( ${#system_picks[@]} )); then
+  sudo /usr/bin/python3 -I installer/system.py "$action" "${system_picks[@]}"
 fi
 
 install_user_unit() {
@@ -230,8 +295,14 @@ install_user_unit() {
   systemctl --user daemon-reload
   systemctl --user enable "$unit.service"
   systemctl --user "$action" "$unit.service"
+  systemctl --user is-active --quiet "$unit.service"
+  systemctl --user is-enabled --quiet "$unit.service"
+  printf 'Verified %s\n' "$unit.service"
 }
 
+if [[ -v 'selected[driver-snapshot]' ]]; then
+  install -D -C -m 0755 --backup=numbered drivers-patches/fw16-driver-snapshot "$HOME/.local/bin/fw16-driver-snapshot"
+fi
 if [[ -v 'selected[diagnostics]' ]]; then
   install -D -C -m 0755 --backup=numbered fw16-power-mgmt/power-diagnostics/power-ai-snapshot "$HOME/.local/bin/power-ai-snapshot"
 fi
@@ -292,4 +363,9 @@ if [[ -v 'selected[vitals]' ]]; then
 fi
 if [[ -v 'selected[legacy-preferences]' ]]; then
   bash "$prefs/apply.sh"
+fi
+
+printf 'Completed %s for %s feature(s).\n' "$action" "${#selected[@]}"
+if [[ -v 'selected[panel-replay]' || -v 'selected[touchpad-recovery]' || -v 'selected[sleep]' || -v 'selected[numlock]' || -v 'selected[boot-lighting]' || -v 'selected[boot-brightness]' ]]; then
+  printf 'Boot and lid policy changes take effect after a reboot.\n'
 fi

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BACKLIGHT=/sys/class/backlight/amdgpu_bl1
+BACKLIGHT=/sys/class/backlight/@BACKLIGHT@
 
 if [ -e "$BACKLIGHT/max_brightness" ]; then
   max="$(cat "$BACKLIGHT/max_brightness")"

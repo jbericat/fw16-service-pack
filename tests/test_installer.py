@@ -1,0 +1,148 @@
+"""Run without sudo using python3 -B -m unittest discover -s tests."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from installer import menu, system
+
+
+class SelectionTests(unittest.TestCase):
+    def preview(self, *args, success=True):
+        result = subprocess.run(['bash', 'install.sh', *args], text=True, capture_output=True)
+        self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+        return result.stdout
+
+    def test_presets(self):
+        help_text = self.preview('--help')
+        self.assertIn('Framework 16 Linux Service Pack', help_text)
+        self.assertEqual(help_text.count('[sudo]'), len(system.FILES))
+        power = self.preview('fw16-power-mgmt')
+        for feature in ('profiles', 'boot-brightness', 'sleep', 'display-recovery',
+                        'hibernate-wifi', 'diagnostics', 'idle-dim', 'vitals'):
+            self.assertIn(feature, power)
+        all_features = self.preview('--all')
+        self.assertEqual(all_features.count('vitals'), 1)
+        self.assertIn('driver-snapshot', all_features)
+        for choice in ('panel-replay', 'touchpad-recovery'):
+            self.assertNotIn(choice, all_features)
+            self.assertIn(choice, self.preview('drivers-patches'))
+            self.assertIn(choice, self.preview(choice, '--all'))
+
+    def test_restore_validation(self):
+        self.assertIn('Restore', self.preview('--uninstall', 'sleep'))
+        self.preview('--uninstall', 'diagnostics', success=False)
+        self.preview('--apply', '--check', 'sleep', success=False)
+        self.preview('unknown', success=False)
+
+    def test_picker(self):
+        groups = [('Power', ['profiles', 'vitals']), ('Desktop', ['vitals']),
+                  ('Drivers', ['driver-snapshot', 'panel-replay'])]
+        labels = {key: key for _, keys in groups for key in keys}
+
+        def pick(keys):
+            with patch.object(menu, 'curses') as curses, patch.object(menu, 'draw', return_value=(0, 0, 12, [])):
+                curses.COLORS = 256
+                screen = curses.initscr()
+                screen.getmaxyx.return_value = (24, 90)
+                screen.getch.side_effect = keys
+                return menu.picker(screen, groups, labels, {'panel-replay'})
+
+        self.assertEqual(pick(map(ord, ' nni')), ['profiles', 'vitals'])
+        self.assertEqual(pick(map(ord, '  anni')), ['profiles', 'vitals', 'driver-snapshot'])
+        self.assertEqual(pick(map(ord, 'n ni')), ['profiles'])
+        self.assertEqual(pick(map(ord, 'anq')), [])
+
+
+class SystemTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        files = {f: {root / path.relative_to('/'): source for path, source in sources.items()}
+                 for f, sources in system.FILES.items()}
+        self.commands = []
+        self.enterContext(patch.multiple(system, FILES=files, STATE=root / 'state',
+                                         UNITS=root / 'etc/systemd/system', SBIN=root / 'usr/local/sbin',
+                                         HOOKS=root / 'usr/lib/systemd/system-sleep',
+                                         GRUB_DROPIN=root / system.GRUB_DROPIN.relative_to('/'),
+                                         GRUB_CONFIG=root / 'grub.cfg'))
+        self.enterContext(patch.object(system, 'run', side_effect=lambda *args: self.commands.append(args)))
+        self.enterContext(patch.object(system.subprocess, 'run', return_value=subprocess.CompletedProcess([], 1)))
+        self.enterContext(patch.object(system, 'backlight', return_value='amdgpu_bl1'))
+        self.rebuild_real = system.rebuild_boot_image
+        self.rebuild = self.enterContext(patch.object(system, 'rebuild_boot_image'))
+        self.enterContext(patch.object(system.os, 'fchown'))
+        file_state = system.file_state
+
+        def state(path):
+            result = file_state(path)
+            if result:
+                result.update(uid=0, gid=0)
+            return result
+        self.enterContext(patch.object(system, 'file_state', side_effect=state))
+        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        self.enterContext(contextlib.redirect_stderr(io.StringIO()))
+        self.records = system.STATE / 'originals.json'
+        self.config = next(iter(files['sleep']))
+        self.config.parent.mkdir(parents=True)
+        self.config.write_text('prior settings')
+        self.config.chmod(0o640)
+
+    def test_upgrade_and_uninstall(self):
+        system.GRUB_CONFIG.write_text('linux /vmlinuz root=x amdgpu.dcdebugmask=0x410')
+        system.install(system.FILES, 1234, False)
+        for feature, paths in system.FILES.items():
+            for path in paths:
+                self.assertEqual(system.file_state(path), system.desired(feature, 1234)['files'][str(path)])
+                self.assertNotIn('@BACKLIGHT@', path.read_text())
+                self.assertNotIn('@DESKTOP_UID@', path.read_text())
+        self.assertIn('USER_ID=1234', (system.SBIN / 'fw16-power-profile-auto').read_text())
+        self.assertIn(('systemctl', 'enable', 'fw16-touchpad-recover.service'), self.commands)
+        self.assertNotIn(('systemctl', 'restart', 'fw16-touchpad-recover.service'), self.commands)
+        self.rebuild.assert_called_once_with(True)
+        self.config.write_text('local edit')
+        system.install(['sleep'], 1234, False)
+        system.install(system.FILES, 1234, True)
+        self.assertEqual(self.config.read_text(), 'prior settings')
+        self.assertEqual(self.config.stat().st_mode & 0o777, 0o640)
+        self.assertFalse(system.GRUB_DROPIN.exists())
+        self.assertEqual(json.loads(self.records.read_text()), {})
+
+    def test_failed_grub_verification_rolls_back_whole_batch(self):
+        system.GRUB_CONFIG.write_text('linux /vmlinuz root=x')
+        with self.assertRaisesRegex(ValueError, 'Missing AMD'):
+            system.install(['sleep', 'panel-replay'], 1234, False)
+        self.assertEqual(self.config.read_text(), 'prior settings')
+        self.assertFalse(system.GRUB_DROPIN.exists())
+        self.assertEqual(self.commands.count(('/usr/sbin/update-grub',)), 2)
+        self.assertFalse((system.STATE / 'pending.json').exists())
+
+    def test_interrupted_batch_recovers_before_next_operation(self):
+        system.STATE.mkdir()
+        original = system.snapshot('sleep')
+        system.save(system.STATE / 'pending.json', dict(before={'sleep': original}, originals={}))
+        self.config.write_text('interrupted')
+        system.install(['sleep'], 1234, True)
+        self.assertEqual(self.config.read_text(), 'prior settings')
+        self.assertFalse((system.STATE / 'pending.json').exists())
+
+    def test_boot_image_validation(self):
+        with patch.object(system.Path, 'glob', return_value=[Path('/boot/initrd.img-test')]), \
+                patch.object(system.Path, 'is_dir', return_value=True), \
+                patch.object(system, 'output', return_value='scripts/init-premount/fw16-numlock') as entries:
+            with self.assertRaisesRegex(ValueError, 'setleds'):
+                self.rebuild_real(True)
+            entries.return_value += '\nusr/bin/setleds'
+            self.rebuild_real(True)
+
+    def test_symlink_refused(self):
+        system.GRUB_DROPIN.parent.mkdir(parents=True)
+        system.GRUB_DROPIN.symlink_to(self.config)
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            system.install(['panel-replay'], 1234, False)
+        self.assertEqual(self.config.read_text(), 'prior settings')

@@ -1,6 +1,6 @@
 [Unit]
 Description=Automatically switch Framework 16 power profile on AC/Battery
-After=power-profiles-daemon.service
+After=power-profiles-daemon.service fw16-screen-brightness-100.service
 Wants=power-profiles-daemon.service
 
 [Service]

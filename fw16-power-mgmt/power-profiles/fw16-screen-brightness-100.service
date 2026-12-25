@@ -1,7 +1,7 @@
 [Unit]
 Description=Set Framework 16 internal screen brightness to 100 percent
-After=systemd-backlight@backlight:amdgpu_bl1.service
-Wants=systemd-backlight@backlight:amdgpu_bl1.service
+After=systemd-backlight@backlight:@BACKLIGHT@.service
+Wants=systemd-backlight@backlight:@BACKLIGHT@.service
 
 [Service]
 Type=oneshot

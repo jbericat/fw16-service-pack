@@ -7,8 +7,8 @@ BALANCED_DISPLAY_BRIGHTNESS_PERCENT=60
 POWER_SAVER_DISPLAY_BRIGHTNESS_PERCENT=40
 AC_DISPLAY_BRIGHTNESS_PERCENT=100
 IDLE_DIM_BRIGHTNESS_PERCENT=15
-USER_NAME="desktop-user"
-USER_ID="1000"
+USER_ID=@DESKTOP_UID@
+USER_NAME="$(id -nu "$USER_ID")"
 LAST_BRIGHTNESS_PROFILE=""
 LAST_IDLE_DIM_PROFILE=""
 
@@ -99,6 +99,7 @@ set_gnome_idle_dimming_for_profile() {
       ;;
   esac
 
+  [[ -S "/run/user/$USER_ID/bus" ]] || return 0
   if [ "$LAST_IDLE_DIM_PROFILE" = "$profile" ]; then
     return 0
   fi
