@@ -15,5 +15,6 @@ Recovered Framework Laptop 16 tools and configuration from Ubuntu 26.04 with GNO
 | [Power diagnostics](power-diagnostics/) | Capture battery and system snapshots for comparisons | Snapshot script recovered | [Diagnostics](docs/setup.md#power-diagnostics). Bash, UPower, sysfs |
 | [OpenLogi and pointer settings](openlogi/) | Mac-style MX Master 3S gestures and GNOME mouse and touchpad preferences | OpenLogi profile and desktop settings recovered | [Restore guide](openlogi/README.md#restore). OpenLogi, GNOME |
 | [macOS-style GNOME desktop](fw16-macos-desktop/) | Spotlight-style Alt+Space, workspace shortcuts, bottom dock, and theme | Current settings captured | [Restore guide](fw16-macos-desktop/README.md#restore). GNOME, ArcMenu, Ubuntu Dock |
+| [GNOME 3 tweaks](gnome-3-tweaks/) | Classic GNOME Shell tweaks and GNOME extension settings | Current settings captured | [Apply guide](gnome-3-tweaks/README.md). GNOME, dconf |
 
 Track firmware, original Codex session recovery, and rebuild validation in issue #1.

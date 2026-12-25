@@ -32,6 +32,10 @@ The installed Wi-Fi and display mode nudge hooks go in `/usr/lib/systemd/system-
 
 The build hook goes in `/etc/initramfs-tools/hooks/` and the early boot hook in `/etc/initramfs-tools/scripts/init-premount/`. Both need execute permission. Verify recovery options before rebuilding initramfs, then check Num Lock at the next unlock prompt.
 
+## GNOME 3 tweaks
+
+The snapshot in `gnome-3-tweaks/gnome-3-tweaks.ini` captures the current top-bar clock and battery details, window button placement, calendar week numbers, edge tiling, notifications, search providers, fonts, accessibility, and the Nautilus location entry. The companion `gnome-3-tweaks/gnome-extensions.ini` captures the enabled and disabled GNOME extensions and their settings. Review the values in [the component guide](../gnome-3-tweaks/README.md#extensions) before applying them. Run `gnome-3-tweaks/apply.sh` as your desktop user to save a `dconf` backup and load both snapshots, or run `ansible-playbook ansible/workstation.yml --tags gnome-3-tweaks`. Extensions must be installed first. Log out and back in if a change does not appear immediately.
+
 ## Power diagnostics
 
 Run `bash power-diagnostics/power-ai-snapshot` before and after a timed sleep test. Compare battery energy in Wh over the elapsed hours and check the sleep and wake timestamps in the journal. Keep raw logs and browser profiles in local storage.

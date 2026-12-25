@@ -93,6 +93,25 @@
       tags: [flameshot]
 
 
+- name: Configure GNOME 3 tweaks
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+
+  tags: [gnome-3-tweaks]
+
+  vars:
+    gnome_3_tweaks_snapshots:
+      - "{{ playbook_dir }}/../gnome-3-tweaks/gnome-3-tweaks.ini"
+      - "{{ playbook_dir }}/../gnome-3-tweaks/gnome-extensions.ini"
+
+  tasks:
+    - name: Load the GNOME 3 tweaks preset
+      ansible.builtin.import_tasks: tasks/gnome-3-tweaks.yml
+      tags: [gnome-3-tweaks]
+
+
 - name: Configure Framework 16 keyboard shortcuts by component
   hosts: localhost
   connection: local
