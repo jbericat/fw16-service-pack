@@ -47,7 +47,7 @@ These four checkboxes are independent. Selecting the whole module or the global 
 
 For a fresh setup, obtain trusted Debian packages from [OpenLogi](https://github.com/AprilNEA/OpenLogi/releases) and [Insync](https://www.insynchq.com/downloads). Save them as `openlogi.deb` and `insync.deb` under `${XDG_DATA_HOME:-$HOME/.local/share}/fw16-service-pack/packages/`. The installer checks package names and simulates APT changes before applying them. It does not download arbitrary vendor builds or update existing apps.
 
-The [reference inventory](apt/manual-inventory.txt) records 485 names from `apt-mark showmanual` on the reference laptop. Ubuntu base packages, earlier Xfce components and tools from other repositories appear there too. Only the curated 23-package list is used for installation.
+The [reference inventory](apt/manual-inventory.txt) records 425 names from `apt-mark showmanual` on the reference laptop. This includes Ubuntu base packages, Thunar and Parole. The Xfce desktop and Xubuntu presets have been removed. Only the curated 23-package list is used for installation.
 
 ## Local setup
 
