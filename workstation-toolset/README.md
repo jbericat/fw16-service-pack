@@ -4,7 +4,7 @@ Configure a Framework 16 for Bash, Kubernetes work, desktop screenshots and clip
 
 ## Quick start
 
-Install the tools you use. On Ubuntu 26.04, these packages are available from the distribution repositories.
+Install the apps for the five settings profiles first. On Ubuntu 26.04, use the distribution packages below. The installer handles the additional package choices separately.
 
 ```bash
 sudo apt install bash bash-completion starship ghostty copyq flameshot
@@ -13,7 +13,7 @@ sudo apt install bash bash-completion starship ghostty copyq flameshot
 Install RobotoMono Nerd Font Mono for the prompt icons and Ghostty. Quit CopyQ and Flameshot from the tray before changing their preferences. Run these commands from the service pack root as your desktop user.
 
 ```bash
-# Preview all five settings
+# Preview the entire module
 bash install.sh workstation-toolset
 
 # Check and apply just the shell and terminal features
@@ -26,13 +26,28 @@ bash install.sh copyq-settings flameshot-settings --apply
 
 | Feature | What changes | How to check |
 | --- | --- | --- |
-| [Bash](shell/bash/bashrc) · `bash-customs` | Adds history settings, color aliases, local executable paths and optional fzf integration. When kubectl is present, adds completion and a [k wrapper](shell/bash/functions.bash). | In a new Bash session, run `alias ll` and `type k`. Use `k ns NAME` only when you intend to change the current context's namespace. |
+| [Shell customs](shell/bash/bashrc) · `bash-customs` | Adds history settings, color aliases, local executable paths and optional fzf integration. When kubectl is present, adds completion and a [k wrapper](shell/bash/functions.bash). | In a new Bash session, run `alias ll` and `type k`. Use `k ns NAME` only when you intend to change the current context's namespace. |
 | [Starship](shell/starship/starship.toml) · `starship` | Enables the Tokyo Night prompt, Bash indicator, current Kubernetes context and namespace. Two [alternative themes](shell/starship/themes/) are included. | Open a new terminal and run `starship explain`. |
 | [Ghostty](ghostty/appearance.conf) · `ghostty-style` | Sets RobotoMono Nerd Font Mono and minimum contrast of 4.5 in `ghostty/config.ghostty`. | Reopen Ghostty. Use [input mapping](../mac-input-map/keyboard/README.md) for tab, pane and clipboard bindings. |
 | [CopyQ](copyq/preferences.ini) · `copyq-settings` | Merges window, tray, theme and in-app shortcuts. Leaves clipboard data, retention, tabs, commands and plugins local. | Reopen CopyQ and try a dummy clipboard item. |
 | [Flameshot](flameshot/preferences.ini) · `flameshot-settings` | Merges the toolbar, annotation colors, pin tool, copy behavior and PNG format. Preserves your screenshot directory. | Set a local save folder, then capture, pin and copy a test region. Verify the saved PNG. |
 
 The [GNOME desktop module](../fw16-macos-desktop/README.md) owns the global shortcuts. Select `copyq` for **Super+Alt+V** and `flameshot` for **Ctrl+Super+X**. Use `ghostty` in the input map for terminal shortcuts. These choices work independently of the appearance profiles.
+
+## Package choices
+
+These four checkboxes are independent. Selecting the whole module or the global preset includes all four. Run `bash install.sh apt-packages --check` to simulate installation of missing utilities. Use `--apply` to install. Package operations can require sudo and remain installed if another component fails.
+
+| Tool | Installer action |
+| --- | --- |
+| [APT packages](apt/packages.txt) · `apt-packages` | Install missing utilities including htop, fzf, jq, Git, rsync and power tools. Edit the file to change the selection. |
+| [OpenLogi](openlogi/README.md) · `openlogi` | Keep the installed app or install a local vendor package. Pair devices and configure gestures locally. |
+| [Insync](insync/README.md) · `insync` | Keep the installed app or install a local vendor package. Sign in and choose sync folders locally. |
+| Bitwarden Desktop · `bitwarden-desktop` | Install the `bitwarden` Snap if the desktop command is missing. Sign in locally. The CLI is separate. |
+
+For a fresh setup, obtain trusted Debian packages from [OpenLogi](https://github.com/AprilNEA/OpenLogi/releases) and [Insync](https://www.insynchq.com/downloads). Save them as `openlogi.deb` and `insync.deb` under `${XDG_DATA_HOME:-$HOME/.local/share}/fw16-service-pack/packages/`. The installer checks package names and simulates APT changes before applying them. It does not download arbitrary vendor builds or update existing apps.
+
+The [reference inventory](apt/manual-inventory.txt) records 485 names from `apt-mark showmanual` on the reference laptop. Ubuntu base packages, earlier Xfce components and tools from other repositories appear there too. Only the curated 23-package list is used for installation.
 
 ## Local setup
 
@@ -45,7 +60,7 @@ The [GNOME desktop module](../fw16-macos-desktop/README.md) owns the global shor
 
 ## Backups and removal
 
-The installer checks the selected commands and writes preferences as your desktop user. It never installs packages, stops apps or signs in. It prints a backup directory under `~/.local/state/fw16-service-pack/` when replacing files. Config and state locations follow `XDG_CONFIG_HOME` and `XDG_STATE_HOME` when set.
+The installer writes preferences as your desktop user. It leaves running apps and account sign-in under your control. It prints a backup directory under `~/.local/state/fw16-service-pack/` when replacing files. Config and state locations follow `XDG_CONFIG_HOME` and `XDG_STATE_HOME` when set.
 
 Bash and Starship add separate marked blocks to `~/.bashrc`. The scripts and themes live in `~/.config/fw16-service-pack/shell/`. The Starship block sets `STARSHIP_CONFIG` for Bash, leaving the original `~/.config/starship.toml` on disk. Keep custom context names in a local theme and set `STARSHIP_CONFIG` after the managed block to use it.
 

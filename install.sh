@@ -18,16 +18,20 @@ declare -A features=(
   [kb-backlight]='idle-lighting boot-lighting shutdown-lighting'
   [luks-numlock]='numlock'
   [drivers-patches]='driver-snapshot panel-replay touchpad-recovery'
-  [workstation-toolset]='bash-customs starship ghostty-style copyq-settings flameshot-settings'
+  [workstation-toolset]='bash-customs apt-packages starship ghostty-style copyq-settings flameshot-settings openlogi insync bitwarden-desktop'
   [mac-input-map]='readline ghostty vscode xremap mouse touchpad'
   [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions vitals'
 )
 declare -A labels=(
-  [bash-customs]='Bash aliases and kubectl helpers'
-  [starship]='Starship Tokyo Night prompt'
-  [ghostty-style]='Ghostty font and contrast'
-  [copyq-settings]='CopyQ theme and preferences'
-  [flameshot-settings]='Flameshot toolbar and PNGs'
+  [bash-customs]='Shell customs'
+  [apt-packages]='APT packages'
+  [starship]='Starship'
+  [ghostty-style]='Ghostty'
+  [copyq-settings]='CopyQ'
+  [flameshot-settings]='Flameshot'
+  [openlogi]='OpenLogi'
+  [insync]='Insync'
+  [bitwarden-desktop]='Bitwarden Desktop'
   [idle-dim]='Display idle dimming'
   [profiles]='AC and battery profiles'
   [boot-brightness]='Boot brightness'
@@ -86,7 +90,7 @@ usage() {
   for module in "${modules[@]}"; do
     printf '\n%s  (%s)\n' "${titles[$module]}" "$module"
     for feature in ${features[$module]}; do
-      printf '  %-16s %s\n' "$feature" "${labels[$feature]}"
+      printf '  %-20s %s\n' "$feature" "${labels[$feature]}"
     done
   done
   printf '\nUse --check to verify prerequisites, or --uninstall FEATURE ... --apply to restore system features.\n'
@@ -200,6 +204,9 @@ if (( ${#system_picks[@]} )); then
   if [[ -v 'selected[numlock]' ]]; then printf 'Will rebuild all initramfs images. Have a recovery boot option ready.\n'; fi
   printf 'Requires sudo: %s\n' "${system_picks[*]}"
 fi
+if [[ -v 'selected[apt-packages]' || -v 'selected[insync]' || -v 'selected[openlogi]' || -v 'selected[bitwarden-desktop]' ]]; then
+  printf 'Missing packages require sudo. Installed applications are kept.\n'
+fi
 if ! "$apply" && ! "$check_only"; then exit 0; fi
 
 [[ $EUID -ne 0 ]] || fail 'Run as your logged-in GNOME desktop user.'
@@ -214,6 +221,9 @@ if (( ${#system_picks[@]} )); then
   fi
 fi
 
+# Package installation is independent of system file backup and restoration.
+apt_picks=()
+snap_bitwarden=false
 tool_picks=()
 tags=()
 needs_backup=false
@@ -222,7 +232,32 @@ for feature in "${!selected[@]}"; do
     continue
   fi
   if [[ " ${features[workstation-toolset]} " == *" $feature "* ]]; then
-    tool_picks+=("$feature")
+    case "$feature" in
+      apt-packages)
+        while read -r package || [[ -n $package ]]; do
+          [[ -z $package || $package == \#* ]] && continue
+          [[ $package =~ ^[a-z0-9][a-z0-9.+-]*[a-z0-9]$ ]] || fail "Invalid APT package: $package"
+          if [[ $(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || :) != installed ]]; then
+            apt_picks+=("$package")
+          fi
+        done < workstation-toolset/apt/packages.txt
+        ;;
+      openlogi|insync)
+        if ! command -v "$feature" >/dev/null; then
+          deb="${XDG_DATA_HOME:-$HOME/.local/share}/fw16-service-pack/packages/$feature.deb"
+          [[ -f $deb && $deb == /* ]] || fail "Place the trusted vendor package at $deb first."
+          [[ $(dpkg-deb -f "$deb" Package) == "$feature" ]] || fail "Unexpected package at $deb"
+          apt_picks+=("$deb")
+        fi
+        ;;
+      bitwarden-desktop)
+        if ! command -v bitwarden >/dev/null && [[ ! -x /snap/bin/bitwarden ]]; then
+          require_commands snap sudo
+          snap_bitwarden=true
+        fi
+        ;;
+      *) tool_picks+=("$feature") ;;
+    esac
     continue
   fi
   case "$feature" in
@@ -257,6 +292,10 @@ for feature in "${!selected[@]}"; do
     *) needs_backup=true ;;
   esac
 done
+if (( ${#apt_picks[@]} )); then
+  require_commands sudo apt-get
+  apt-get --simulate --no-remove install "${apt_picks[@]}"
+fi
 if (( ${#tool_picks[@]} )); then
   require_commands python3
   python3 -I installer/toolset.py check "${tool_picks[@]}"
@@ -287,6 +326,12 @@ fi
 if "$check_only"; then
   printf 'Prerequisite checks complete.\n'
   exit 0
+fi
+if (( ${#apt_picks[@]} )); then
+  sudo apt-get --no-remove install "${apt_picks[@]}"
+fi
+if "$snap_bitwarden"; then
+  sudo snap install bitwarden
 fi
 if "$needs_backup"; then
   backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/fw16-service-pack"
