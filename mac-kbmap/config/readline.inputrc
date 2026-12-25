@@ -1,0 +1,13 @@
+$if Bash
+$if mode=emacs
+"\e[1;3D": vi-backward-bigword
+"\e[1;3C": vi-forward-bigword
+"\e[1;5D": backward-word
+"\e[1;5C": forward-word
+"\C-w": unix-word-rubout
+"\e\C-?": backward-kill-word
+"\C-k": kill-line
+"\e[5~": history-search-backward
+"\e[6~": history-search-forward
+$endif
+$endif

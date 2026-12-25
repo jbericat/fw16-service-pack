@@ -1,2 +1,15 @@
 keybind = alt+c=copy_to_clipboard
 keybind = alt+v=paste_from_clipboard
+keybind = alt+left=previous_tab
+keybind = alt+right=next_tab
+keybind = super+left=csi:1;3D
+keybind = super+right=csi:1;3C
+keybind = super+backspace=text:\x17
+keybind = ctrl+backspace=text:\x1b\x7f
+keybind = ctrl+k=text:\x0b
+keybind = home=text:\x01
+keybind = end=text:\x05
+keybind = ctrl+up=csi:5~
+keybind = ctrl+down=csi:6~
+keybind = super+alt+e=new_split:right
+keybind = super+alt+o=new_split:down

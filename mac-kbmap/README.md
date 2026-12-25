@@ -32,7 +32,7 @@ The backup folder contains eight historical VIA JSON snapshots. The current live
 
 ## Linux shortcut history
 
-The two keyd configurations were recovered from this laptop. The [Wayland xremap notes](xremap-wayland-notes.md) came from the legacy workstation project. The running xremap service uses `~/.config/xremap/config.yml`. It maps Left Alt+C/V to Ctrl+C/V in ordinary apps and routes Copy to Ctrl+Shift+C and Paste to F14 in VS Code. Ghostty rollout is pending.
+The two keyd configurations were recovered from this laptop. The [Wayland xremap notes](xremap-wayland-notes.md) came from the legacy workstation project. The running xremap service uses `~/.config/xremap/config.yml`. It maps Left Alt+C/V to Ctrl+C/V in ordinary apps and routes Copy to Ctrl+Insert and Paste to Shift+Insert in VS Code. Ghostty has explicit clipboard bindings.
 
 ## Shortcut inventory
 
@@ -44,7 +44,7 @@ The two keyd configurations were recovered from this laptop. The [Wayland xremap
 | --- | --- | --- | --- |
 | Match the Mac's Fn/Ctrl positions | Fn ↔ Ctrl | Keyboard module's VIA layout | Hardware swap and Dymo labels documented. Export the live ANSI layout. |
 | Copy and paste in ordinary GUI apps | Left Alt+C / Left Alt+V → Ctrl+C / Ctrl+V | `~/.config/xremap/config.yml`, loaded by `~/.local/share/systemd/user/xremap.service` | Configured outside VS Code. Paste works in GNOME apps per user report. |
-| Route clipboard chords by app | Left Alt+C / Left Alt+V | `~/.config/xremap/config.yml` | VS Code receives F13/F14. Ghostty receives the original Alt chords once its clipboard bindings are installed. Other remaps stay in their own block. |
+| Route clipboard chords by app | Left Alt+C / Left Alt+V | `~/.config/xremap/config.yml` | VS Code receives Ctrl+Insert / Shift+Insert. Ghostty receives the original Alt chords once its clipboard bindings are installed. Other remaps stay in their own block. |
 | Keep terminal interrupt | Ctrl+C | Shared remapper and terminal keybindings | Acceptance check. Leave the Ctrl+C chord available to the terminal. |
 
 ### GNOME desktop and apps
@@ -64,8 +64,8 @@ The two keyd configurations were recovered from this laptop. The [Wayland xremap
 
 | Action | Key | File | Status and change |
 | --- | --- | --- | --- |
-| Copy terminal selection | Left Alt+C | `~/.config/ghostty/config.ghostty` | Proposed. Add `keybind = alt+c=copy_to_clipboard`. |
-| Paste clipboard | Left Alt+V | Same file | Proposed. Add `keybind = alt+v=paste_from_clipboard`. |
+| Copy terminal selection | Left Alt+C | `~/.config/ghostty/config.ghostty` | Applied by Ansible. |
+| Paste clipboard | Left Alt+V | Same file | Applied by Ansible. |
 | Interrupt foreground command | Ctrl+C | Same file | Preserve terminal behavior. Test by interrupting a foreground `sleep`. |
 
 ### VS Code
@@ -74,14 +74,14 @@ Use **Preferences: Open Keyboard Shortcuts (JSON)** in the active VS Code profil
 
 | Action | Key | Command | When | Status |
 | --- | --- | --- | --- | --- |
-| Copy in editor | Left Alt+C | `editor.action.clipboardCopyAction` | `!terminalFocus` | Applied locally |
-| Paste in editor | Left Alt+V | `editor.action.clipboardPasteAction` | `!terminalFocus` | Applied locally |
+| Copy in editor | Left Alt+C | `editor.action.clipboardCopyAction` | `editorTextFocus && !terminalFocus` | Applied locally |
+| Paste in editor | Left Alt+V | `editor.action.clipboardPasteAction` | `editorTextFocus && !terminalFocus` | Applied locally |
 | Copy terminal selection | Left Alt+C | `workbench.action.terminal.copySelection` | `terminalFocus && terminalTextSelected` | Applied locally |
 | Paste into terminal | Left Alt+V | `workbench.action.terminal.paste` | `terminalFocus` | Applied locally |
 | Split focused terminal | Super+Alt+E | `workbench.action.terminal.split` | `terminalFocus` | Managed by Ansible |
 | Maximize or restore panel | Alt+M | `workbench.action.toggleMaximizedPanel` | Default and Personal profiles | Existing Default binding preserved, Personal managed by Ansible |
 
-The direct Alt bindings failed in the local test. xremap recognizes the VS Code window as `code`. Paste via F14 worked after applying the bindings to the Personal profile. Copy via F13 failed. The revised mapping sends Ctrl+Shift+C for Copy, matching the native integrated terminal shortcut. VS Code binds that chord to Copy in the editor as well. Copy and Paste were confirmed working in the Personal profile. Confirm the new route with **Developer: Toggle Keyboard Shortcuts Troubleshooting** if a chord fails. Test the editor and terminal separately, including terminal Ctrl+C, and recheck paste in a GNOME app.
+VS Code receives Ctrl+Insert and Shift+Insert from xremap. The editor and terminal have their own focus-scoped bindings. Other contexts, including the chat webview, receive the native clipboard keys. Verify Copy and Paste in all three contexts. Ctrl+C remains the terminal interrupt.
 
 ### Other apps and recovered notes
 
@@ -100,7 +100,7 @@ ansible-playbook ansible/workstation.yml --tags vscode
 
 Run as the logged-in desktop user. The VS Code tasks expect a VS Code user settings directory and the GNOME-compatible xremap binary at `~/.local/bin/xremap`. The `xremap` tag installs the [systemd user unit](config/xremap.service) in `~/.config/systemd/user/`, enables it at login, and starts it. Ansible reloads systemd when the unit changes and restarts the service when the unit or its watched config changes. The playbook targets the Default profile and any profile named Personal, which it discovers by name in VS Code metadata. For another profile or installation, use **Preferences: Open Keyboard Shortcuts (JSON)** in that profile to identify its file and pass `-e "vscode_keybindings=/path/to/profile/keybindings.json"` to apply only to that file. The app tasks merge marked blocks and the xremap task backs up the replaced file. When applying the Ghostty tag or the combined clipboard tag, ensure the Ghostty config exists and reload Ghostty afterward.
 
-The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config template](config/xremap.yml.j2) preserves the other Alt shortcuts and routes Alt+C to Ctrl+Shift+C and Alt+V to F14 in VS Code. It also excludes Ghostty when Ghostty has the matching clipboard bindings. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. The VS Code rollout passed Ansible syntax checks and a second run reported zero changes. Physical-key testing in the editor and terminal is a separate acceptance check.
+The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config template](config/xremap.yml.j2) preserves the other Alt shortcuts and routes Alt+C to Ctrl+Insert and Alt+V to Shift+Insert in VS Code. It also excludes Ghostty when Ghostty has the matching clipboard bindings. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. The VS Code rollout passed Ansible syntax checks and a second run reported zero changes. Physical-key testing in the editor and terminal is a separate acceptance check.
 
 ## Observed shortcuts on the Mac
 
@@ -138,6 +138,26 @@ Type the start of a command, then search previous commands with that prefix. Rep
 | Move forward through matching commands | To verify | Page Down, expected from Fn+Down | `/etc/inputrc` maps `\e[6~` to `history-search-forward` |
 
 Treat `/etc/inputrc` as part of the keyboard configuration inventory. The current file also binds word movement, delete-word, and line start/end sequences. Capture the intended Readline bindings before changing terminal navigation. No per-user `~/.inputrc` or `INPUTRC` override was found. To reproduce the prefix search without replacing unrelated system defaults, manage the relevant bindings and verify the terminal sends the expected sequences.
+
+## Framework terminal navigation
+
+The observed Mac behavior is the reference. On the Framework, Left Alt is the Command-position key and Super is the Option-position key for these terminal shortcuts.
+
+| Action | Mac chord | Framework chord | Configuration |
+| --- | --- | --- | --- |
+| Move by whitespace-delimited chunks | Option+Left / Right | Super+Left / Right | Terminal sequence and Bash Readline big-word bindings |
+| Move by punctuation-aware words | Control+Left / Right | Ctrl+Left / Right | Readline backward/forward word |
+| Delete a whitespace-delimited chunk backward | Option+Backspace | Super+Backspace | Sends Ctrl+W |
+| Delete a punctuation-aware word backward | Control+Backspace | Ctrl+Backspace | Sends Escape then DEL |
+| Delete to the end of the command line | Control+K | Ctrl+K | Sends the Bash Readline kill-line chord |
+| Start / end of command line | Fn+Left / Right | Fn+Left / Right (Home / End) | Sends Ctrl+A / Ctrl+E |
+| Search backward / forward by typed command prefix | Ctrl+Up for backward | Ctrl+Up / Down, or Fn+Up / Down | Page Up / Down sequences |
+| Previous / next terminal tab | Command+Left / Right | Left Alt+Left / Right | Ghostty tab or VS Code terminal focus |
+| Split right / down in Ghostty | Option+Command+E / O | Super+Alt+E / O | Right for E and down for O pending confirmation of the intended directions |
+
+Run `ansible-playbook ansible/workstation.yml --tags terminal` to configure Readline, Ghostty, both VS Code profiles, and xremap. The `readline` tag manages the Bash bindings in `~/.inputrc`. On this laptop, the file includes `/etc/inputrc` so the system settings remain in effect. The VS Code navigation bindings apply to detected Bash sessions. Open a new Bash session and reload Ghostty's configuration after applying.
+
+The Bash word-motion, deletion, and Ctrl+K behaviors passed an interactive shell test with synthetic text. Check the physical chords in both apps, the two Ghostty split directions, and clipboard behavior in the VS Code editor, integrated terminal, and chat composer.
 
 ## Future idea — Keyboard layout interoperability
 

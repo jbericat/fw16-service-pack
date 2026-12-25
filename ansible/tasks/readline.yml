@@ -1,0 +1,21 @@
+---
+- name: Inspect the user Readline configuration
+  ansible.builtin.stat:
+    path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.inputrc"
+  register: readline_config
+
+- name: Preserve system Readline defaults for a new user file
+  ansible.builtin.copy:
+    dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.inputrc"
+    content: "$include /etc/inputrc\n"
+    mode: '0644'
+    force: false
+  when: not readline_config.stat.exists and not ansible_check_mode
+
+- name: Set the Framework Bash navigation bindings
+  ansible.builtin.blockinfile:
+    path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.inputrc"
+    marker: "# {mark} FW16 BASH NAVIGATION"
+    block: "{{ lookup('ansible.builtin.file', keyboard_config + '/readline.inputrc') }}"
+    backup: true
+  when: readline_config.stat.exists or not ansible_check_mode

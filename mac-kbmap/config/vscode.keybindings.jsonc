@@ -1,25 +1,139 @@
 {
-    "key": "ctrl+shift+c",
+    "key": "ctrl+insert",
     "command": "editor.action.clipboardCopyAction",
-    "when": "!terminalFocus"
+    "when": "editorTextFocus && !terminalFocus"
 },
 {
-    "key": "f14",
+    "key": "shift+insert",
     "command": "editor.action.clipboardPasteAction",
-    "when": "!terminalFocus"
+    "when": "editorTextFocus && !terminalFocus"
 },
 {
-    "key": "ctrl+shift+c",
+    "key": "ctrl+insert",
     "command": "workbench.action.terminal.copySelection",
     "when": "terminalFocus && terminalTextSelected"
 },
 {
-    "key": "f14",
+    "key": "shift+insert",
     "command": "workbench.action.terminal.paste",
     "when": "terminalFocus"
 },
 {
     "key": "super+alt+e",
     "command": "workbench.action.terminal.split",
+    "when": "terminalFocus"
+},
+{
+    "key": "super+left",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b[1;3D"
+    }
+},
+{
+    "key": "super+right",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b[1;3C"
+    }
+},
+{
+    "key": "ctrl+left",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b[1;5D"
+    }
+},
+{
+    "key": "ctrl+right",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b[1;5C"
+    }
+},
+{
+    "key": "super+backspace",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u0017"
+    }
+},
+{
+    "key": "ctrl+backspace",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b\u007f"
+    }
+},
+{
+    "key": "ctrl+k",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u000b"
+    }
+},
+{
+    "key": "home",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u0001"
+    }
+},
+{
+    "key": "end",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u0005"
+    }
+},
+{
+    "key": "pageup",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b[5~"
+    }
+},
+{
+    "key": "pagedown",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b[6~"
+    }
+},
+{
+    "key": "ctrl+up",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b[5~"
+    }
+},
+{
+    "key": "ctrl+down",
+    "command": "workbench.action.terminal.sendSequence",
+    "when": "terminalFocus && terminalShellType == bash",
+    "args": {
+        "text": "\u001b[6~"
+    }
+},
+{
+    "key": "alt+left",
+    "command": "workbench.action.terminal.focusPrevious",
+    "when": "terminalFocus"
+},
+{
+    "key": "alt+right",
+    "command": "workbench.action.terminal.focusNext",
     "when": "terminalFocus"
 },

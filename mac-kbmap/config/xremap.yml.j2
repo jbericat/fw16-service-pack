@@ -3,8 +3,8 @@ keymap:
     application:
       only: [Code, code]
     remap:
-      Alt_L-c: C-Shift-c
-      Alt_L-v: F14
+      Alt_L-c: C-Insert
+      Alt_L-v: Shift-Insert
   - name: Command-position clipboard outside terminals and VS Code
     application:
       not: {{ xremap_clipboard_apps | to_json }}
