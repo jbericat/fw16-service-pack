@@ -1,6 +1,6 @@
 # Framework 16 macOS-style GNOME desktop
 
-**Alt+Space opens the ArcMenu Runner** for Spotlight-style search. GNOME's window-menu binding is disabled to free up the shortcut. Ctrl+Super+Left and Ctrl+Super+Right switch workspaces and support the gestures recorded in [OpenLogi](../openlogi/). Shift+Super+A opens the GNOME overview. Ctrl+Super is reserved for workspace chords. The old Ctrl+Super ArcMenu binding fired on press and intercepted the arrow shortcuts. Tapping and releasing Left Super opens ArcMenu. The OpenLogi Mission Control gesture sends Shift+Super+A to keep opening Activities.
+**Alt+Space opens the ArcMenu Runner** for Spotlight-style search. GNOME's window-menu binding is disabled to free up the shortcut. Ctrl+Super+Left and Ctrl+Super+Right switch workspaces and support the gestures recorded in OpenLogi. Shift+Super+A opens the GNOME overview. Ctrl+Super is reserved for workspace chords. The old Ctrl+Super ArcMenu binding fired on press and intercepted the arrow shortcuts. Tapping and releasing Left Super opens ArcMenu. The OpenLogi Mission Control gesture sends Shift+Super+A to keep opening Activities.
 
 The [settings snapshot](gnome-desktop.ini) also captures the bottom Ubuntu Dock, dark Yaru theme preferences, and the terminal, lock-screen, and Settings shortcuts. Ubuntu Dock uses the Dash to Dock settings path.
 
@@ -31,4 +31,4 @@ Open GNOME Settings to recreate these two app shortcuts with the matching apps i
 | Ctrl+Super+X | `flameshot gui` (set the screenshot folder in Flameshot preferences) |
 | Super+Alt+V | `copyq show` |
 
-Test Alt+Space, workspace switching from the keyboard and mouse, and the dock on your monitor layout. The [Mac keyboard map](../mac-kbmap/) and [GNOME pointer settings](../openlogi/) are tracked in their own components.
+Test Alt+Space, workspace switching from the keyboard and mouse, and the dock on your monitor layout. The [Mac keyboard map](../mac-kbmap/) and GNOME pointer settings are tracked in their own components.

@@ -54,7 +54,7 @@ The two keyd configurations were recovered from this laptop. The [Wayland xremap
 | Clipboard in GNOME apps | Left Alt+C / Left Alt+V | Shared xremap clipboard rules above | Keep existing behavior. Verify copy in the same apps where paste works. |
 | Open Spotlight-style search | Alt+Space | ArcMenu `runner-hotkey` and GNOME `activate-window-menu` in [desktop snapshot](../fw16-macos-desktop/gnome-desktop.ini) | Configured. The GNOME window-menu chord is cleared. |
 | Open overview | Shift+Super+A | GNOME Shell `toggle-overview` in desktop snapshot | Configured. |
-| Switch workspace left or right | Ctrl+Super+Left / Right | GNOME WM `switch-to-workspace-left/right` in desktop snapshot | Configured. The [OpenLogi profile](../openlogi/profile.json) sends these chords from mouse gestures. |
+| Switch workspace left or right | Ctrl+Super+Left / Right | GNOME WM `switch-to-workspace-left/right` in desktop snapshot | Configured. The OpenLogi profile sends these chords from mouse gestures. |
 | Open terminal | Ctrl+Super+T | GNOME media keys `terminal` in desktop snapshot | Configured. |
 | Lock screen | Ctrl+Alt+Q | GNOME media keys `screensaver` in desktop snapshot | Configured. |
 | Open Settings | Menu key | GNOME media keys `control-center` in desktop snapshot | Configured. |
@@ -205,7 +205,7 @@ The Bash word-motion, deletion, and Ctrl+K behaviors passed an interactive shell
 
 GNOME documents three-finger swipe up for Activities and three-finger left/right for workspace switching. Its stock gesture list has no per-app Exposé sequence. Super+Tab opens the grouped application switcher, where Left/Right moves between apps. Super+the key above Tab switches through windows within an app. [GNOME gestures](https://help.gnome.org/gnome-help/touchscreen-gestures.html) · [GNOME window switching](https://help.gnome.org/gnome-help/shell-windows-switching.html)
 
-The Mac reference is a three-finger swipe down for App Exposé followed by left/right swipes. The live Linux MX Master 3S mappings are captured in the [OpenLogi profile](../openlogi/profile.json). Its workspace gesture directions are intentionally recorded as they are configured. The Mac Logi Options+ profile still needs checking for exact directions. [Apple Multi-Touch gestures](https://support.apple.com/en-la/102482)
+The Mac reference is a three-finger swipe down for App Exposé followed by left/right swipes. The live Linux MX Master 3S mappings are captured in the OpenLogi profile. Its workspace gesture directions are intentionally recorded as they are configured. The Mac Logi Options+ profile still needs checking for exact directions. [Apple Multi-Touch gestures](https://support.apple.com/en-la/102482)
 
 ## Future idea — Keyboard layout interoperability
 
