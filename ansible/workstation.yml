@@ -93,7 +93,7 @@
       tags: [flameshot]
 
 
-- name: Configure GNOME 3 tweaks
+- name: Configure GNOME desktop preferences
   hosts: localhost
   connection: local
   gather_facts: false
@@ -103,11 +103,11 @@
 
   vars:
     gnome_3_tweaks_snapshots:
-      - "{{ playbook_dir }}/../gnome-3-tweaks/gnome-3-tweaks.ini"
-      - "{{ playbook_dir }}/../gnome-3-tweaks/gnome-extensions.ini"
+      - "{{ playbook_dir }}/../fw16-macos-desktop/preferences/gnome-3-tweaks.ini"
+      - "{{ playbook_dir }}/../fw16-macos-desktop/preferences/gnome-extensions.ini"
 
   tasks:
-    - name: Load the GNOME 3 tweaks preset
+    - name: Load the GNOME desktop preferences preset
       ansible.builtin.import_tasks: tasks/gnome-3-tweaks.yml
       tags: [gnome-3-tweaks]
 

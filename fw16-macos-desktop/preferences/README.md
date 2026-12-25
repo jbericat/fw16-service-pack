@@ -1,6 +1,6 @@
-# GNOME 3 tweaks
+# GNOME preferences and extensions
 
-Current GNOME Shell preferences captured from the Framework 16 desktop on 2026-12-25. The [dconf snapshot](gnome-3-tweaks.ini) does not touch ArcMenu, Dash to Dock, themes, or the keyboard shortcuts owned by [the macOS-style desktop](../fw16-macos-desktop/).
+Current GNOME Shell preferences captured from the Framework 16 desktop on 2026-12-25. The [dconf snapshot](gnome-3-tweaks.ini) does not touch ArcMenu, Dash to Dock, themes, or the keyboard shortcuts owned by [the macOS-style desktop](../README.md).
 
 | Area | Current setting |
 | --- | --- |
@@ -44,14 +44,14 @@ The extensions themselves are not vendored in this repository. Install the user 
 Install `gnome-tweaks` if you want the graphical editor, then apply the preset from the repository root as your desktop user:
 
 ```bash
-gnome-3-tweaks/apply.sh
+fw16-macos-desktop/preferences/apply.sh
 ```
 
 The script dumps the current `/org/gnome/` settings to `~/.config/fw16-gnome-3-tweaks-backup-<timestamp>.ini` before loading both snapshots. Some settings, especially fonts, window buttons, and extension changes, need a log out and back in to appear everywhere. To apply manually:
 
 ```bash
-dconf load /org/gnome/ < gnome-3-tweaks/gnome-3-tweaks.ini
-dconf load /org/gnome/ < gnome-3-tweaks/gnome-extensions.ini
+dconf load /org/gnome/ < fw16-macos-desktop/preferences/gnome-3-tweaks.ini
+dconf load /org/gnome/ < fw16-macos-desktop/preferences/gnome-extensions.ini
 ```
 
 To restore a backup, load it the same way:
@@ -62,10 +62,10 @@ dconf load /org/gnome/ < ~/.config/fw16-gnome-3-tweaks-backup-<timestamp>.ini
 
 ## Apply with Ansible
 
-The preset is also available as a tagged task in [the workstation playbook](../ansible/workstation.yml):
+The preset is also available as a tagged task in [the workstation playbook](../../ansible/workstation.yml):
 
 ```bash
 ansible-playbook ansible/workstation.yml --tags gnome-3-tweaks
 ```
 
-The playbook does not require ArcMenu for this tag. Review [the setup notes](../docs/setup.md#gnome-3-tweaks) before applying.
+The playbook does not require ArcMenu for this tag. Review [the setup notes](../../docs/setup.md#macos-style-gnome-desktop) before applying.

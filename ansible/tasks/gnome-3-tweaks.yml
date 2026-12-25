@@ -4,7 +4,7 @@
   changed_when: false
   no_log: true
 
-- name: Load the GNOME 3 tweak snapshots
+- name: Load the desktop preference snapshots
   ansible.builtin.command:
     argv: [dconf, load, /org/gnome/]
     stdin: "{{ lookup('ansible.builtin.file', item, rstrip=false) }}"
@@ -13,7 +13,7 @@
   changed_when: false
   no_log: true
 
-- name: Check whether the GNOME 3 tweaks changed
+- name: Check whether GNOME preferences changed
   ansible.builtin.command: dconf dump /org/gnome/
   register: gnome_tweaks_after
   changed_when: gnome_tweaks_after.stdout != gnome_tweaks_before.stdout

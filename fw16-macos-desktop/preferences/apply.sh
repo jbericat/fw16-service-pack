@@ -12,6 +12,6 @@ for snapshot in gnome-3-tweaks.ini gnome-extensions.ini; do
   dconf load /org/gnome/ < "$script_dir/$snapshot"
 done
 
-printf 'Applied GNOME 3 tweaks and extensions.\n'
+printf 'Applied GNOME preferences and extensions.\n'
 printf 'Previous settings saved to %s\n' "$backup_file"
 printf 'Log out and back in if any change is not visible immediately.\n'

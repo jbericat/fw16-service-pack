@@ -3,12 +3,12 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-modules=(fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop gnome-3-tweaks)
+modules=(fw16-power-mgmt kb-backlight mac-input-map fw16-macos-desktop)
 declare -A descriptions=(
   [fw16-power-mgmt]='Install GNOME idle dimming and the power snapshot command'
   [kb-backlight]='Install the keyboard and numpad idle lighting service'
-  [mac-input-map]='Apply terminal shortcuts and GNOME mouse and touchpad settings'
-  [fw16-macos-desktop]='Apply ArcMenu, dock and GNOME desktop shortcuts'
+  [mac-input-map]='Apply macOS-style terminal and pointer settings'
+  [fw16-macos-desktop]='Apply macOS-style GNOME desktop and extensions'
   [gnome-3-tweaks]='Apply GNOME Shell and extension preferences'
 )
 declare -A selected=()
@@ -74,6 +74,13 @@ if "$all"; then
 fi
 (( ${#selected[@]} > 0 )) || fail 'Select at least one module or use --all.'
 
+# Support the former preferences-only CLI selection.
+if [[ -v 'selected[fw16-macos-desktop]' ]]; then
+  unset 'selected[gnome-3-tweaks]'
+elif [[ -v 'selected[gnome-3-tweaks]' ]]; then
+  modules+=(gnome-3-tweaks)
+fi
+
 plan=()
 for module in "${modules[@]}"; do
   if [[ -v 'selected[$module]' ]]; then
@@ -114,7 +121,7 @@ fi
 if [[ -v 'selected[fw16-macos-desktop]' ]]; then
   grep -Fxq 'arcmenu@arcmenu.com' <<< "$extensions" || fail 'Install the ArcMenu GNOME extension first.'
 fi
-if [[ -v 'selected[gnome-3-tweaks]' ]]; then
+if [[ -v 'selected[fw16-macos-desktop]' || -v 'selected[gnome-3-tweaks]' ]]; then
   grep -Fxq 'mission-ws@geraldhofbauer.net' <<< "$extensions" || fail 'Install the Mission WS GNOME extension first.'
 fi
 
@@ -158,10 +165,10 @@ for module in "${modules[@]}"; do
       dconf load /org/gnome/desktop/peripherals/ < mac-input-map/mouse-touchpad/gnome-peripherals.ini
       ;;
     fw16-macos-desktop)
-      ansible-playbook ansible/workstation.yml --tags gnome
+      ansible-playbook ansible/workstation.yml --tags gnome,gnome-3-tweaks
       ;;
     gnome-3-tweaks)
-      bash gnome-3-tweaks/apply.sh
+      bash fw16-macos-desktop/preferences/apply.sh
       ;;
   esac
 done

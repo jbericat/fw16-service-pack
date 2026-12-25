@@ -1,4 +1,4 @@
-# Mac keyboard map research
+# macOS-style keyboard map research
 
 The Framework Laptop 16 ANSI keyboard has four keys to the left of Space. The current hardware keymap swaps **Fn and Ctrl** to match Mac muscle memory. The two physical keys have swapped **Dymo labels** so the legends match what the keys do.
 
@@ -144,7 +144,7 @@ Run as the logged-in desktop user. The VS Code tasks expect a VS Code user setti
 
 The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config template](config/xremap.yml.j2) preserves the other Alt shortcuts and routes Alt+C to Ctrl+Insert and Alt+V to Shift+Insert in VS Code. It also excludes Ghostty when Ghostty has the matching clipboard bindings. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. The VS Code rollout passed Ansible syntax checks and a second run reported zero changes. Physical-key testing in the editor and terminal is a separate acceptance check.
 
-## Observed shortcuts on the Mac
+## Observed shortcuts on macOS
 
 These observations are the source of truth for reproducing the user's Mac behavior on Linux. Record the app, profile, and focused UI once identified. This first set applies to the context tested. Use separate rows or tables if another app behaves differently.
 
@@ -157,7 +157,7 @@ These observations are the source of truth for reproducing the user's Mac behavi
 | Fn+Up / Down | No observed action |
 | Fn+Delete | Forward Delete (Supr) |
 
-### VS Code integrated terminal on the Mac
+### VS Code integrated terminal on macOS
 
 The user observes this deletion behavior in VS Code's integrated terminal and has grown accustomed to it. iTerm2 behaves differently with the same chords. Treat the observed VS Code behavior as the reference for that app and record iTerm2 separately when measured.
 

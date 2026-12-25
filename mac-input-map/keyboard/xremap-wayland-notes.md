@@ -1,4 +1,4 @@
-# 🖥️ Mac-Style Copy & Paste on Ubuntu 24.04 (Wayland)
+# 🖥️ macOS-style Copy & Paste on Ubuntu 24.04 (Wayland)
 
 ## 1. 🎯 Goal
 
@@ -154,7 +154,7 @@ systemctl --user restart xremap.service
 ## 9. 🧾 Result
 
 You now have:
-- A **fully functional mac-style editing experience** on Ubuntu 24.04
+- A **fully functional macOS-style editing experience** on Ubuntu 24.04
 - A **persistent systemd user service** for `xremap`
 - **No global key swaps**, so terminal shortcuts still work
 - Compatibility with **Wayland** (GNOME, Ubuntu default)
@@ -206,7 +206,7 @@ RUST_LOG=debug xremap ~/.config/xremap/config.yml
 
 ## 12. 🏁 Summary
 
-Mac-style shortcuts on Ubuntu 24.04 (Wayland):
+macOS-style shortcuts on Ubuntu 24.04 (Wayland):
 
 - ✅ `⌘ + C`, `⌘ + V`, `⌘ + X`, etc. behave like macOS
 - ✅ No disruption to terminal behavior

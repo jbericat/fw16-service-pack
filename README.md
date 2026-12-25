@@ -1,6 +1,6 @@
 # Framework 16 Service Pack
 
-Get more out of your Framework Laptop 16 on Linux. Choose how the display and keyboard respond to inactivity, tune your GNOME desktop, or bring familiar Mac shortcuts to Linux. You can install one feature group at a time and keep the rest of your setup.
+Get more out of your Framework Laptop 16 on Linux. Choose how the display and keyboard respond to inactivity, tune your GNOME desktop, or bring familiar macOS shortcuts to Linux. You can install one feature group at a time and keep the rest of your setup.
 
 **v1 · Reference system** — Framework Laptop 16 (AMD Ryzen 7040 Series), Ubuntu 26.04 LTS, GNOME on Wayland. The installer checks for a Framework Laptop 16 and a running GNOME session. Other hardware configurations still need community testing.
 
@@ -27,10 +27,9 @@ The installer checks prerequisites when you apply your selection. Install the de
 | --- | --- | --- |
 | [Power management](#power-management) | Enables the idle dimming service and installs `power-ai-snapshot` | `powerprofilesctl`, `upower`, `gdbus`, `gsettings` |
 | [Keyboard backlight](#keyboard-backlight) | Enables idle lighting for the keyboard and numpad | `qmk_hid -l` must work as your desktop user |
-| [Mac input map](#mac-input-map) | Applies terminal shortcuts, xremap rules, and pointer preferences | Ansible, xremap, Ghostty, VS Code |
-| [macOS-style GNOME desktop](#macos-style-gnome-desktop) | Applies desktop shortcuts, ArcMenu, theme, and dock preferences | Ansible and the ArcMenu extension |
-| [GNOME 3 tweaks](#gnome-3-tweaks) | Loads desktop preferences and saved extension settings | Mission WS and the [extensions you use](gnome-3-tweaks/README.md#extensions) |
-| [LUKS Num Lock](#luks-num-lock) | Manual setup for the early boot unlock screen | `initramfs-tools` and `setleds` |
+| [macOS-style input map](#macos-style-input-map) | Applies terminal shortcuts, xremap rules, and pointer preferences | Ansible, xremap, Ghostty, VS Code |
+| [macOS-style GNOME desktop](#macos-style-gnome-desktop) | Applies shortcuts, dock, desktop preferences, and extension settings | Ansible, ArcMenu, and Mission WS |
+| [LUKS Num Keypad](#luks-num-keypad) | Manual setup for the early boot unlock screen | `initramfs-tools` and `setleds` |
 
 ### 3. Review and apply
 
@@ -38,7 +37,7 @@ The installer checks prerequisites when you apply your selection. Install the de
 bash install.sh
 ```
 
-Press **Space** to select modules and **Enter** to review them. Choose **Yes** to apply. **Select all** includes the five automated selections above. Boot, hibernation, and hardware-specific recovery steps are manual.
+Press **Space** to select modules and **Enter** to review them. Choose **Yes** to apply. **Select all** includes the four automated selections above. Boot, hibernation, and hardware-specific recovery steps are manual.
 
 You can also use module names at the command line. A preview lists the selected changes. Adding `--apply` runs them immediately.
 
@@ -73,7 +72,7 @@ Check the [power guide](fw16-power-mgmt/README.md) before enabling the system se
 
 The [idle service](kb-backlight/fw16-backlight-idle) keeps the keyboard and numpad lit while you work, switches to a breathing effect after 10 idle seconds, and turns the lights off about 20 seconds later. Activity restores steady lighting. The [boot and shutdown helpers](docs/setup.md#keyboard-backlight) let you synchronize both modules outside the desktop session.
 
-### Mac input map
+### macOS-style input map
 
 - **Keyboard** — Use Left Alt in the Command position for copy, paste, and tab navigation. The installer configures Bash Readline, Ghostty, VS Code, and the xremap user service. See the [shortcut tables](mac-input-map/keyboard/README.md) for app-specific behavior.
 - **Mouse and touchpad** — Restore pointer speeds, scrolling direction, and tap-to-click. The [gesture guide](mac-input-map/mouse-touchpad/README.md) also covers optional Logitech controls.
@@ -85,13 +84,11 @@ Before installing, check that `ansible-playbook` is on your PATH, the GNOME-comp
 
 Open search with **Alt+Space**, tap **Left Super** for ArcMenu, and switch workspaces with **Ctrl+Super+←/→**. The [desktop preset](fw16-macos-desktop/README.md) also configures the bottom dock, dark theme, and shortcuts for Thunar, CopyQ, and Flameshot. Install those applications separately to use their shortcuts.
 
-### GNOME 3 tweaks
+The same module lets you customize the top bar, window controls, notifications, fonts, and Files preferences. Mission WS adds a drag handle to each workspace thumbnail in Activities so you can rearrange whole workspaces. Review the [preset and extension lists](fw16-macos-desktop/preferences/README.md) before applying them. The preset replaces your enabled and disabled extension lists.
 
-Customize the top bar, window controls, notifications, fonts, and Files preferences. Mission WS adds a drag handle to each workspace thumbnail in Activities so you can rearrange whole workspaces. Review the [preset and extension lists](gnome-3-tweaks/README.md) before applying them. The preset replaces your enabled and disabled extension lists and includes ArcMenu and dock settings that overlap with the desktop module.
+### LUKS Num Keypad
 
-### LUKS Num Lock
-
-Enable the numeric keypad at the disk unlock prompt. This requires rebuilding the boot image. Review the [two initramfs hooks](luks-numlock/) and [manual setup notes](docs/setup.md#luks-num-lock) with a recovery method available.
+Enable the numeric keypad at the disk unlock prompt. This requires rebuilding the boot image. Review the [two initramfs hooks](luks-numlock/) and [manual setup notes](docs/setup.md#luks-num-keypad) with a recovery method available.
 
 ## Verification and recovery
 
@@ -104,7 +101,7 @@ systemctl --user status fw16-backlight-idle.service
 
 To stop a service and disable it at login, use its unit name. For example, to turn off idle dimming run `systemctl --user disable --now fw16-display-idle-dim.service`.
 
-For desktop changes, the installer prints the GNOME backup path. Mac input and desktop backups default to `~/.local/state/fw16-service-pack/`. GNOME 3 tweaks saves its own backup under `~/.config/`. If you applied both presets together, use the earliest backup from that run to recover the original values.
+The installer prints the GNOME backup path before applying the macOS-style input map or desktop. The default backup directory is `~/.local/state/fw16-service-pack/`.
 
 ```bash
 # Substitute the backup path printed during installation
@@ -124,7 +121,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ### v1 — Initial release
 
-- Introduced an interactive module checklist and command-line previews for five automated selections.
+- Introduced an interactive module checklist and command-line previews for four automated selections.
 - Grouped six power-management components under `fw16-power-mgmt` and documented the system and desktop services separately.
-- Added keyboard and numpad idle lighting, Mac-style input mappings, and two GNOME presets.
+- Added keyboard and numpad idle lighting, macOS-style input mappings, and a unified GNOME desktop preset.
 - Documented manual setup for early boot Num Lock, power profiles, sleep policy, and resume workarounds.

@@ -1,4 +1,4 @@
-# Mac input map
+# macOS-style input map
 
 Input settings for moving between the Framework 16 and macOS.
 

@@ -14,7 +14,7 @@ User scripts go in `~/.local/bin/` and units in `~/.config/systemd/user/`. Reloa
 
 Place the boot sync and shutdown helpers in `/usr/local/sbin/`, the boot unit in `/etc/systemd/system/`, and its defaults in `/etc/default/fw16-backlight`. The idle helper uses the user-service layout above. The system helpers expect `qmk_hid` in `/usr/local/bin/` and the user helper finds it via PATH. Recover the dependency source and installation instructions for a fresh setup. The keyboard and numpad use PIDs `0012` and `0014` under vendor `32ac`. The 2026 notes record firmware revision 0.31 for both modules and BIOS 04.04.
 
-## Mac keyboard map
+## macOS-style input map
 
 The two keyd variants both match all devices. Compare them and choose or scope a single mapping before installing it in `/etc/keyd/`. Verify shortcuts with the internal keyboard and any external keyboard. The [VIA layout backups](../mac-input-map/keyboard/layout-backups/) are available. The custom firmware source and flashing procedure still need recovery. The old `desktop-user/kb-map` checkout contained only a starter README.
 
@@ -22,10 +22,10 @@ The [Ubuntu 24.04 Wayland xremap notes](../mac-input-map/keyboard/xremap-wayland
 
 The [legacy Ubuntu/Xfce playbook](https://github.com/jbericat/devops-lab/blob/a80cfa41/linux/deploy-ubuntu/custom-workstation.yml) and its desktop settings are a reference for a future workstation bootstrap.
 
-## LUKS Num Lock
+## LUKS Num Keypad
 
 The build hook goes in `/etc/initramfs-tools/hooks/` and the early boot hook in `/etc/initramfs-tools/scripts/init-premount/`. Both need execute permission. Verify recovery options before rebuilding initramfs, then check Num Lock at the next unlock prompt.
 
-## GNOME 3 tweaks
+## macOS-style GNOME desktop
 
-The snapshot in `gnome-3-tweaks/gnome-3-tweaks.ini` captures the current top-bar clock and battery details, window button placement, calendar week numbers, edge tiling, notifications, search providers, fonts, accessibility, and the Nautilus location entry. The companion `gnome-3-tweaks/gnome-extensions.ini` captures the enabled and disabled GNOME extensions and their settings. Review the values in [the component guide](../gnome-3-tweaks/README.md#extensions) before applying them. Run `gnome-3-tweaks/apply.sh` as your desktop user to save a `dconf` backup and load both snapshots, or run `ansible-playbook ansible/workstation.yml --tags gnome-3-tweaks`. Extensions must be installed first. Log out and back in if a change does not appear immediately.
+Review the [desktop shortcuts](../fw16-macos-desktop/README.md) and [extension settings](../fw16-macos-desktop/preferences/README.md#extensions). Run `bash install.sh fw16-macos-desktop --apply` as your desktop user. The installer backs up GNOME before applying both parts. Log out and back in if changes do not appear immediately.

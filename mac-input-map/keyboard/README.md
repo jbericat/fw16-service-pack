@@ -1,4 +1,4 @@
-# Mac keyboard map
+# macOS-style keyboard map
 
 Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** is the Framework’s Command-position key. **Super** is the Option-position key for terminal navigation. **TBD** means the target chord is still open.
 
