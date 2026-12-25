@@ -19,17 +19,16 @@ def palette():
     return tuple(curses.color_pair(i) for i in range(1, 6))
 
 
-def checkbox(keys, selected, optional=()):
+def checkbox(keys, selected):
     if selected.issuperset(keys):
         return '[x]'
-    return '[-]' if selected.intersection(keys + list(optional)) else '[ ]'
+    return '[-]' if selected.intersection(keys) else '[ ]'
 
 
 def draw(screen, colors, modules, labels, selected, page, module, feature, review):
     height, width = screen.getmaxyx()
     normal, accent, yellow, focus, active = colors
-    _, defaults, optional = modules[module]
-    keys = defaults + optional
+    _, keys = modules[module]
     wide = width >= 80
     w = min(112, width - 2)
     h = min(21, height - 1)
@@ -72,8 +71,8 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
             hint = 'This replaces the GNOME extension lists.'
     else:
         module_rows = [
-            f'{checkbox(group, selected, extra)} {name}'
-            for name, group, extra in modules
+            f'{checkbox(group, selected)} {name}'
+            for name, group in modules
         ]
         feature_rows = [f'{checkbox([key], selected)} {labels[key]}' for key in keys]
         if wide or page == MODULES:
@@ -134,8 +133,7 @@ def picker(screen, modules, labels):
                 return []
             continue
 
-        _, defaults, optional = modules[module]
-        keys = defaults + optional
+        _, keys = modules[module]
         left, top, rows, hits = draw(
             screen, colors, modules, labels, selected, page, module, feature, review
         )
@@ -185,7 +183,7 @@ def picker(screen, modules, labels):
             else:
                 review = max(0, min(review + step, len(selected) - 1))
         elif page != REVIEW and key in (ord(' '), ord('a'), ord('A')):
-            group = defaults if page == MODULES else [keys[feature]]
+            group = keys if page == MODULES else [keys[feature]]
             if key != ord(' '):
                 group = labels.keys()
             if selected.issuperset(group):
@@ -199,7 +197,11 @@ def main():
     parser.add_argument('--module', nargs=3, action='append', required=True)
     parser.add_argument('--feature', nargs=2, action='append', required=True)
     args = parser.parse_args()
-    modules = [(title, defaults.split(), extra.split()) for title, defaults, extra in args.module]
+    # A module checkbox covers every feature visible in its pane.
+    modules = [
+        (title, defaults.split() + extra.split())
+        for title, defaults, extra in args.module
+    ]
     choices = curses.wrapper(picker, modules, dict(args.feature))
     with os.fdopen(3, 'w') as result:
         for key in choices:

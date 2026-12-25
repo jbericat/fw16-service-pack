@@ -14,7 +14,7 @@ Choose a module, then keep all **Included** features or select just the ones you
 | --- | --- | --- | --- |
 | **[Power management](fw16-power-mgmt/README.md)** | [Idle dimming](fw16-power-mgmt/display-idle-dim/) | Dims after 30 seconds in balanced or power-saver mode and brightens on activity. | Included |
 | | [Power diagnostics](fw16-power-mgmt/power-diagnostics/) | Captures battery status, power profile, brightness, and process activity with `power-ai-snapshot`. | Included |
-| | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | Optional in Power, included in desktop |
+| | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | Shared by Power and desktop in the picker |
 | | [AC and battery profiles](fw16-power-mgmt/power-profiles/) | Uses performance on AC, balanced on battery, and power saver at 25% or below. Sets brightness to 100%, 60%, or 40% respectively. | Manual |
 | | [Boot brightness](fw16-power-mgmt/power-profiles/fw16-screen-brightness-100) | Sets the internal display to full brightness at startup. | Manual |
 | | [Lid and sleep policy](fw16-power-mgmt/sleep/) | Suspends on lid close and hibernates after two hours, including on AC. | Manual |
@@ -71,11 +71,11 @@ bash install.sh
 ```
 
 1. Use **↑/↓** to browse modules. The **Submodules** pane shows the features for the highlighted module. On terminals narrower than 80 columns, press **Tab** to switch panes.
-2. Press **Space** to toggle a module’s defaults, or **A** to select or clear all features. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
+2. Press **Space** to toggle every feature shown for a module, or **A** to select or clear all features. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
 3. **Next (N)** moves from modules to submodules and then to review. **Prev (P)** takes you back with your choices intact. Scroll through the review with **↑/↓** or **Page Up/Page Down**.
 4. Choose **Install (I)** on the review screen to apply your selections. **Exit (Esc)** cancels at any step.
 
-For example, highlight **Power management**, press **Tab**, and select **Vitals sensor preferences** to restore only the indicators. Vitals also appears in the desktop preset. Both entries share one selection. Install and enable Vitals separately. **Replace GNOME extension lists** restores the full saved lists, including Mission WS.
+For example, highlight **Power management**, press **Tab**, and select **Vitals sensor preferences** to restore only the indicators. Vitals also appears in the desktop preset. Toggling either module updates the shared Vitals selection. The command-line Power preset includes idle dimming and diagnostics. Add `vitals` to include the sensor settings. Install and enable Vitals separately. **Replace GNOME extension lists** restores the full saved lists, including Mission WS.
 
 Ghostty and VS Code bindings can be installed independently. Include **xremap** for Command-position clipboard shortcuts and **Bash line editing and history** for the matching shell behavior. Thunar tab navigation and browser shortcuts share the xremap rules. The Thunar launcher is a separate desktop choice.
 
