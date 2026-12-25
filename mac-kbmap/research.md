@@ -111,13 +111,15 @@ Record these contexts separately before changing GUI bindings. Compare the same 
 | Google Docs | Document canvas in Firefox or Chrome | Clipboard, undo/redo, word and line movement, selection, and deletion | Google Docs shortcuts, browser focus, and shared xremap rules |
 | Microsoft 365 | Word for the web editor and Excel for the web grid or cell editor | Clipboard, undo/redo, text or cell movement, and selection | Microsoft 365 app shortcuts, browser focus, and shared xremap rules |
 
-### Tab navigation in the file manager and browsers
+### Browser defaults and Thunar tab navigation
 
-Finder's App Shortcuts for **Show Previous Tab** and **Show Next Tab** were confirmed working with Cmd+Left/Right. On Linux, xremap sends Ctrl+Page Up/Down in Thunar, Firefox, and Chrome when Left Alt+Left/Right is pressed. The rule is scoped to these apps. Verify each app in a window with at least two tabs.
+Finder’s **Show Previous Tab** and **Show Next Tab** App Shortcuts worked with Cmd+Left/Right. Thunar keeps the matching Left Alt+Left/Right rule. Chrome and Firefox use their own tab-navigation defaults on both platforms. This preserves their text and page-history shortcuts.
 
-On the Mac, Cmd+Left/Right is the browser tab-navigation target. Reserve Option+Cmd+Arrow as the pane-navigation convention in terminals. Chrome exposes **Select Previous Tab** and **Select Next Tab** in its Tab menu, so it can use app-specific macOS App Shortcuts. Firefox has `about:keyboard`, but previous and next tab remapping has been tracked separately. [Firefox tab shortcut issue](https://bugzilla.mozilla.org/show_bug.cgi?id=2011130)
+For web editing, xremap translates Left Alt+U to Ctrl+U in Firefox and Chrome. The remap is browser-scoped. The focused page decides whether Ctrl+U underlines.
 
-The [browser-only Karabiner rule](config/karabiner-browser-tabs.json) provides a shared approach for Chrome and Firefox. It translates Cmd+Left/Right to the browsers’ existing Option+Cmd+Left/Right only while Chrome or Firefox is focused. Copy it to `~/.config/karabiner/assets/complex_modifications/` on the Mac and enable **Home Ops browser tab navigation** in Karabiner-Elements. Use either this rule or App Shortcuts for Chrome. Test with two tabs and an editable field, since Cmd+Left/Right also has text or history behavior in browsers. Mac installation and testing are pending.
+### Forward Delete on the Framework ANSI keyboard
+
+Fn activates VIA Layer 1. Backspace is at matrix row 5, column 14. Layer 1 was transparent at that position. Set it to `KC_DEL` (0x004c) while keeping Layer 0 at `KC_BSPC` (0x002a). Readback confirmed the change on the ANSI module (USB 32ac:0012). The key now sends Forward Delete to Linux at the hardware level. To restore the old behavior in VIA, set Layer 1 Backspace back to Transparent. A new layout export can capture the complete current keyboard mapping.
 
 ### Other apps and recovered notes
 

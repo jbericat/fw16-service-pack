@@ -11,12 +11,17 @@ keymap:
     remap:
       Alt_L-c: C-c
       Alt_L-v: C-v
-  - name: Previous and next tabs in file manager and browsers
+  - name: Previous and next tabs in Thunar
     application:
-      only: [thunar, org.xfce.Thunar, firefox, firefox-nightly, firefox-developer-edition, org.mozilla.firefox, google-chrome, google-chrome-beta, com.google.Chrome, chrome]
+      only: [thunar, org.xfce.Thunar]
     remap:
       Alt_L-Left: C-PageUp
       Alt_L-Right: C-PageDown
+  - name: Underline in browser-based editors
+    application:
+      only: [firefox, firefox-nightly, firefox-developer-edition, org.mozilla.firefox, google-chrome, google-chrome-beta, com.google.Chrome, chrome]
+    remap:
+      Alt_L-u: C-u
   - name: Other Command-position shortcuts
     remap:
       Alt_L-x: C-x

@@ -11,7 +11,6 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Navigation | Move backward / forward by punctuation-aware words | Ctrl+← / → | Ctrl+← / → |
 | Editing | Delete previous space-delimited chunk | Super+Backspace | Option+Delete |
 | Editing | Delete previous punctuation-aware word | Ctrl+Backspace | Ctrl+Delete |
-| Editing | Delete forward one character | Fn+Backspace | Fn+Delete |
 | Editing | Delete to end of command line | Ctrl+K | Ctrl+K |
 | History | Find an older history entry matching the typed prefix | Ctrl+↑ or Fn+↑ | Ctrl+↑ |
 | History | Find a newer history entry matching the typed prefix | Ctrl+↓ or Fn+↓ | TBD |
@@ -52,6 +51,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Clipboard | Copy / paste in a text field | Left Alt+C / V | Cmd+C / V |
 | Clipboard | Cut / select all in a text field | Left Alt+X / A | Cmd+X / A |
 | Editing | Undo / redo in a text field | Left Alt+Z / Left Alt+Shift+Z | Cmd+Z / Cmd+Shift+Z |
+| Editing | Delete forward one character system-wide | Fn+Backspace | Fn+Delete |
 
 ## Touchpad gestures
 
@@ -84,7 +84,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Type | Action | Linux combo | Mac combo |
 | --- | --- | --- | --- |
 | Tabs | Open a tab | Left Alt+T | Cmd+T |
-| Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
+| Tabs | Switch to previous / next tab using browser defaults | Ctrl+Page Up / Down | Option+Cmd+← / → |
 | Search | Focus the address bar | TBD | Cmd+L |
 | Search | Find on page | Left Alt+F | Cmd+F |
 | Clipboard | Copy / paste in a web text field | Left Alt+C / V | Cmd+C / V |
@@ -95,7 +95,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Type | Action | Linux combo | Mac combo |
 | --- | --- | --- | --- |
 | Tabs | Open a tab | Left Alt+T | Cmd+T |
-| Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
+| Tabs | Switch to previous / next tab using browser defaults | Ctrl+Page Up / Down | Option+Cmd+← / → |
 | Search | Focus the address bar | TBD | Cmd+L |
 | Search | Find on page | Left Alt+F | Cmd+F |
 | Clipboard | Copy / paste in a web text field | Left Alt+C / V | Cmd+C / V |
@@ -108,6 +108,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Clipboard | Copy / paste | Left Alt+C / V | Cmd+C / V |
 | Editing | Undo / redo | Left Alt+Z / Left Alt+Shift+Z | Cmd+Z / Cmd+Shift+Z |
 | Formatting | Bold / italic | Left Alt+B / I | Cmd+B / I |
+| Formatting | Underline | Left Alt+U | Cmd+U |
 | Navigation | Move to start / end of line | TBD | TBD |
 | Navigation | Jump or select by word | TBD | TBD |
 | Editing | Delete backward by word or chunk | TBD | TBD |
@@ -119,6 +120,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Clipboard | Copy / paste in Word or Excel | Left Alt+C / V | Cmd+C / V |
 | Editing | Undo / redo in Word or Excel | Left Alt+Z / Left Alt+Shift+Z | Cmd+Z / Cmd+Shift+Z |
 | Formatting | Bold / italic in Word | Left Alt+B / I | Cmd+B / I |
+| Formatting | Underline in Word | Left Alt+U | Cmd+U |
 | Navigation | Move or select text by word or line in Word | TBD | TBD |
 | Navigation | Move between cells or edit within a cell in Excel | TBD | TBD |
 
