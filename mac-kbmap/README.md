@@ -79,6 +79,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | --- | --- | --- | --- |
 | Launcher | Open file explorer | Super+Alt+Space | Option+Cmd+Space |
 | Selection | Add or remove individual files from the selection | Left Alt+Click | Cmd+Click |
+| Editing | Rename the selected file | Enter or F2 | Enter |
 | Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
 
 ## Firefox
