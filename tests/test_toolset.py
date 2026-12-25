@@ -107,6 +107,7 @@ class MenuCatalogTests(unittest.TestCase):
         from installer import menu
         with patch.object(menu, 'curses') as curses, patch.object(menu, 'draw') as draw:
             curses.COLORS = 256
+            curses.COLOR_PAIRS = 256
             curses.BUTTON1_CLICKED, curses.BUTTON1_DOUBLE_CLICKED = 1, 2
             curses.REPORT_MOUSE_POSITION = 4
             curses.getmouse.return_value = (0, 40, 7, 0, 4)

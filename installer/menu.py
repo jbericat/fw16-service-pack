@@ -7,22 +7,81 @@ import os
 from pathlib import Path
 import sys
 import textwrap
+import time
 
 DETAILS = json.loads(Path(__file__).with_name('descriptions.json').read_text())
 
 MODULES, FEATURES, REVIEW = range(3)
 
 
+# The block glyphs are pre-rendered so the installer only needs Python and curses.
+TITLE = ('Framework 16 Linux Service Pack',)
+BANNERS = [
+    (width, height, tuple(Path(__file__).with_name(f'banner-{size}.txt')
+                          .read_text(encoding='utf-8').splitlines()))
+    for size, width, height in [('large', 133, 29), ('medium', 104, 28), ('small', 78, 23)]
+]
+
+
+def banner_for(width, height, encoding):
+    if encoding.lower().replace('-', '') == 'utf8':
+        for min_width, min_height, lines in BANNERS:
+            if width >= min_width and height >= min_height:
+                return lines
+    return TITLE
+
+
+def rainbow():
+    if not curses.has_colors() or os.getenv('NO_COLOR'):
+        return [(curses.A_BOLD,) * 3]
+    if curses.COLORS >= 256 and curses.COLOR_PAIRS >= 64:
+        shades = [(93, 135, 183), (63, 105, 147), (33, 75, 153), (39, 81, 159),
+                  (44, 87, 159), (48, 85, 158), (83, 120, 157), (118, 155, 193),
+                  (190, 191, 229), (220, 227, 230), (214, 221, 229), (208, 215, 223),
+                  (203, 210, 224), (197, 205, 218)]
+        result = []
+        for i, stops in enumerate(shades):
+            start = 6 + 3 * i
+            for j, fg in enumerate(stops):
+                curses.init_pair(start + j, fg, 235)
+            result.append(tuple(curses.color_pair(start + j) for j in range(3)))
+        return result
+    if curses.COLOR_PAIRS < 12:
+        return [(curses.A_BOLD,) * 3]
+    result = []
+    for pair, fg in enumerate((5, 4, 6, 2, 3, 1), 6):
+        curses.init_pair(pair, fg, 0)
+        style = curses.color_pair(pair)
+        result.append((style, style | curses.A_BOLD, curses.A_BOLD | curses.color_pair(1)))
+    return result
+
+
+def paint_banner(screen, lines, styles, top, center, phase):
+    width = max(map(len, lines))
+    left = center - width // 2
+    # Account for the roughly 2:1 aspect ratio of terminal cells.
+    extent = width + 3 * (len(lines) - 1)
+    peak = 1.15 - phase * 1.3
+    for y, line in enumerate(lines):
+        for x, char in enumerate(line):
+            if char == ' ':
+                continue
+            position = (x + 3 * y) / extent
+            distance = abs(position - peak)
+            shade = 2 if distance < .04 else 1 if distance < .09 else 0
+            screen.addstr(top + y, left + x, char, styles[int(position * len(styles))][shade])
+
+
 def palette():
-    if not curses.has_colors():
-        return (0, curses.A_BOLD, curses.A_REVERSE, curses.A_REVERSE, curses.A_BOLD)
+    if not curses.has_colors() or os.getenv('NO_COLOR'):
+        return (0, curses.A_BOLD, curses.A_REVERSE, curses.A_BOLD)
     # Use the terminal's own background around the two panels.
-    colors = [(252, 235), (81, 235), (16, 226), (16, 81), (255, 24)]
+    colors = [(252, 235), (81, 235), (16, 81), (255, 24)]
     if curses.COLORS < 256:
-        colors = [(7, 0), (6, 0), (0, 3), (0, 6), (7, 4)]
+        colors = [(7, 0), (6, 0), (0, 6), (7, 4)]
     for index, (fg, bg) in enumerate(colors, 1):
         curses.init_pair(index, fg, bg)
-    return tuple(curses.color_pair(i) for i in range(1, 6))
+    return tuple(curses.color_pair(i) for i in range(1, 5))
 
 
 def checkbox(keys, selected):
@@ -31,18 +90,19 @@ def checkbox(keys, selected):
     return '[-]' if selected.intersection(keys) else '[ ]'
 
 
-def draw(screen, colors, modules, labels, selected, page, module, feature, review, hover=None):
+def draw(screen, colors, modules, labels, selected, page, module, feature, review, hover=None, *, banner=TITLE):
     height, width = screen.getmaxyx()
-    normal, accent, yellow, focus, active = colors
+    normal, accent, focus, active = colors
     _, keys = modules[module]
     wide = width >= 80
     third = width >= 108 and page != REVIEW
-    w = min(148 if third else 112, width - 2)
-    h = min(24, height - 1)
+    w = min(148 if width >= 108 else 112, width - 2)
+    extra = len(banner) - 1
+    h = min(24 + extra, height - 1)
     left = (width - w) // 2
     top = (height - h) // 2
     padding = 3 if h >= 16 else 2
-    first = padding + (3 if h >= 16 else 2)
+    first = padding + (3 if h >= 16 else 2) + extra
     footer = h - padding
     rows = footer - first - (0 if wide else 1)
     below = page != REVIEW and not third and height >= 19
@@ -73,8 +133,8 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
 
     for y in range(h):
         write(y, 0, ' ' * w)
-    header = '  Framework 16 Linux Service Pack  '
-    write(1 if h >= 12 else 0, (w - len(header)) // 2, header, yellow)
+    if banner == TITLE:
+        write(1 if h >= 12 else 0, (w - len(TITLE[0])) // 2, TITLE[0], accent | curses.A_BOLD)
     if page == REVIEW:
         lines = [labels[key] for key in labels if key in selected]
         panel(2, w - 4, 'Review installation', lines, review, REVIEW)
@@ -155,6 +215,9 @@ def picker(screen, modules, labels, opt_in):
         sys.stdout.flush()
     hover = None
     colors = palette()
+    styles = rainbow()
+    animate = len(styles) > 1 and not os.getenv('FW16_NO_ANIMATION')
+    started = time.monotonic()
     selected = set()
     page = MODULES
     module = feature = review = 0
@@ -163,6 +226,7 @@ def picker(screen, modules, labels, opt_in):
         height, width = screen.getmaxyx()
         screen.erase()
         if height < 10 or width < 46:
+            screen.timeout(-1)
             if width > 1:
                 screen.addnstr(0, 0, 'Resize to 46 x 10 or press Esc to quit.', width - 1)
             if screen.getch() in (27, ord('q'), ord('Q')):
@@ -170,10 +234,20 @@ def picker(screen, modules, labels, opt_in):
             continue
 
         _, keys = modules[module]
+        banner = banner_for(width, height, screen.encoding)
         left, top, rows, hits = draw(
-            screen, colors, modules, labels, selected, page, module, feature, review, hover
+            screen, colors, modules, labels, selected, page, module, feature, review, hover,
+            banner=banner
         )
-        key = screen.getch()
+        animated = animate and banner != TITLE
+        screen.timeout(80 if animated else -1)
+        while True:
+            if banner != TITLE:
+                phase = ((time.monotonic() - started) / 4.6) % 1 if animated else 0
+                paint_banner(screen, banner, styles, top + 1, width // 2, phase)
+            key = screen.getch()
+            if key != -1:
+                break
         hover = None
         if key == curses.KEY_MOUSE:
             try:

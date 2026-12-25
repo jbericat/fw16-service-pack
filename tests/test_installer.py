@@ -65,6 +65,7 @@ class SelectionTests(unittest.TestCase):
         def pick(keys):
             with patch.object(menu, 'curses') as curses, patch.object(menu, 'draw', return_value=(0, 0, 12, [])):
                 curses.COLORS = 256
+                curses.COLOR_PAIRS = 256
                 screen = curses.initscr()
                 screen.getmaxyx.return_value = (24, 90)
                 screen.getch.side_effect = keys
@@ -164,3 +165,30 @@ class SystemTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'symlink'):
             system.install(['panel-replay'], 1234, False)
         self.assertEqual(self.config.read_text(), 'prior settings')
+
+
+class BannerTests(unittest.TestCase):
+    def test_sizes_and_fallback(self):
+        for width, height, rows in [(150, 38, 12), (108, 30, 11), (80, 24, 6), (46, 10, 1)]:
+            lines = menu.banner_for(width, height, 'utf-8')
+            self.assertEqual(len(lines), rows)
+            self.assertLessEqual(max(map(len, lines)), width - 2)
+        self.assertEqual(menu.banner_for(150, 38, 'ascii'), menu.TITLE)
+
+    def test_highlight_moves_up_and_left(self):
+        class Frame:
+            def __init__(self):
+                self.bright = []
+
+            def addstr(self, y, x, char, style):
+                if style == 2:
+                    self.bright.append((y, x))
+
+        lines = menu.banner_for(150, 38, 'UTF-8')
+        centers = []
+        for phase in (.32, .68):
+            frame = Frame()
+            menu.paint_banner(frame, lines, [(0, 1, 2)], 1, 75, phase)
+            centers.append([sum(values) / len(values) for values in zip(*frame.bright)])
+        self.assertGreater(centers[0][0], centers[1][0])
+        self.assertGreater(centers[0][1], centers[1][1])

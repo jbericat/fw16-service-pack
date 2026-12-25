@@ -82,6 +82,8 @@ For a first run, try `bash install.sh --check diagnostics driver-snapshot`. The 
 bash install.sh
 ```
 
+The animated header adapts to your terminal. For the full [Framework wordmark](https://commons.wikimedia.org/wiki/File:Framework_Computer_logo.svg) and subtitle, use a UTF-8 terminal with at least 133 columns and 29 rows. Use `FW16_NO_ANIMATION=1 ./install.sh` for static colors or `NO_COLOR=1 ./install.sh` for monochrome.
+
 1. Use **↑/↓** to browse modules. The **Submodules** pane shows the features for the highlighted module. Hover over a row or navigate with the keyboard to read its description. Details appear on the right at 108 columns or more, or below the lists from 19 rows on narrower terminals. On terminals narrower than 80 columns, press **Tab** to switch panes.
 2. Press **Space** to toggle every installable feature in a module, or **A** to toggle the global selection. **A** and `--all` include boot changes and skip the two driver workarounds. Selecting **Hardware and Firmware** directly includes both fixes. To pick just one feature, press **Tab** and toggle it with **Space**. You can also click a module name to browse it or click a checkbox to toggle it.
 3. **Next (N)** moves from modules to submodules and then to review. **Prev (P)** takes you back with your choices intact. Scroll through the review with **↑/↓** or **Page Up/Page Down**.
