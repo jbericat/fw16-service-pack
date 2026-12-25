@@ -83,11 +83,35 @@ Use **Preferences: Open Keyboard Shortcuts (JSON)** in the active VS Code profil
 
 VS Code receives Ctrl+Insert and Shift+Insert from xremap. The editor and terminal have their own focus-scoped bindings. Other contexts, including the chat webview, receive the native clipboard keys. Verify Copy and Paste in all three contexts. Ctrl+C remains the terminal interrupt.
 
+### Existing Command-position shortcuts
+
+These rules live in the [original xremap snapshot](config/xremap-original.yml) and the [Ansible-managed template](config/xremap.yml.j2). The terminal rollout changed the clipboard routing and added terminal bindings. The other Command-position remaps below were carried forward.
+
+| Action or intent | Framework chord | Existing mapping | Evidence |
+| --- | --- | --- | --- |
+| Undo / redo | Left Alt+Z / Left Alt+Shift+Z | Base Z rule is Left Alt+Z → Ctrl+Z | Both chords work in the user's tested context. Record the app and redo event when identified. |
+| Cut / select all | Left Alt+X / A | Ctrl+X / A | Rule present |
+| Find / save | Left Alt+F / S | Ctrl+F / S | Rule present |
+| Bold / italic | Left Alt+B / I | Ctrl+B / I | Rule present. Action depends on app and focus. |
+| New tab or other app action | Left Alt+T | Ctrl+T | Rule present. Action depends on app and focus. |
+| App-specific Ctrl+K | Left Alt+K | Ctrl+K | Rule present. Keep separate from the physical Ctrl+K terminal test. |
+
+### Browsers and web editors
+
+Record these contexts separately before changing GUI bindings. Compare the same physical chords on macOS and the Framework, then mark the working behavior to preserve.
+
+| App | Contexts to test | Actions to capture | Configuration to check |
+| --- | --- | --- | --- |
+| Firefox | Browser chrome, address bar, and an editable page field | Tabs, location/search, clipboard, undo/redo, and text navigation | Browser settings, GNOME, and shared xremap rules |
+| Chrome | Browser chrome, address bar, and an editable page field | Same checks as Firefox, with results recorded independently | Browser settings, GNOME, and shared xremap rules |
+| Google Docs | Document canvas in Firefox or Chrome | Clipboard, undo/redo, word and line movement, selection, and deletion | Google Docs shortcuts, browser focus, and shared xremap rules |
+| Microsoft 365 | Word for the web editor and Excel for the web grid or cell editor | Clipboard, undo/redo, text or cell movement, and selection | Microsoft 365 app shortcuts, browser focus, and shared xremap rules |
+
 ### Other apps and recovered notes
 
 - **Nautilus, GNOME Terminal, Console, and Ptyxis** appear in the older `~/.config/gnome-macos-remap/config.yml`. It includes app-specific navigation, terminal clipboard actions, and interrupt behavior. The running xremap service points to a different file.
 - The [Wayland remapping notes](xremap-wayland-notes.md) from `devops-lab` already describe the shortcut-only copy/paste experiment.
-- The Framework optimization status notes also record a historical Terminator pane-split conflict involving Super+Alt+E/O. Ghostty pane navigation, browser shortcuts, and any extra iTerm2 bindings can be inventoried once the clipboard behavior is verified.
+- The Framework optimization status notes also record a historical Terminator pane-split conflict involving Super+Alt+E/O. Track any extra iTerm2 bindings separately when measured.
 
 ## Apply the configuration with Ansible
 
