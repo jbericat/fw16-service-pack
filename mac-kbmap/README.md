@@ -128,6 +128,17 @@ The user observes this deletion behavior in VS Code's integrated terminal and ha
 
 Record the active shell and the Option binding's `args.text` before reproducing this on Linux. For Control+Backspace, the trace confirms that no VS Code keybinding matched in that context. The terminal input and shell editing binding still need verification.
 
+## Bash history completion and Readline
+
+Type the start of a command, then search previous commands with that prefix. Repeating the shortcut moves through matching history. Bash Readline calls this `history-search-backward`. Ctrl+R is a separate incremental search.
+
+| Action | Mac chord reported | Framework 16 chord | Framework configuration |
+| --- | --- | --- | --- |
+| Find an older command matching the typed prefix | Ctrl+Up | Fn+Up sends Page Up | `/etc/inputrc` maps `\e[5~` to `history-search-backward` |
+| Move forward through matching commands | To verify | Page Down, expected from Fn+Down | `/etc/inputrc` maps `\e[6~` to `history-search-forward` |
+
+Treat `/etc/inputrc` as part of the keyboard configuration inventory. The current file also binds word movement, delete-word, and line start/end sequences. Capture the intended Readline bindings before changing terminal navigation. No per-user `~/.inputrc` or `INPUTRC` override was found. To reproduce the prefix search without replacing unrelated system defaults, manage the relevant bindings and verify the terminal sends the expected sequences.
+
 ## Future idea — Keyboard layout interoperability
 
 Explore whether a common physical keyboard standard could make it easier to switch between laptops from different manufacturers and across operating systems. Start with the placement of Fn and Ctrl, the number and order of modifier keys left of Space, and whether users can remap and relabel those keys. Keep regional character layouts such as ANSI and ISO in scope as distinct compatibility cases.
