@@ -126,7 +126,7 @@
   tasks:
     - name: Configure Bash Readline navigation
       ansible.builtin.import_tasks: tasks/readline.yml
-      tags: [never, readline, terminal]
+      tags: [never, readline, ghostty-bindings, ghostty, terminal]
 
     - name: Configure Ghostty terminal shortcuts
       ansible.builtin.import_tasks: tasks/ghostty.yml

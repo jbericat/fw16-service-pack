@@ -16,7 +16,7 @@ declare -A features=(
   [fw16-power-mgmt]='idle-dim diagnostics profiles boot-brightness sleep display-recovery hibernate-wifi vitals'
   [hardware-firmware]="driver-snapshot panel-replay touchpad-recovery numlock ${lighting[*]}"
   [workstation-toolset]='bash-customs apt-packages starship ghostty-style copyq-settings flameshot-settings openlogi insync bitwarden-desktop'
-  [mac-input-map]='readline ghostty vscode xremap mouse touchpad'
+  [mac-input-map]='ghostty vscode xremap mouse touchpad'
   [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions'
 )
 declare -A labels=(
@@ -44,10 +44,9 @@ declare -A labels=(
   [diagnostics]='Power diagnostics'
   [vitals]='Vitals sensor preferences'
   [idle-lighting]='Keyboard idle backlight'
-  [readline]='Bash line editing and history'
   [ghostty]='Ghostty keybindings'
   [vscode]='VS Code keybindings'
-  [xremap]='xremap app and browser shortcuts'
+  [xremap]='GNOME keybindings'
   [mouse]='Mouse preferences'
   [touchpad]='Touchpad preferences'
   [arcmenu]='ArcMenu and desktop search'
@@ -147,6 +146,7 @@ for argument in "$@"; do
       selected[driver-snapshot]=1
       for feature in "${opt_in[@]}"; do selected[$feature]=1; done
       ;;
+    readline) selected[readline]=1 ;;
     gnome-3-tweaks) selected[legacy-preferences]=1 ;;
     *)
       if [[ -v 'features[$argument]' ]]; then
@@ -166,6 +166,12 @@ if "$full_desktop"; then
 fi
 
 plan=()
+# Keep the old CLI-only Readline selection for users of other terminals.
+if [[ -v 'selected[ghostty]' ]]; then
+  unset 'selected[readline]'
+elif [[ -v 'selected[readline]' ]]; then
+  plan+=('Bash Readline navigation')
+fi
 declare -A listed=()
 for module in "${modules[@]}"; do
   items=()
