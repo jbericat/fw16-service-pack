@@ -63,9 +63,6 @@ declare -A labels=(
 
 opt_in=(panel-replay touchpad-recovery)
 system_features=(profiles boot-brightness sleep display-recovery hibernate-wifi boot-lighting shutdown-lighting numlock "${opt_in[@]}")
-for feature in "${system_features[@]}"; do
-  labels[$feature]="[sudo] ${labels[$feature]}"
-done
 
 fail() {
   printf '%s\n' "$*" >&2
@@ -198,7 +195,7 @@ for feature in "${system_features[@]}"; do
 done
 if [[ $action == uninstall ]]; then
   if "$check_only"; then fail 'Use --uninstall alone to preview restoration.'; fi
-  (( ${#system_picks[@]} == ${#selected[@]} )) || fail 'Use --uninstall with individual [sudo] features only.'
+  (( ${#system_picks[@]} == ${#selected[@]} )) || fail 'Use --uninstall with individual system features only.'
   printf 'Restore the configuration saved before first installation\n'
 fi
 printf '%s\n' "${plan[@]}"

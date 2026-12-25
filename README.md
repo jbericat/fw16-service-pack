@@ -87,7 +87,7 @@ bash install.sh
 3. **Next (N)** moves from modules to submodules and then to review. **Prev (P)** takes you back with your choices intact. Scroll through the review with **↑/↓** or **Page Up/Page Down**.
 4. Choose **Install (I)** on the review screen to apply your selections. **Exit (Esc)** cancels at any step.
 
-The picker marks system features with **[sudo]**. Review the system changes before confirming. The installer asks for elevation once after prerequisite checks. It never reboots the laptop.
+**Administrator access** — Run the installer as your desktop user. System features and missing packages may prompt for `sudo` after prerequisite checks. Review the selection before installing. The installer never reboots the laptop.
 
 **Power management** has eight checkboxes. AC and battery profiles and boot brightness can be selected independently. Select Vitals under Power management to restore the sensor preferences. Install and enable Vitals separately.
 
@@ -117,7 +117,7 @@ bash install.sh --all
 
 ### System features
 
-Reapply a selection to upgrade it. The installer keeps the original files and service settings in `/var/lib/fw16-service-pack/`. Restore individual **[sudo]** features by name. If a workaround was already present before installation, restoring it puts that version back.
+Reapply a selection to upgrade it. The installer keeps the original files and service settings in `/var/lib/fw16-service-pack/`. Restore individual system features by name. If a workaround was already present before installation, restoring it puts that version back.
 
 ```bash
 bash install.sh --uninstall touchpad-recovery

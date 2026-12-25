@@ -20,7 +20,8 @@ class SelectionTests(unittest.TestCase):
     def test_presets(self):
         help_text = self.preview('--help')
         self.assertIn('Framework 16 Linux Service Pack', help_text)
-        self.assertEqual(help_text.count('[sudo]'), len(system.FILES))
+        self.assertNotIn('[sudo]', help_text)
+        self.assertIn('Requires sudo:', self.preview('numlock'))
         power = self.preview('fw16-power-mgmt')
         for feature in ('profiles', 'boot-brightness', 'sleep', 'display-recovery',
                         'hibernate-wifi', 'diagnostics', 'idle-dim', 'vitals'):

@@ -81,7 +81,7 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
         hint = 'Scroll to review before installing.'
         warnings = []
         if selected & {'apt-packages', 'openlogi', 'insync', 'bitwarden-desktop'}:
-            warnings.append('packages (sudo)')
+            warnings.append('packages')
         if 'panel-replay' in selected:
             warnings.append('GRUB')
         if 'extensions' in selected:
@@ -106,7 +106,7 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
             item = modules[index][0] if pane == MODULES else keys[index]
             dx, dy = (76, first - 1) if third else (2, first + rows)
             span = w - dx - 2
-            heading = 'Details' if pane == MODULES else labels[item].removeprefix('[sudo] ')
+            heading = 'Details' if pane == MODULES else labels[item]
             write(dy, dx, ' ' + textwrap.shorten(heading, span - 1), accent | curses.A_BOLD)
             description = DETAILS.get(item, labels.get(item, item))
             for n, line in enumerate(textwrap.wrap(description, span - 1, max_lines=rows if third else 4)):
