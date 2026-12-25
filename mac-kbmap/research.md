@@ -115,7 +115,9 @@ Record these contexts separately before changing GUI bindings. Compare the same 
 
 Finder's App Shortcuts for **Show Previous Tab** and **Show Next Tab** were confirmed working with Cmd+Left/Right. On Linux, xremap sends Ctrl+Page Up/Down in Thunar, Firefox, and Chrome when Left Alt+Left/Right is pressed. The rule is scoped to these apps. Verify each app in a window with at least two tabs.
 
-On the Mac, Chrome exposes **Select Previous Tab** and **Select Next Tab** in its Tab menu. Use app-specific macOS App Shortcuts for those menu actions. Firefox 147 and later exposes native shortcut customization at `about:keyboard`. Check for previous/next tab actions there and resolve any reported conflict with browser history navigation. The Mac browser setup still needs testing.
+On the Mac, Cmd+Left/Right is the browser tab-navigation target. Reserve Option+Cmd+Arrow as the pane-navigation convention in terminals. Chrome exposes **Select Previous Tab** and **Select Next Tab** in its Tab menu, so it can use app-specific macOS App Shortcuts. Firefox has `about:keyboard`, but previous and next tab remapping has been tracked separately. [Firefox tab shortcut issue](https://bugzilla.mozilla.org/show_bug.cgi?id=2011130)
+
+The [browser-only Karabiner rule](config/karabiner-browser-tabs.json) provides a shared approach for Chrome and Firefox. It translates Cmd+Left/Right to the browsers’ existing Option+Cmd+Left/Right only while Chrome or Firefox is focused. Copy it to `~/.config/karabiner/assets/complex_modifications/` on the Mac and enable **Home Ops browser tab navigation** in Karabiner-Elements. Use either this rule or App Shortcuts for Chrome. Test with two tabs and an editable field, since Cmd+Left/Right also has text or history behavior in browsers. Mac installation and testing are pending.
 
 ### Other apps and recovered notes
 
