@@ -18,6 +18,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Clipboard | Copy terminal selection | Left Alt+C | Cmd+C |
 | Clipboard | Paste into terminal | Left Alt+V | Cmd+V |
 | Process control | Interrupt foreground command | Ctrl+C | Ctrl+C |
+| Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
 | Panes | Split right in Ghostty / iTerm2 | Super+Alt+E | Option+Cmd+E |
 | Panes | Split down in Ghostty / iTerm2 | Super+Alt+O | Option+Cmd+O |
 | Panes | Focus the pane above / below / left / right | Super+Alt+↑ / ↓ / ← / → | Option+Cmd+↑ / ↓ / ← / → |
@@ -29,6 +30,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Clipboard | Copy in editor or chat | Left Alt+C | Cmd+C |
 | Clipboard | Paste in editor or chat | Left Alt+V | Cmd+V |
 | Editing | Undo / redo in editor | Left Alt+Z / Left Alt+Shift+Z | Cmd+Z / Cmd+Shift+Z |
+| Tabs | Switch to previous / next integrated terminal tab | Left Alt+← / → | Cmd+← / → |
 | Panes | Split focused integrated terminal | Super+Alt+E | TBD |
 | Panes | Maximize or restore panel | Alt+M | TBD |
 
@@ -70,23 +72,18 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Workspaces | Switch to the workspace on the right | Hold the gesture button and move left | TBD |
 | Launcher | Open Actions Ring | Hold the gesture button and move down | TBD |
 
-## Tabs across apps
-
-Left moves to the previous tab and Right moves to the next tab. In a tabbed browser or file manager, the goal is for these chords to select tabs even when the app also offers folder or page history navigation.
+## File explorer — Thunar and Finder
 
 | Type | Action | Linux combo | Mac combo |
 | --- | --- | --- | --- |
-| Tabs | Switch terminal tabs in Ghostty / iTerm2 | Left Alt+← / → | Cmd+← / → |
-| Tabs | Switch integrated terminal tabs in VS Code | Left Alt+← / → | Cmd+← / → |
-| Tabs | Switch browser tabs in Firefox | Left Alt+← / → | Cmd+← / → |
-| Tabs | Switch browser tabs in Chrome | Left Alt+← / → | Cmd+← / → |
-| Tabs | Switch file manager tabs in Thunar / Finder | Left Alt+← / → | Cmd+← / → |
+| Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
 
 ## Firefox
 
 | Type | Action | Linux combo | Mac combo |
 | --- | --- | --- | --- |
 | Tabs | Open a tab | Left Alt+T | Cmd+T |
+| Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
 | Search | Focus the address bar | TBD | Cmd+L |
 | Search | Find on page | Left Alt+F | Cmd+F |
 | Clipboard | Copy / paste in a web text field | Left Alt+C / V | Cmd+C / V |
@@ -97,6 +94,7 @@ Left moves to the previous tab and Right moves to the next tab. In a tabbed brow
 | Type | Action | Linux combo | Mac combo |
 | --- | --- | --- | --- |
 | Tabs | Open a tab | Left Alt+T | Cmd+T |
+| Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
 | Search | Focus the address bar | TBD | Cmd+L |
 | Search | Find on page | Left Alt+F | Cmd+F |
 | Clipboard | Copy / paste in a web text field | Left Alt+C / V | Cmd+C / V |
