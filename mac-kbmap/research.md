@@ -64,6 +64,8 @@ The workspace chord is Ctrl+Option+Left/Right on macOS and Ctrl+Super+Left/Right
 
 ### Ghostty
 
+Cmd+T opens a new tab in iTerm2. On the Framework, the shared xremap rule translates Left Alt+T to Ctrl+T, and the user confirmed that Ghostty's Bash session opens Atuin. The user is retiring Atuin. The target is to let Left Alt+T reach Ghostty and bind it to a new terminal tab while preserving the existing browser new-tab mapping.
+
 In iTerm2, the user navigates panes with Option+Command+Arrow in all four directions. Ghostty uses Super+Alt+Arrow in all four directions. GNOME moves between the desktop, Activities, and app grid with Ctrl+Super+Up/Down. This frees Super+Alt+Up/Down for Ghostty pane focus.
 
 | Action | Key | File | Status and change |

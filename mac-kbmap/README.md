@@ -17,6 +17,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Clipboard | Copy terminal selection | Left Alt+C | Cmd+C |
 | Clipboard | Paste into terminal | Left Alt+V | Cmd+V |
 | Process control | Interrupt foreground command | Ctrl+C | Ctrl+C |
+| Tabs | Open a new terminal tab | Left Alt+T | Cmd+T |
 | Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
 | Panes | Split right in Ghostty / iTerm2 | Super+Alt+E | Option+Cmd+E |
 | Panes | Split down in Ghostty / iTerm2 | Super+Alt+O | Option+Cmd+O |
