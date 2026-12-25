@@ -21,7 +21,8 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Tabs | Switch to previous / next terminal tab | Left Alt+← / → | Cmd+← / → |
 | Panes | Split right in Ghostty / iTerm2 | Super+Alt+E | Option+Cmd+E |
 | Panes | Split down in Ghostty / iTerm2 | Super+Alt+O | Option+Cmd+O |
-| Panes | Focus the pane above / below / left / right | Super+Alt+↑ / ↓ / ← / → | Option+Cmd+↑ / ↓ / ← / → |
+| Panes | Focus the pane above / below | Ctrl+Super+↑ / ↓ | Option+Cmd+↑ / ↓ |
+| Panes | Focus the pane left / right | Super+Alt+← / → | Option+Cmd+← / → |
 
 ## VS Code
 

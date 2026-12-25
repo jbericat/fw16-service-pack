@@ -64,7 +64,7 @@ The workspace chord is Ctrl+Option+Left/Right on macOS and Ctrl+Super+Left/Right
 
 ### Ghostty
 
-In iTerm2, the user navigates panes with Option+Command+Arrow in all four directions. The Ghostty counterpart is Super+Alt+Arrow. GNOME also uses the vertical chords for shifting the overview, so verify pane focus during normal terminal use before changing desktop shortcuts.
+In iTerm2, the user navigates panes with Option+Command+Arrow in all four directions. Ghostty uses Super+Alt+Left/Right for horizontal focus. GNOME owns Super+Alt+Up/Down for the overview, so Ghostty uses Ctrl+Super+Up/Down for vertical focus.
 
 | Action | Key | File | Status and change |
 | --- | --- | --- | --- |
