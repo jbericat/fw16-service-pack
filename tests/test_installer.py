@@ -25,6 +25,7 @@ class SelectionTests(unittest.TestCase):
         for feature in ('profiles', 'boot-brightness', 'sleep', 'display-recovery',
                         'hibernate-wifi', 'diagnostics', 'idle-dim', 'vitals'):
             self.assertIn(feature, power)
+        self.assertNotIn('vitals', self.preview('fw16-macos-desktop'))
         all_features = self.preview('--all')
         self.assertEqual(all_features.count('vitals'), 1)
         self.assertIn('driver-snapshot', all_features)
@@ -40,7 +41,7 @@ class SelectionTests(unittest.TestCase):
         self.preview('unknown', success=False)
 
     def test_picker(self):
-        groups = [('Power', ['profiles', 'vitals']), ('Desktop', ['vitals']),
+        groups = [('Power', ['profiles', 'vitals']), ('Desktop', ['dock']),
                   ('Drivers', ['driver-snapshot', 'panel-replay'])]
         labels = {key: key for _, keys in groups for key in keys}
 
@@ -53,7 +54,7 @@ class SelectionTests(unittest.TestCase):
                 return menu.picker(screen, groups, labels, {'panel-replay'})
 
         self.assertEqual(pick(map(ord, ' nni')), ['profiles', 'vitals'])
-        self.assertEqual(pick(map(ord, '  anni')), ['profiles', 'vitals', 'driver-snapshot'])
+        self.assertEqual(pick(map(ord, '  anni')), ['profiles', 'vitals', 'dock', 'driver-snapshot'])
         self.assertEqual(pick(map(ord, 'n ni')), ['profiles'])
         self.assertEqual(pick(map(ord, 'anq')), [])
 

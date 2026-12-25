@@ -20,7 +20,7 @@ declare -A features=(
   [drivers-patches]='driver-snapshot panel-replay touchpad-recovery'
   [workstation-toolset]='bash-customs apt-packages starship ghostty-style copyq-settings flameshot-settings openlogi insync bitwarden-desktop'
   [mac-input-map]='readline ghostty vscode xremap mouse touchpad'
-  [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions vitals'
+  [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions'
 )
 declare -A labels=(
   [bash-customs]='Shell customs'
@@ -116,7 +116,6 @@ if (( $# == 0 )); then
   require_commands python3
   [[ -t 0 && -t 1 ]] || fail 'Use --all or pass module names when running outside a terminal.'
 
-  # Both Power and Desktop refer to the same Vitals selection.
   catalog=(--opt-in "${opt_in[@]}")
   for module in "${modules[@]}"; do
     catalog+=(--module "${titles[$module]}" "${features[$module]}")
@@ -317,6 +316,7 @@ if "$needs_backup"; then
     grep -Fxq 'arcmenu@arcmenu.com' <<< "$extensions" || fail 'Install the ArcMenu GNOME extension first.'
   fi
   if [[ -v 'selected[extensions]' || -v 'selected[legacy-preferences]' ]]; then
+    require_commands python3 gsettings
     grep -Fxq 'mission-ws@geraldhofbauer.net' <<< "$extensions" || fail 'Install the Mission WS GNOME extension first.'
   fi
 fi
@@ -424,10 +424,10 @@ if [[ -v 'selected[preferences]' ]]; then
   dconf load /org/gnome/ < "$prefs/gnome-3-tweaks.ini"
 fi
 if [[ -v 'selected[extensions]' ]]; then
-  load_sections /org/gnome/ "$prefs/gnome-extensions.ini" 'shell|shell/extensions/(dash-in-panel|ding|hibernate-status-button)'
+  python3 "$prefs/extension-snapshot.py" | load_sections /org/gnome/ - 'shell|shell/extensions/(dash-in-panel|ding|hibernate-status-button)'
 fi
 if [[ -v 'selected[vitals]' ]]; then
-  load_sections /org/gnome/ "$prefs/gnome-extensions.ini" shell/extensions/vitals
+  dconf load /org/gnome/ < fw16-power-mgmt/vitals/preferences.ini
 fi
 if [[ -v 'selected[legacy-preferences]' ]]; then
   bash "$prefs/apply.sh"

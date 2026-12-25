@@ -8,9 +8,8 @@ backup_file="$backup_dir/fw16-gnome-3-tweaks-backup-$(date +%Y%m%d-%H%M%S).ini"
 mkdir -p "$backup_dir"
 dconf dump /org/gnome/ > "$backup_file"
 
-for snapshot in gnome-3-tweaks.ini gnome-extensions.ini; do
-  dconf load /org/gnome/ < "$script_dir/$snapshot"
-done
+dconf load /org/gnome/ < "$script_dir/gnome-3-tweaks.ini"
+python3 "$script_dir/extension-snapshot.py" | dconf load /org/gnome/
 
 printf 'Applied GNOME preferences and extensions.\n'
 printf 'Previous settings saved to %s\n' "$backup_file"

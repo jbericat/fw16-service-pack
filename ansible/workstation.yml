@@ -104,7 +104,6 @@
   vars:
     gnome_3_tweaks_snapshots:
       - "{{ playbook_dir }}/../fw16-macos-desktop/preferences/gnome-3-tweaks.ini"
-      - "{{ playbook_dir }}/../fw16-macos-desktop/preferences/gnome-extensions.ini"
 
   tasks:
     - name: Load the GNOME desktop preferences preset

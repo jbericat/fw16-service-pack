@@ -17,14 +17,13 @@ Current GNOME Shell preferences captured from the Framework 16 desktop on 2026-1
 
 ## Extensions
 
-The [extension snapshot](gnome-extensions.ini) records the current enable/disable lists and the dconf settings for ArcMenu, Dash in Panel, Dash to Dock, Desktop Icons NG (Ding), Hibernate Status Button, Tiling Assistant, and Vitals.
+The [extension snapshot](gnome-extensions.ini) records the current enable/disable lists and the dconf settings for ArcMenu, Dash in Panel, Dash to Dock, Desktop Icons NG (Ding), Hibernate Status Button, and Tiling Assistant. The installer preserves the current Vitals activation state.
 
 User-enabled extensions:
 
 - `arcmenu@arcmenu.com`
 - `hibernate-status@dromi`
 - `extension-list@tu.berry`
-- `Vitals@CoreCoding.com`
 - `xremap@k0kubun.com`
 - `ding@rastersoft.com`
 - `ubuntu-dock@ubuntu.com`
@@ -35,7 +34,7 @@ Disabled extension:
 
 - `dash-in-panel@fthx`
 
-The extensions themselves are not vendored in this repository. Install the user extensions (ArcMenu, Extension List, Hibernate Status Button, Vitals, xremap, and Dash in Panel if desired) with Extension Manager or from extensions.gnome.org. The Ubuntu session ships the remaining extensions by default.
+The extensions themselves are not vendored in this repository. Install the user extensions (ArcMenu, Extension List, Hibernate Status Button, xremap, and Dash in Panel if desired) with Extension Manager or from extensions.gnome.org. The Ubuntu session ships the remaining extensions by default.
 
 [Mission WS](https://extensions.gnome.org/extension/10320/mission-ws/) is required to reorder whole workspaces in the native Activities thumbnail strip. Install it before applying this preset. Hover a workspace thumbnail and drag its top-left handle. Version 0.4.1 was verified on GNOME Shell 50.1.
 
@@ -51,7 +50,7 @@ The script dumps the current `/org/gnome/` settings to `~/.config/fw16-gnome-3-t
 
 ```bash
 dconf load /org/gnome/ < fw16-macos-desktop/preferences/gnome-3-tweaks.ini
-dconf load /org/gnome/ < fw16-macos-desktop/preferences/gnome-extensions.ini
+python3 fw16-macos-desktop/preferences/extension-snapshot.py | dconf load /org/gnome/
 ```
 
 To restore a backup, load it the same way:

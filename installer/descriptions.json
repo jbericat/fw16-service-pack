@@ -1,5 +1,5 @@
 {
-  "Power management": "Tune AC and battery behavior, screen brightness and sleep. Choose recovery hooks independently. Vitals is shared with the GNOME desktop.",
+  "Power management": "Tune AC and battery behavior, screen brightness and sleep. Choose recovery hooks independently. Vitals displays live sensor readings.",
   "Keyboard backlight": "Control the keyboard and numpad at startup, while idle and before shutdown. The lighting helpers require qmk_hid and both input modules.",
   "macOS-style input map": "Bring familiar shortcuts to GNOME, Bash, Ghostty and VS Code. Configure mouse and touchpad behavior separately.",
   "macOS-style GNOME desktop": "Set up desktop navigation, app launchers, appearance and extension preferences. GNOME settings are backed up before changes.",

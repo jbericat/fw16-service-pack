@@ -4,12 +4,26 @@
   changed_when: false
   no_log: true
 
+- name: Render the extension preset with the current Vitals state
+  ansible.builtin.command:
+    argv: [python3, "{{ playbook_dir }}/../fw16-macos-desktop/preferences/extension-snapshot.py"]
+  register: desktop_extensions
+  changed_when: false
+  check_mode: false
+
 - name: Load the desktop preference snapshots
   ansible.builtin.command:
     argv: [dconf, load, /org/gnome/]
     stdin: "{{ lookup('ansible.builtin.file', item, rstrip=false) }}"
     stdin_add_newline: false
   loop: "{{ gnome_3_tweaks_snapshots }}"
+  changed_when: false
+  no_log: true
+
+- name: Restore desktop extension preferences
+  ansible.builtin.command:
+    argv: [dconf, load, /org/gnome/]
+    stdin: "{{ desktop_extensions.stdout }}"
   changed_when: false
   no_log: true
 

@@ -14,7 +14,7 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | --- | --- | --- | --- |
 | **[Power management](fw16-power-mgmt/README.md)** | [Idle dimming](fw16-power-mgmt/display-idle-dim/) | Dims after 30 seconds in balanced or power-saver mode and brightens on activity. | Included |
 | | [Power diagnostics](fw16-power-mgmt/power-diagnostics/) | Captures battery status, power profile, brightness, and process activity with `power-ai-snapshot`. | Included |
-| | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | Shared by Power and desktop in the picker |
+| | [Vitals](fw16-power-mgmt/README.md#vitals) | Shows battery watts, CPU speed and usage, memory use, and Wi-Fi quality in the top bar. | Included |
 | | [AC and battery profiles](fw16-power-mgmt/power-profiles/) | Uses performance on AC, balanced on battery, and power saver at 25% or below. Sets brightness to 100%, 60%, or 40% respectively. | sudo |
 | | [Boot brightness](fw16-power-mgmt/power-profiles/fw16-screen-brightness-100) | Sets the internal display to full brightness at startup. | sudo |
 | | [Lid and sleep policy](fw16-power-mgmt/sleep/) | Suspends on lid close and hibernates after two hours, including on AC. | sudo |
@@ -37,7 +37,7 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | | App launchers | Adds shortcuts for Thunar, CopyQ, Flameshot, Terminal, and Settings. | Included |
 | | Dock and appearance | Places the dock at the bottom, applies dark Yaru, and sets a 24 px cursor. | Included |
 | | [Desktop preferences](fw16-macos-desktop/preferences/README.md) | Configures window controls, tiling, notifications, fonts, the top bar, and Files. | Included |
-| | [GNOME extensions](fw16-macos-desktop/preferences/README.md#extensions) | Restores extension lists and preferences, including the Vitals indicators. | Included |
+| | [GNOME extensions](fw16-macos-desktop/preferences/README.md#extensions) | Restores desktop extension lists and preferences while preserving Vitals. | Included |
 | **[LUKS Num Keypad](docs/setup.md#luks-num-keypad)** | [Boot image](luks-numlock/hooks/) | Includes `setleds` in the initramfs. | sudo |
 | | [Disk unlock](luks-numlock/init-premount/) | Turns on Num Lock before the encrypted disk prompts for a passphrase. | sudo |
 | **[Driver patches](drivers-patches/README.md)** | [Driver diagnostics](drivers-patches/fw16-driver-snapshot) | Installs `fw16-driver-snapshot` to check the GPU, internal panel and touchpad on demand. | Included |
@@ -91,7 +91,7 @@ bash install.sh
 
 The picker marks system features with **[sudo]**. Review the system changes before confirming. The installer asks for elevation once after prerequisite checks. It never reboots the laptop.
 
-**Power management** has eight checkboxes. AC and battery profiles and boot brightness can be selected independently. Vitals is shared with the desktop preset. Select it in either module to restore the sensor preferences once. Install and enable Vitals separately.
+**Power management** has eight checkboxes. AC and battery profiles and boot brightness can be selected independently. Select Vitals under Power management to restore the sensor preferences. Install and enable Vitals separately.
 
 Ghostty and VS Code bindings can be installed independently. Include **xremap** for Command-position clipboard shortcuts and **Bash line editing and history** for the matching shell behavior. Thunar tab navigation and browser shortcuts share the xremap rules. The Thunar launcher is a separate desktop choice.
 
