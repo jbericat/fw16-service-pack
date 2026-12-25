@@ -158,12 +158,16 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ### Unreleased
 
+### v1.0.1-beta (2026-12-25)
+
 - Grouped driver diagnostics, hardware workarounds, LUKS Num Keypad and keyboard backlight under Hardware and Firmware.
 - Added descriptions to the picker and package choices for command-line utilities, OpenLogi, Insync and Bitwarden Desktop.
 - Integrated Linux workstation tools with independent Bash, Starship, Ghostty, CopyQ and Flameshot presets.
 - Added driver diagnostics and optional Panel Replay and touchpad workarounds.
 - Added selectable system services, sleep hooks, boot lighting, and LUKS keypad support.
 - Added prerequisite checks and per-feature restoration for system changes.
+- Licensed the service pack under MIT and credited the author in the installer footer.
+- Added a responsive installer banner and noninteractive key hints, and grouped Readline with Ghostty and GNOME keybindings.
 
 ### v1.0.0-beta
 
