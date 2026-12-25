@@ -45,7 +45,7 @@
         enabled_shortcuts: "{{ gnome_custom_shortcuts.stdout | regex_replace('^@as ', '') | from_yaml }}"
         retired_path: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/{{ gnome_launcher.retired_id | default('') }}/"
         retired_values: "{{ retired_launcher.results | selectattr('stdout', 'defined') | map(attribute='stdout') | map('from_yaml') | list }}"
-        retained_shortcuts: "{{ enabled_shortcuts | reject('equalto', retired_path) | list if retired_values == [gnome_launcher.command, gnome_launcher.retired_binding | default('')] else enabled_shortcuts }}"
+        retained_shortcuts: "{{ enabled_shortcuts | reject('equalto', retired_path) | list if retired_values == [gnome_launcher.retired_command | default(gnome_launcher.command), gnome_launcher.retired_binding | default('')] else enabled_shortcuts }}"
         desired_shortcuts: "{{ retained_shortcuts + [shortcut_path] if shortcut_path not in retained_shortcuts else retained_shortcuts }}"
       ansible.builtin.command:
         argv: [gsettings, set, "{{ media_keys }}", custom-keybindings, "{{ desired_shortcuts | to_json }}"]

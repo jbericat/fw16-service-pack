@@ -12,7 +12,7 @@ The [settings snapshot](gnome-desktop.ini) also captures the bottom Ubuntu Dock,
 ansible-playbook ansible/workstation.yml
 ```
 
-The playbook loads the same preferences as the manual restore below and enables ArcMenu. The playbook registers Super+Alt+V for CopyQ. The Flameshot launcher below can be restored manually.
+The playbook loads the same preferences as the manual restore below and enables ArcMenu. The playbook registers Super+Alt+V for CopyQ. It also registers Ctrl+Super+X for Flameshot. The launcher uses `flameshot gui` so Pin, Copy, and Save remain available.
 
 The playbook also registers Super+Alt+Space to open Thunar. Use `--tags thunar` to apply just that launcher shortcut. The existing GNOME custom shortcuts stay registered.
 
@@ -28,7 +28,7 @@ Open GNOME Settings to recreate these two app shortcuts with the matching apps i
 
 | Shortcut | Command |
 | --- | --- |
-| Ctrl+Super+X | `flameshot gui --path ~/Pictures/Screenshots` (use an absolute path for your account in GNOME Settings) |
+| Ctrl+Super+X | `flameshot gui` (set the screenshot folder in Flameshot preferences) |
 | Super+Alt+V | `copyq show` |
 
 Test Alt+Space, workspace switching from the keyboard and mouse, and the dock on your monitor layout. The [Mac keyboard map](../mac-kbmap/) and [GNOME pointer settings](../openlogi/) are tracked in their own components.

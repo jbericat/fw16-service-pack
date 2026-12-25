@@ -79,6 +79,20 @@
       tags: [copyq]
 
 
+    - name: Configure the GNOME screenshot shortcut
+      ansible.builtin.import_tasks: tasks/gnome-launcher.yml
+      vars:
+        gnome_launcher:
+          id: workstation-flameshot
+          name: Flameshot
+          command: flameshot gui
+          binding: '<Control><Super>x'
+          retired_id: custom0
+          retired_command: "flameshot gui --path {{ lookup('ansible.builtin.env', 'HOME') }}/Pictures/Screenshots"
+          retired_binding: '<Control><Super>x'
+      tags: [flameshot]
+
+
 - name: Configure Framework 16 keyboard shortcuts by component
   hosts: localhost
   connection: local
