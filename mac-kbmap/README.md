@@ -51,6 +51,25 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Clipboard | Cut / select all in a text field | Left Alt+X / A | Cmd+X / A |
 | Editing | Undo / redo in a text field | Left Alt+Z / Left Alt+Shift+Z | Cmd+Z / Cmd+Shift+Z |
 
+## Touchpad gestures
+
+| Type | Action | Linux combo | Mac combo |
+| --- | --- | --- | --- |
+| Pointer | Primary click | One-finger tap | TBD |
+| Navigation | Natural scrolling | Two-finger swipe | TBD |
+| Workspaces | Open Activities / Mission Control | Three-finger swipe up | Three-finger swipe up |
+| Workspaces | Switch workspaces / Spaces | Three-finger swipe left / right | Three-finger swipe left / right |
+| Windows | Show the current app’s windows, then browse apps | TBD | Three-finger swipe down, then three-finger swipe left / right |
+
+## Logitech mouse gestures — OpenLogi and Logi Options+
+
+| Type | Action | Linux combo | Mac combo |
+| --- | --- | --- | --- |
+| Workspaces | Open Activities / Mission Control | Hold the MX Master 3S gesture button and move up | Logi Options+ Mission Control gesture. Direction TBD |
+| Workspaces | Switch to the workspace on the left | Hold the gesture button and move right | TBD |
+| Workspaces | Switch to the workspace on the right | Hold the gesture button and move left | TBD |
+| Launcher | Open Actions Ring | Hold the gesture button and move down | TBD |
+
 ## Firefox
 
 | Type | Action | Linux combo | Mac combo |

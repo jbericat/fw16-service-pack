@@ -187,6 +187,12 @@ Run `ansible-playbook ansible/workstation.yml --tags terminal` to configure Read
 
 The Bash word-motion, deletion, and Ctrl+K behaviors passed an interactive shell test with synthetic text. Check the physical chords in both apps, the two Ghostty split directions, and clipboard behavior in the VS Code editor, integrated terminal, and chat composer.
 
+## Touchpad and mouse gesture observations
+
+GNOME documents three-finger swipe up for Activities and three-finger left/right for workspace switching. Its stock gesture list has no per-app Exposé sequence. Super+Tab opens the grouped application switcher, where Left/Right moves between apps. Super+the key above Tab switches through windows within an app. [GNOME gestures](https://help.gnome.org/gnome-help/touchscreen-gestures.html) · [GNOME window switching](https://help.gnome.org/gnome-help/shell-windows-switching.html)
+
+The Mac reference is a three-finger swipe down for App Exposé followed by left/right swipes. The live Linux MX Master 3S mappings are captured in the [OpenLogi profile](../openlogi/profile.json). Its workspace gesture directions are intentionally recorded as they are configured. The Mac Logi Options+ profile still needs checking for exact directions. [Apple Multi-Touch gestures](https://support.apple.com/en-la/102482)
+
 ## Future idea — Keyboard layout interoperability
 
 Explore whether a common physical keyboard standard could make it easier to switch between laptops from different manufacturers and across operating systems. Start with the placement of Fn and Ctrl, the number and order of modifier keys left of Space, and whether users can remap and relabel those keys. Keep regional character layouts such as ANSI and ISO in scope as distinct compatibility cases.
