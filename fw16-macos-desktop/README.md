@@ -1,6 +1,6 @@
 # macOS-style GNOME desktop
 
-**Alt+Space opens the ArcMenu Runner** for Spotlight-style search. GNOME's window-menu binding is disabled to free up the shortcut. Ctrl+Super+Left and Ctrl+Super+Right switch workspaces and support the gestures recorded in OpenLogi. Shift+Super+A opens the GNOME overview. Ctrl+Super is reserved for workspace chords. The old Ctrl+Super ArcMenu binding fired on press and intercepted the arrow shortcuts. Tapping and releasing Left Super opens ArcMenu. The OpenLogi Mission Control gesture sends Shift+Super+A to keep opening Activities.
+**Alt+Space opens the ArcMenu Runner** for Spotlight-style search. GNOME's window-menu binding is disabled to free up the shortcut. Ctrl+Super+Left and Ctrl+Super+Right switch workspaces and support the gestures recorded in [OpenLogi](../workstation-toolset/openlogi). Shift+Super+A opens the GNOME overview. Ctrl+Super is reserved for workspace chords. The old Ctrl+Super ArcMenu binding fired on press and intercepted the arrow shortcuts. Tapping and releasing Left Super opens ArcMenu. The OpenLogi Mission Control gesture sends Shift+Super+A to keep opening Activities.
 
 The [settings snapshot](gnome-desktop.ini) also captures the bottom Ubuntu Dock, dark Yaru theme preferences, and the terminal, lock-screen, and Settings shortcuts. Ubuntu Dock uses the Dash to Dock settings path.
 

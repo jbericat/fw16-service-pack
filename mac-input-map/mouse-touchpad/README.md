@@ -21,7 +21,7 @@ GNOME manages the desktop mouse and touchpad preferences through dconf. The [sna
 | Workspaces | Switch to the workspace on the right | Hold the gesture button and move left | TBD |
 | Launcher | Open Actions Ring | Hold the gesture button and move down | TBD |
 
-OpenLogi in Workstation Toolset has further Logitech-specific tweaks, including mouse DPI, scrolling, and button actions.
+[OpenLogi in Linux workstation tools](../../workstation-toolset/openlogi) has further Logitech-specific tweaks, including mouse DPI, scrolling, and button actions.
 
 ## Restore GNOME settings
 

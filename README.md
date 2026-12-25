@@ -1,6 +1,6 @@
 # Framework 16 Linux Service Pack
 
-Get more out of your Framework Laptop 16 on Linux. Choose how the display and keyboard respond to inactivity, tune your GNOME desktop, or bring familiar macOS shortcuts to Linux. You can install one feature group at a time and keep the rest of your setup.
+Get more out of your Framework Laptop 16 on Linux. Choose how the display and keyboard respond to inactivity, tune your GNOME desktop, bring familiar macOS shortcuts to Linux, or configure your shell and desktop tools. You can install one feature group at a time and keep the rest of your setup.
 
 **Reference system** — Framework Laptop 16 (AMD Ryzen 7040 Series), Ubuntu 26.04 LTS, GNOME on Wayland. The installer checks the laptop model and the prerequisites for your selection. Other hardware configurations still need community testing.
 
@@ -43,6 +43,13 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | **[Driver patches](drivers-patches/README.md)** | [Driver diagnostics](drivers-patches/fw16-driver-snapshot) | Installs `fw16-driver-snapshot` to check the GPU, internal panel and touchpad on demand. | Included |
 | | [Panel Replay and PSR](drivers-patches/display-replay.md) | Adds the Radeon 780M flicker workaround to GRUB. It affects all AMD GPUs and may increase idle power use. | Opt-in · sudo |
 | | [Touchpad recovery](drivers-patches/touchpad-i2c-hid/README.md) | Enables a boot check that retries the PIXA3854 driver when the touchpad fails to initialize. | Opt-in · sudo |
+| **[Linux workstation tools](workstation-toolset/README.md)** | [Bash](workstation-toolset/shell/bash/) | Adds aliases, history settings, kubectl completion and the `k ns` helper. | Included |
+| | [Starship](workstation-toolset/shell/starship/) | Enables a Tokyo Night prompt with Kubernetes context and namespace. | Included |
+| | [Ghostty](workstation-toolset/ghostty/appearance.conf) | Applies the terminal font and contrast preferences separately from shortcuts. | Included |
+| | [CopyQ](workstation-toolset/copyq/preferences.ini) | Configures clipboard window behavior, theme and in-app shortcuts. | Included |
+| | [Flameshot](workstation-toolset/flameshot/preferences.ini) | Applies the capture toolbar, pin tool, annotations and PNG settings. | Included |
+| | [OpenLogi](workstation-toolset/openlogi/README.md) | Documents Logitech mouse gestures, scrolling and DPI for GNOME. | Reference |
+| | [Insync](workstation-toolset/insync/README.md) | Guides Linux desktop authorization and selective sync. | Reference |
 
 ## Installation
 
@@ -67,6 +74,7 @@ For a first run, try `bash install.sh --check diagnostics driver-snapshot`. The 
 - **macOS-style GNOME desktop** requires `ansible-playbook`, ArcMenu, and Mission WS. Install optional apps and extensions separately. Review the [extension lists](fw16-macos-desktop/preferences/README.md#extensions) before applying the preset because it replaces your enabled and disabled lists.
 - **LUKS Num Keypad** requires `initramfs-tools` and `setleds`. Have a recovery method available before [rebuilding the boot image](docs/setup.md#luks-num-keypad).
 - **Driver patches** checks for the relevant hardware and boot tools. Read the [driver guide](drivers-patches/README.md) before enabling either workaround.
+- For **Linux workstation tools**, install the selected apps first. See the [package and setup guide](workstation-toolset/README.md). Quit CopyQ and Flameshot before changing their preferences.
 
 ### 3. Review and apply
 
@@ -149,6 +157,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ### Unreleased
 
+- Integrated Linux workstation tools with independent Bash, Starship, Ghostty, CopyQ and Flameshot presets.
 - Added driver diagnostics and optional Panel Replay and touchpad workarounds.
 - Added selectable system services, sleep hooks, boot lighting, and LUKS keypad support.
 - Added prerequisite checks and per-feature restoration for system changes.
