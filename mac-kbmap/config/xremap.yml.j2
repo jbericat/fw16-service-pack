@@ -11,6 +11,12 @@ keymap:
     remap:
       Alt_L-c: C-c
       Alt_L-v: C-v
+  - name: Previous and next tabs in file manager and browsers
+    application:
+      only: [thunar, org.xfce.Thunar, firefox, firefox-nightly, firefox-developer-edition, org.mozilla.firefox, google-chrome, google-chrome-beta, com.google.Chrome, chrome]
+    remap:
+      Alt_L-Left: C-PageUp
+      Alt_L-Right: C-PageDown
   - name: Other Command-position shortcuts
     remap:
       Alt_L-x: C-x

@@ -111,6 +111,12 @@ Record these contexts separately before changing GUI bindings. Compare the same 
 | Google Docs | Document canvas in Firefox or Chrome | Clipboard, undo/redo, word and line movement, selection, and deletion | Google Docs shortcuts, browser focus, and shared xremap rules |
 | Microsoft 365 | Word for the web editor and Excel for the web grid or cell editor | Clipboard, undo/redo, text or cell movement, and selection | Microsoft 365 app shortcuts, browser focus, and shared xremap rules |
 
+### Tab navigation in the file manager and browsers
+
+Finder's App Shortcuts for **Show Previous Tab** and **Show Next Tab** were confirmed working with Cmd+Left/Right. On Linux, xremap sends Ctrl+Page Up/Down in Thunar, Firefox, and Chrome when Left Alt+Left/Right is pressed. The rule is scoped to these apps. Verify each app in a window with at least two tabs.
+
+On the Mac, Chrome exposes **Select Previous Tab** and **Select Next Tab** in its Tab menu. Use app-specific macOS App Shortcuts for those menu actions. Firefox 147 and later exposes native shortcut customization at `about:keyboard`. Check for previous/next tab actions there and resolve any reported conflict with browser history navigation. The Mac browser setup still needs testing.
+
 ### Other apps and recovered notes
 
 - **Nautilus, GNOME Terminal, Console, and Ptyxis** appear in the older `~/.config/gnome-macos-remap/config.yml`. It includes app-specific navigation, terminal clipboard actions, and interrupt behavior. The running xremap service points to a different file.
