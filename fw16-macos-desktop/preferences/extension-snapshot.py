@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Render the desktop preset while preserving the power module's extension state."""
 from pathlib import Path
 import subprocess

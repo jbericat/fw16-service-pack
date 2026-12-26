@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Temporarily switch the active laptop panel to another refresh rate after resume."""
 
 import argparse

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Framework 16 touchpad I2C-HID (PIXA3854:00 / 093A:0274) status and recovery.
 # Default is read-only. --apply requires root and unbinds/rebinds i2c_hid_acpi.
 set -u

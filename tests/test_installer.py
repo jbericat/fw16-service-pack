@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Run without sudo using python3 -B -m unittest discover -s tests."""
 import contextlib
 import io
@@ -205,16 +207,27 @@ class FooterTests(unittest.TestCase):
             rows = {}
             for call in screen.addnstr.call_args_list:
                 y, x, text, *_ = call.args
-                if any(key in text for key in ('(Space)', '(Tab)', '(A)', 'MIT License')):
+                if any(key in text for key in ('(Space)', '(Tab)', '(A)', 'Jordi Bericat')):
                     rows[text.strip()] = y
                     for row, start, end, *_ in hits:
                         if row == y - top:
                             self.assertTrue(x + len(text) <= left + start or x >= left + end)
             self.assertEqual(len(rows), 4)
-            self.assertIn('By Jordi  ·  MIT License', rows)
+            expected = 'Jordi Bericat · GPLv3+' if width == 46 else 'By Jordi Bericat  ·  GPL-3.0-or-later'
+            self.assertIn(expected, rows)
+
+    def test_license_and_count_fit_small_ascii_terminal(self):
+        screen = unittest.mock.Mock(encoding='ascii')
+        screen.getmaxyx.return_value = (10, 46)
+        menu.draw(screen, (0, 1, 2, 3), [('Tools', ['ghostty'])], {'ghostty': 'Ghostty'},
+                  set(range(38)), menu.FEATURES, 0, 0, 0)
+        positions = {c.args[2]: c.args[1] for c in screen.addnstr.call_args_list}
+        credit = 'Jordi Bericat | GPLv3+'
+        self.assertLess(positions[credit] + len(credit), positions['38 selected'])
 
     def test_input_map_labels(self):
         help_text = subprocess.check_output(['bash', 'install.sh', '--help'], text=True)
+        self.assertIn('Jordi Bericat | GPL-3.0-or-later', help_text)
         self.assertIn('Ghostty keybindings', help_text)
         self.assertIn('GNOME keybindings', help_text)
         self.assertNotIn('readline', help_text)

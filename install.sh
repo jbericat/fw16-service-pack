@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
@@ -79,6 +81,7 @@ ensure_python() {
 
 usage() {
   printf 'Framework 16 Linux Service Pack\n'
+  printf 'Copyright (C) 2026 Jordi Bericat | GPL-3.0-or-later | No warranty. See LICENSE.\n'
   printf 'Usage: %s [--all | MODULE | FEATURE ...] [--check | --apply]\n' "${0##*/}"
   printf 'Open the checklist with no arguments. Named selections preview by default.\n'
   printf 'The --all preset excludes panel-replay and touchpad-recovery. Select those explicitly.\n'

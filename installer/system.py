@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Install selected Framework system files, preserving the original state per feature."""
 
 import argparse

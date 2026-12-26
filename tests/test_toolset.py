@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Linux tooling tests use temporary homes and never open desktop applications."""
 import contextlib
 import io
@@ -47,6 +49,7 @@ class ToolsetTests(unittest.TestCase):
         self.assertFalse(self.plan('bash-customs', 'starship'))
         self.assertEqual(next(self.state.glob('*/.bashrc')).read_text(), 'export KEEP=1')
         prompt = self.config / 'fw16-service-pack/shell/starship/starship.toml'
+        self.assertIn('Starship Contributors', (prompt.parent / 'LICENSE-ISC').read_text())
         kube = tomllib.loads(prompt.read_text())['kubernetes']
         self.assertIn('$context', kube['format'])
         self.assertIn('$namespace', kube['format'])

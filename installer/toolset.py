@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Install Linux user preferences. The system installer never runs this as root."""
 
 import argparse
@@ -13,7 +15,7 @@ import tempfile
 SOURCE = Path(__file__).resolve().parents[1] / 'workstation-toolset'
 SHELL_FILES = {
     'bash': ['bashrc', 'aliases.bash', 'functions.bash'],
-    'starship': ['init.bash', 'starship.toml', 'themes/multicolor.toml', 'themes/previous.toml'],
+    'starship': ['init.bash', 'LICENSE-ISC', 'starship.toml', 'themes/multicolor.toml', 'themes/previous.toml'],
 }
 APPS = {'bash-customs': 'bash', 'starship': 'starship', 'ghostty-style': 'ghostty',
         'copyq-settings': 'copyq', 'flameshot-settings': 'flameshot'}

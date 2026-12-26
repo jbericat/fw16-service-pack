@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Interactive feature picker. The shell installer owns the catalog and installation."""
 
 import argparse
@@ -180,8 +182,11 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
             write(footer - int(stacked), x, f' {label} ', active | curses.A_BOLD)
             x += len(label) + 3
 
-    credit = 'By Jordi  ·  MIT License' if screen.encoding.lower().startswith('utf') else 'By Jordi  |  MIT License'
     count = f'{len(selected)} selected'
+    separator = '·' if screen.encoding.lower().startswith('utf') else '|'
+    credit = f'By Jordi Bericat  {separator}  GPL-3.0-or-later'
+    if len(credit) + len(count) + 5 > w:
+        credit = f'Jordi Bericat {separator} GPLv3+'
     write(h - 1, 2, credit, accent)
     write(h - 1, w - len(count) - 2, count, accent)
     buttons = [('Exit (Esc)', 'q')]

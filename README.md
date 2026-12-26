@@ -163,6 +163,7 @@ Help test the beta on different Framework 16 configurations. Include which featu
 
 ### Unreleased
 
+- Adopted GNU GPL version 3 or later for the service pack. The published beta snapshots are unchanged.
 - Wait for GNOME to register extensions after a delayed response and report failed installations separately from expected hardware skips.
 - Verify xremap after applying the desktop settings and roll back newly granted keyboard access if startup fails.
 - Stage vendor packages where the APT sandbox can read them without changing your original files.
@@ -189,4 +190,10 @@ Help test the beta on different Framework 16 configurations. Include which featu
 
 ## Author and license
 
-Created by Jordi. The service pack is available under the [MIT License](LICENSE). Third-party applications and Framework branding retain their respective terms.
+Copyright © 2026 Jordi Bericat ([jbericat](https://github.com/jbericat)).
+
+You can redistribute and modify Framework 16 Linux Service Pack under the [GNU General Public License](LICENSE), version 3 or, at your option, any later version (`GPL-3.0-or-later`). The software comes without warranty.
+
+This license applies to the project's original work. The upstream [Starship presets](workstation-toolset/shell/starship/) retain their [ISC notice](workstation-toolset/shell/starship/LICENSE-ISC). Applications, extensions and fonts installed separately retain their own licenses.
+
+This is an independent community project. Framework Computer Inc. does not sponsor or endorse it. All trademarks belong to their respective owners.

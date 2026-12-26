@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Plan each feature separately. Only --apply may acquire dependencies or take backups."""
 
 import configparser

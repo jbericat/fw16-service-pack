@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Grant input access only for the final, verified xremap installation."""
 from pathlib import Path
 import subprocess

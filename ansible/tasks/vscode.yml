@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
 ---
 - name: Create the VS Code profile directory on first run
   ansible.builtin.file:
