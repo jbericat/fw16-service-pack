@@ -47,8 +47,8 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 | | [CopyQ](workstation-toolset/copyq/preferences.ini) | Configures clipboard window behavior, theme and in-app shortcuts. | Included |
 | | [Flameshot](workstation-toolset/flameshot/preferences.ini) | Applies the capture toolbar, pin tool, annotations and PNG settings. | Included |
 | | [APT packages](workstation-toolset/apt/packages.txt) | Installs missing command-line utilities from an editable list. | Package |
-| | [OpenLogi](workstation-toolset/openlogi/README.md) | Installs the local vendor package when missing. Pair devices and configure gestures locally. | Package |
-| | [Insync](workstation-toolset/insync/README.md) | Installs the local vendor package when missing. Authorize accounts and choose sync folders locally. | Package |
+| | [OpenLogi](workstation-toolset/openlogi/README.md) | Installs the vendor package when missing. Pair devices and configure gestures locally. | Package |
+| | [Insync](workstation-toolset/insync/README.md) | Installs the vendor package when missing. Authorize accounts and choose sync folders locally. | Package |
 | | [Bitwarden Desktop](workstation-toolset/README.md#package-choices) | Installs the desktop Snap when missing. | Package |
 
 ## Installation
@@ -57,23 +57,24 @@ Pick a module or individual features. **Included** runs as your desktop user. **
 
 Clone the repository using the URL from the **Code** menu, or extract the source archive. Open a terminal in the folder containing `install.sh`. Run the installer as your **regular desktop user** so it configures your GNOME session.
 
-On Ubuntu, install the checklist and desktop tools if needed.
+On a fresh Ubuntu 26.04 Desktop installation, run `./install.sh`. You can start before installing Ansible or opening your applications for the first time. Use an internet connection for missing software. The installer asks for administrator access when needed.
+
+### 2. Preview the setup (optional)
 
 ```bash
-sudo apt install python3 dconf-cli
-bash install.sh --help
+./install.sh --all --check
 ```
 
-### 2. Check prerequisites
+This checks local hardware, simulates APT changes and lists planned downloads without installing software, writing preferences or requesting device access. It uses the current APT indexes. The interactive installer can bootstrap Python 3 if it is missing. A read-only check needs Python 3 already available.
 
-For a first run, try `bash install.sh --check diagnostics driver-snapshot`. The installer checks dependencies for your selected features. The list below covers each full module.
+- **Ubuntu packages** are resolved from your selection. For example, Ghostty shortcuts pull in Ghostty and Ansible Core. CopyQ and Flameshot each install with either their shortcut or their preferences. Existing applications are kept. Close running tray apps before updating their settings.
+- **First launch** folders are created for Ghostty and VS Code. The VS Code feature writes keybindings only. You can install your preferred editor build later.
+- **GNOME** asks you to confirm missing extensions in desktop dialogs. The extension preset replaces the enabled and disabled lists. [Review the lists](fw16-macos-desktop/preferences/README.md#extensions) before applying it.
+- **Vendor software** uses [pinned downloads](installer/packages.py) for OpenLogi, Insync, RobotoMono Nerd Font Mono, xremap and the Framework keyboard helper. Bitwarden Desktop uses Snap. See the [tool guide](workstation-toolset/README.md) for trusted local DEBs.
+- **Keyboard access** needs separate consent if your session lacks device permissions. Read the [device access and recovery notes](docs/setup.md#device-access) before approving. Press Enter to decline and continue with other features.
+- **Virtual machines and other PCs** can test the desktop, input preferences, diagnostic tools and workstation software. The installer skips Framework system changes, lighting and idle dimming, even if a VM advertises Framework SMBIOS values. On real hardware, unsupported components such as hibernation and display recovery are skipped individually. It never sets up swap or changes display modes to pass a check.
 
-- **[Hardware and Firmware](hardware-firmware/README.md)** checks hardware and boot tools. LUKS Num Keypad requires `initramfs-tools` and `setleds`. Have a recovery method ready before [rebuilding the boot image](docs/setup.md#luks-num-keypad).
-  - [Keyboard backlight](docs/setup.md#keyboard-backlight) requires `qmk_hid -l` to detect both the keyboard and numpad as your desktop user. Boot and shutdown helpers use `/usr/local/bin/qmk_hid`.
-- **Power management** requires `powerprofilesctl`, `upower`, `gdbus`, and `gsettings`. Enable GNOME idle dimming for the dimmer to work. Review the [power guide](fw16-power-mgmt/README.md) for display mode and hibernation requirements.
-- **macOS-style input map** requires `ansible-playbook`, a GNOME-compatible `~/.local/bin/xremap` executable, `~/.config/ghostty/config.ghostty`, and `~/.config/Code/User/`.
-- **macOS-style GNOME desktop** requires `ansible-playbook`, ArcMenu, and Mission WS. Install optional apps and extensions separately. Review the [extension lists](fw16-macos-desktop/preferences/README.md#extensions) before applying the preset because it replaces your enabled and disabled lists.
-- For **Linux workstation tools**, install apps for preference profiles first and stage missing OpenLogi and Insync packages before selecting the entire module. See the [package and setup guide](workstation-toolset/README.md). Quit CopyQ and Flameshot before changing their preferences.
+Review the skipped and failed features at the end. You can rerun individual features. An empty eligible selection or a failed package installation returns an error. APT refuses removals. Have a recovery boot option available before applying [boot changes](docs/setup.md#system-changes-and-recovery) on the laptop.
 
 ### 3. Review and apply
 
@@ -90,7 +91,7 @@ The animated header adapts to your terminal. For the full [Framework wordmark](h
 
 **Administrator access** — Run the installer as your desktop user. System features and missing packages may prompt for `sudo` after prerequisite checks. Review the selection before installing. The installer never reboots the laptop.
 
-**Power management** has eight checkboxes. AC and battery profiles and boot brightness can be selected independently. Select Vitals under Power management to restore the sensor preferences. Install and enable Vitals separately.
+**Power management** has eight checkboxes. AC and battery profiles and boot brightness can be selected independently. Select Vitals to install and enable the extension and restore its sensor preferences.
 
 Ghostty and VS Code bindings can be installed independently. Ghostty keybindings include Bash line editing and history in `~/.inputrc`, which also affects other Readline applications. Choose **GNOME keybindings** (`xremap`) for Command-position clipboard shortcuts. Thunar tab navigation and browser shortcuts share the xremap rules. The Thunar launcher is a separate desktop choice.
 
@@ -157,6 +158,9 @@ The goal is to share this service pack publicly with the Framework community. Re
 ## Changelog
 
 ### Unreleased
+
+- Added dependency installation, GNOME extension prompts and first-run configuration for clean Ubuntu desktops.
+- Isolated hardware checks so unsupported features no longer stop a mixed installation on a VM or laptop.
 
 ### v1.0.1-beta (2026-12-25)
 

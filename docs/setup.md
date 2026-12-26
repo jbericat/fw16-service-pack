@@ -20,7 +20,16 @@ User scripts go in `~/.local/bin/` and units in `~/.config/systemd/user/`. Reloa
 
 ## Keyboard backlight
 
-Under [Hardware and Firmware](../hardware-firmware/README.md), select `idle-lighting` for the user service, `boot-lighting` for startup or `shutdown-lighting` for the optional `fw16-reboot` and `fw16-poweroff` commands. Normal desktop power actions remain unchanged. The installer places the boot sync and shutdown helpers in `/usr/local/sbin/`, the boot unit in `/etc/systemd/system/`, and its defaults in `/etc/default/fw16-backlight`. The idle helper uses the user-service layout above. The system helpers expect `qmk_hid` in `/usr/local/bin/` and the user helper finds it via PATH. Recover the dependency source and installation instructions for a fresh setup. The keyboard and numpad use PIDs `0012` and `0014` under vendor `32ac`. The 2026 notes record firmware revision 0.31 for both modules and BIOS 04.04.
+Under [Hardware and Firmware](../hardware-firmware/README.md), select `idle-lighting` for the user service, `boot-lighting` for startup or `shutdown-lighting` for the optional `fw16-reboot` and `fw16-poweroff` commands. Normal desktop power actions remain unchanged. The installer places the boot sync and shutdown helpers in `/usr/local/sbin/`, the boot unit in `/etc/systemd/system/`, and its defaults in `/etc/default/fw16-backlight`. The idle helper uses the user-service layout above. The system helpers expect `qmk_hid` in `/usr/local/bin/` and the user helper finds it via PATH. The installer can fetch the pinned [Framework qmk_hid](https://github.com/FrameworkComputer/qmk_hid/releases/tag/v0.1.11) binary if missing. The keyboard and numpad use PIDs `0012` and `0014` under vendor `32ac`. The 2026 notes record firmware revision 0.31 for both modules and BIOS 04.04.
+
+## Device access
+
+If device access is missing, the interactive installer asks separately before creating either of these persistent rules in `/etc/udev/rules.d/`. Declining leaves permissions unchanged. Noninteractive runs skip features that require a new grant.
+
+- [71-fw16-xremap.rules](../installer/71-fw16-xremap.rules) lets applications in the active local session read keyboard events and inject input through `/dev/uinput`. This includes sensitive keystrokes. Only approve it on a trusted machine.
+- [71-fw16-qmk.rules](../installer/71-fw16-qmk.rules) grants the active local session HID access to the supported Framework keyboard and numpad.
+
+These rules apply to any user occupying the active local seat. They persist separately from system feature backups. To revoke access, disable the relevant user service, remove only the rule you approved and reboot. Downloaded tools, packages and GNOME extensions also remain installed after system feature restoration.
 
 ## macOS-style input map
 

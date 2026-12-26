@@ -6,7 +6,7 @@ The [settings snapshot](gnome-desktop.ini) also captures the bottom Ubuntu Dock,
 
 ## Install the full desktop
 
-Review the [preferences and extensions](preferences/README.md) first. They include the top bar, window behavior, fonts, and enabled and disabled extension lists. Install ArcMenu and Mission WS, then run `bash install.sh fw16-macos-desktop --apply` from the repository root to back up GNOME and apply both parts.
+Review the [preferences and extensions](preferences/README.md) first. They include the top bar, window behavior, fonts, and enabled and disabled extension lists. Confirm missing extensions in the GNOME dialogs when you run `bash install.sh fw16-macos-desktop --apply` from the repository root to back up GNOME and apply both parts.
 
 ## Apply with Ansible
 

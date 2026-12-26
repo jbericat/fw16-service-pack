@@ -4,13 +4,7 @@ Configure a Framework 16 for Bash, Kubernetes work, desktop screenshots and clip
 
 ## Quick start
 
-Install the apps for the five settings profiles first. On Ubuntu 26.04, use the distribution packages below. The installer handles the additional package choices separately.
-
-```bash
-sudo apt install bash bash-completion starship ghostty copyq flameshot
-```
-
-Install RobotoMono Nerd Font Mono for the prompt icons and Ghostty. Quit CopyQ and Flameshot from the tray before changing their preferences. Run these commands from the service pack root as your desktop user.
+Run the installer as your desktop user. It installs missing Ubuntu dependencies for the selected profiles. Starship and the Ghostty appearance profile install RobotoMono Nerd Font Mono for your user when missing. Quit CopyQ and Flameshot from the tray before changing their preferences. Run these commands from the service pack root as your desktop user.
 
 ```bash
 # Preview the entire module
@@ -41,11 +35,11 @@ These four checkboxes are independent. Selecting the whole module or the global 
 | Tool | Installer action |
 | --- | --- |
 | [APT packages](apt/packages.txt) · `apt-packages` | Install missing utilities including htop, fzf, jq, Git, rsync and power tools. Edit the file to change the selection. |
-| [OpenLogi](openlogi/README.md) · `openlogi` | Keep the installed app or install a local vendor package. Pair devices and configure gestures locally. |
-| [Insync](insync/README.md) · `insync` | Keep the installed app or install a local vendor package. Sign in and choose sync folders locally. |
+| [OpenLogi](openlogi/README.md) · `openlogi` | Keep the installed app or install a verified download or trusted local DEB. Pair devices and configure gestures locally. |
+| [Insync](insync/README.md) · `insync` | Keep the installed app or install a verified download or trusted local DEB. Sign in and choose sync folders locally. |
 | Bitwarden Desktop · `bitwarden-desktop` | Install the `bitwarden` Snap if the desktop command is missing. Sign in locally. The CLI is separate. |
 
-For a fresh setup, obtain trusted Debian packages from [OpenLogi](https://github.com/AprilNEA/OpenLogi/releases) and [Insync](https://www.insynchq.com/downloads). Save them as `openlogi.deb` and `insync.deb` under `${XDG_DATA_HOME:-$HOME/.local/share}/fw16-service-pack/packages/`. The installer checks package names and simulates APT changes before applying them. It does not download arbitrary vendor builds or update existing apps.
+On Ubuntu 26.04 amd64 the installer downloads pinned builds of OpenLogi and Insync and checks their SHA-256 digests. To override a download, obtain trusted Debian packages from [OpenLogi](https://github.com/AprilNEA/OpenLogi/releases) and [Insync](https://www.insynchq.com/downloads). Save them as `openlogi.deb` and `insync.deb` under `${XDG_DATA_HOME:-$HOME/.local/share}/fw16-service-pack/packages/`. The installer checks package names and simulates APT changes before applying them. Local overrides take precedence and are trusted by you. The pinned checksums apply only to downloads.
 
 The [reference inventory](apt/manual-inventory.txt) records 425 names from `apt-mark showmanual` on the reference laptop. This includes Ubuntu base packages, Thunar and Parole. The Xfce desktop and Xubuntu presets have been removed. Only the curated 23-package list is used for installation.
 

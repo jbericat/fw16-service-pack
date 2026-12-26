@@ -34,9 +34,9 @@ Disabled extension:
 
 - `dash-in-panel@fthx`
 
-The extensions themselves are not vendored in this repository. Install the user extensions (ArcMenu, Extension List, Hibernate Status Button, xremap, and Dash in Panel if desired) with Extension Manager or from extensions.gnome.org. The Ubuntu session ships the remaining extensions by default.
+The extensions themselves are not vendored in this repository. The service pack requests missing user extensions through GNOME Shell. For manual setup, use Extension Manager or extensions.gnome.org. Dash in Panel is optional and disabled. The Ubuntu session ships the remaining extensions by default.
 
-[Mission WS](https://extensions.gnome.org/extension/10320/mission-ws/) is required to reorder whole workspaces in the native Activities thumbnail strip. Install it before applying this preset. Hover a workspace thumbnail and drag its top-left handle. Version 0.4.1 was verified on GNOME Shell 50.1.
+[Mission WS](https://extensions.gnome.org/extension/10320/mission-ws/) is required to reorder whole workspaces in the native Activities thumbnail strip. Approve the installation dialog or install it before applying the snapshot manually. Hover a workspace thumbnail and drag its top-left handle. Version 0.4.1 was verified on GNOME Shell 50.1.
 
 ## Apply
 
