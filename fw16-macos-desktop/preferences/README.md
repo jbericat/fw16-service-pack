@@ -22,7 +22,7 @@ The [extension snapshot](gnome-extensions.ini) records the current enable/disabl
 User-enabled extensions:
 
 - `arcmenu@arcmenu.com`
-- `hibernate-status@dromi`
+- `hibernate-status@dromi` (preserved only if active, version 42 is incompatible with GNOME 50)
 - `extension-list@tu.berry`
 - `xremap@k0kubun.com`
 - `ding@rastersoft.com`

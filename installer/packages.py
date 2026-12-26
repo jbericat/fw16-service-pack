@@ -36,14 +36,14 @@ COMMANDS = {
     'ansible-playbook': 'ansible-core', 'dconf': 'dconf-cli', 'lspci': 'pciutils',
     'powerprofilesctl': 'power-profiles-daemon', 'gdbus': 'libglib2.0-bin',
     'gsettings': 'libglib2.0-bin', 'nmcli': 'network-manager', 'pgrep': 'procps',
-    'fc-match': 'fontconfig', 'snap': 'snapd', 'setleds': 'kbd', 'lsinitramfs': 'initramfs-tools-core',
+    'setfacl': 'acl', 'fc-match': 'fontconfig', 'snap': 'snapd', 'setleds': 'kbd', 'lsinitramfs': 'initramfs-tools-core',
     '/usr/sbin/update-initramfs': 'initramfs-tools',
 }
 ANSIBLE = {'ghostty', 'readline', 'vscode', 'xremap', 'thunar', 'copyq', 'flameshot'}
 DESKTOP = {'mouse', 'touchpad', 'arcmenu', 'workspaces', 'dock', 'shortcuts', 'thunar',
            'copyq', 'flameshot', 'preferences', 'extensions', 'legacy-preferences', 'vitals'}
 REQUIREMENTS = {
-    'driver-snapshot': 'lspci gdbus', 'diagnostics': 'powerprofilesctl upower pgrep',
+    'xremap': 'setfacl', 'driver-snapshot': 'lspci gdbus', 'diagnostics': 'powerprofilesctl upower pgrep',
     'idle-dim': 'powerprofilesctl gdbus gsettings', 'idle-lighting': 'gdbus',
     'profiles': 'powerprofilesctl gsettings', 'hibernate-wifi': 'nmcli',
     'numlock': 'setleds lsinitramfs /usr/sbin/update-initramfs',
@@ -146,16 +146,21 @@ def vendor_deb(name, apply):
     if not apply and not local.is_file():
         print(f'Would download and verify {DOWNLOADS[name][0]}')
         return
-    with tempfile.TemporaryDirectory() as tmp:
+    # APT drops privileges to _apt. Stage only the DEB in a traversable
+    # directory, even when HOME or TMPDIR is private. Never chmod the original.
+    with tempfile.TemporaryDirectory(prefix='fw16-apt-', dir='/tmp') as tmp:
         if local.is_file():
             if not local.is_absolute():
                 raise ValueError('XDG_DATA_HOME must be absolute.')
             print(f'Using local vendor package {local}')
-            package = local
+            package = Path(tmp) / local.name
+            shutil.copyfile(local, package)
         else:
             package = download(name, Path(tmp))
         if subprocess.check_output(['dpkg-deb', '-f', package, 'Package'], text=True).strip() != name:
             raise ValueError(f'Unexpected package at {package}')
+        package.chmod(0o644)
+        Path(tmp).chmod(0o711)
         apt([str(package)], apply)
 
 

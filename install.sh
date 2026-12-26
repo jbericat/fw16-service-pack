@@ -231,9 +231,32 @@ mode=--check
 if "$apply"; then mode=--apply; fi
 ensure_python "$mode"
 # Only the machine-readable result goes through FD 3. Package prompts stay visible.
-result=$(/usr/bin/python3 -B -m installer.prepare "$mode" "${!selected[@]}" 3>&1 1>&2)
 skipped=()
 failed=()
+requested=${#selected[@]}
+finished=false
+summary() {
+  local status=$? item heading=Installation
+  if "$check_only"; then heading=Check; fi
+  printf '\nFramework 16 · %s summary\n' "$heading"
+  if "$finished"; then
+    if "$check_only"; then
+      printf 'Eligible: %d of %d. No changes made.\n' "${#selected[@]}" "$requested"
+    else
+      printf 'Applied: %d of %d\n' "${#selected[@]}" "$requested"
+    fi
+  else
+    printf 'Stopped before completion (exit %d). Some changes may already have been made.\n' "$status"
+  fi
+  printf 'Skipped: %d  Failed: %d\n' "${#skipped[@]}" "${#failed[@]}"
+  for item in "${skipped[@]}"; do printf 'Skipped %s\n' "$item"; done
+  for item in "${failed[@]}"; do printf 'Failed %s\n' "$item" >&2; done
+}
+trap summary EXIT
+if ! result=$(/usr/bin/python3 -B -m installer.prepare "$mode" "${!selected[@]}" 3>&1 1>&2); then
+  failed+=("dependency setup: see error above")
+  exit 1
+fi
 while read -r status feature reason; do
   case "$status" in
     ready) continue ;;
@@ -244,18 +267,12 @@ while read -r status feature reason; do
   unset 'selected[$feature]'
 done <<< "$result"
 
-summary() {
-  local item
-  for item in "${skipped[@]}"; do printf 'Skipped %s\n' "$item"; done
-  for item in "${failed[@]}"; do printf 'Failed %s\n' "$item" >&2; done
-}
-trap summary EXIT
-(( ${#selected[@]} )) || fail 'No compatible features to process.'
-if "$check_only"; then
-  printf 'Checked %d eligible feature(s). No changes made.\n' "${#selected[@]}"
-  (( ${#failed[@]} == 0 )) || exit 1
+if "$check_only" || (( ${#selected[@]} == 0 )); then
+  finished=true
+  (( ${#failed[@]} == 0 && ${#selected[@]} > 0 )) || exit 1
   exit 0
 fi
+trap 'failed+=("installation stopped at install.sh line $LINENO")' ERR
 
 system_picks=()
 for feature in "${system_features[@]}"; do
@@ -273,7 +290,7 @@ for feature in "${!selected[@]}"; do
   case "$feature" in
     bash-customs|starship|ghostty-style|copyq-settings|flameshot-settings) tool_picks+=("$feature") ;;
     ghostty|vscode) tags+=("$feature-bindings") ;;
-    xremap|readline|thunar|copyq|flameshot) tags+=("$feature") ;;
+    readline|thunar|copyq|flameshot) tags+=("$feature") ;;
   esac
 done
 if (( ${#tool_picks[@]} )); then
@@ -310,9 +327,6 @@ if [[ -v 'selected[idle-dim]' ]]; then
 fi
 if [[ -v 'selected[idle-lighting]' ]]; then
   install_user_unit hardware-firmware/kb-backlight fw16-backlight-idle
-fi
-if [[ -v 'selected[xremap]' ]]; then
-  gnome-extensions enable xremap@k0kubun.com
 fi
 if (( ${#tags[@]} )); then
   tag_list=$(IFS=,; printf '%s' "${tags[*]}")
@@ -369,8 +383,24 @@ if [[ -v 'selected[legacy-preferences]' ]]; then
   bash "$prefs/apply.sh"
 fi
 
-printf 'Completed %s for %s feature(s).\n' "$action" "${#selected[@]}"
+# Run the input remapper after the desktop preset and all other Ansible tasks.
+if [[ -v 'selected[xremap]' ]]; then
+  if /usr/bin/python3 -B -m installer.xremap; then
+    printf 'Verified xremap.service\n'
+  else
+    status=$?
+    unset 'selected[xremap]'
+    if (( status == 2 )); then
+      skipped+=("xremap: keyboard access declined")
+    else
+      failed+=("xremap: installation or service verification failed")
+    fi
+  fi
+fi
+/usr/bin/python3 -B -m installer.prepare --verify "${!selected[@]}"
+finished=true
+trap - ERR
 if [[ -v 'selected[panel-replay]' || -v 'selected[touchpad-recovery]' || -v 'selected[sleep]' || -v 'selected[numlock]' || -v 'selected[boot-lighting]' || -v 'selected[boot-brightness]' ]]; then
   printf 'Boot and lid policy changes take effect after a reboot.\n'
 fi
-if (( ${#failed[@]} )); then exit 1; fi
+if (( ${#failed[@]} || ! ${#selected[@]} )); then exit 1; fi

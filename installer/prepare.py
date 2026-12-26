@@ -3,10 +3,12 @@
 import configparser
 import os
 from pathlib import Path
+import select
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 from . import packages, system, toolset
@@ -15,7 +17,7 @@ LIGHTS = {'idle-lighting', 'boot-lighting', 'shutdown-lighting'}
 PHYSICAL = set(system.FILES) | {'idle-lighting', 'idle-dim'}
 ARCMENU = 'arcmenu@arcmenu.com'
 MISSION = 'mission-ws@geraldhofbauer.net'
-PRESET = (ARCMENU, MISSION, 'extension-list@tu.berry', 'hibernate-status@dromi', 'xremap@k0kubun.com')
+PRESET = (ARCMENU, MISSION, 'extension-list@tu.berry', 'xremap@k0kubun.com')
 EXTENSIONS = {
     'arcmenu': (ARCMENU,), 'workspaces': (MISSION,), 'extensions': PRESET,
     'legacy-preferences': PRESET, 'xremap': ('xremap@k0kubun.com',),
@@ -45,35 +47,100 @@ def backup_desktop():
         print(f'Saved GNOME settings to {out.name}')
 
 
-def ensure_extensions(features, apply, skip):
+def extensions(*options):
+    return set(subprocess.check_output(
+        ['gnome-extensions', 'list', *options], text=True, timeout=5).splitlines())
+
+
+class PendingDialog(TimeoutError):
+    """Shell may still be showing a confirmation. Do not stack another dialog."""
+
+
+def wait_for_extension(uuid, *, active=False, timeout=90):
+    # The D-Bus service can exit while Shell is still displaying its dialog.
+    # Poll the actual extension registry without opening duplicate dialogs.
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            if uuid in extensions(*(['--active'] if active else [])):
+                return
+        except subprocess.SubprocessError:
+            pass
+        if time.monotonic() < deadline:
+            time.sleep(1)
+            continue
+        if active:
+            raise ValueError(f'{uuid} was not active after {timeout}s. Check GNOME Extensions.')
+        if not sys.stdin.isatty():
+            raise PendingDialog(f'{uuid} was not installed after {timeout}s. Check GNOME Extensions.')
+        print(f'Still waiting for {uuid}. Approve in GNOME or press Enter here if you dismissed it.',
+              flush=True)
+        while not select.select([sys.stdin], [], [], 1)[0]:
+            if uuid in extensions():
+                return
+        sys.stdin.readline()
+        if uuid in extensions():
+            return
+        raise PendingDialog(f'{uuid} was not installed. Check GNOME Extensions.')
+
+
+def install_extension(uuid):
+    print(f'Confirm {uuid} in the GNOME desktop dialog.', flush=True)
+    response = subprocess.run(
+        ['gdbus', 'call', '--session', '--timeout', '120',
+         '--dest', 'org.gnome.Shell.Extensions',
+         '--object-path', '/org/gnome/Shell/Extensions',
+         '--method', 'org.gnome.Shell.Extensions.InstallRemoteExtension', uuid],
+        text=True, capture_output=True)
+    if 'cancel' in response.stdout.lower():
+        raise ValueError(f'Installation of {uuid} was cancelled.')
+    if response.returncode and not any(msg in response.stderr for msg in ('NoReply', 'Timeout', 'timed out')):
+        raise ValueError(response.stderr.strip() or f'Could not install {uuid}.')
+    wait_for_extension(uuid)
+    print(f'Confirmed installation of {uuid}', flush=True)
+
+
+def screensaver_active():
+    # A switched-away session can still answer GNOME Shell extension queries.
+    # Older desktops without this interface use the normal extension probes.
+    try:
+        result = subprocess.run([
+            'gdbus', 'call', '--session', '--dest', 'org.gnome.ScreenSaver',
+            '--object-path', '/org/gnome/ScreenSaver',
+            '--method', 'org.gnome.ScreenSaver.GetActive',
+        ], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0 and result.stdout.strip() == '(true,)'
+
+
+def ensure_extensions(features, apply, fail):
     requested = {key: EXTENSIONS[key] for key in features if key in EXTENSIONS}
     if not requested:
         return
     try:
-        present = set(subprocess.check_output(['gnome-extensions', 'list'], text=True).splitlines())
+        present = extensions()
     except ERRORS:
         for key in requested:
-            skip(key, 'No active GNOME Shell session.')
+            fail(key, 'No active GNOME Shell session.')
         return
+    pending = None
     for uuid in sorted({item for items in requested.values() for item in items} - present):
         if not any(key in features and uuid in items for key, items in requested.items()):
             continue
         if not apply:
             print(f'Would ask GNOME Shell to install {uuid}')
             continue
-        print(f'Confirm {uuid} in the GNOME desktop dialog.', flush=True)
         try:
-            subprocess.run(['gdbus', 'call', '--session', '--timeout', '120',
-                            '--dest', 'org.gnome.Shell.Extensions',
-                            '--object-path', '/org/gnome/Shell/Extensions',
-                            '--method', 'org.gnome.Shell.Extensions.InstallRemoteExtension', uuid],
-                           check=True)
-            if uuid not in subprocess.check_output(['gnome-extensions', 'list'], text=True).splitlines():
-                raise ValueError('Installation declined or pending login.')
+            if pending:
+                raise ValueError(f'No new dialog opened while {pending} is unresolved.')
+            install_extension(uuid)
         except ERRORS as error:
+            if isinstance(error, PendingDialog):
+                pending = uuid
             for key, items in requested.items():
-                if uuid in items:
-                    skip(key, f'{uuid} unavailable: {error}')
+                if uuid in items and key in features:
+                    fail(key, f'{uuid} unavailable: {error}')
 
 
 def has_keyboard_access():
@@ -107,21 +174,6 @@ def keyboard_devices():
         if 'ID_INPUT_KEYBOARD=1' in info.stdout.splitlines():
             devices.append(event)
     return devices
-
-
-def prepare_input(apply):
-    if has_keyboard_access():
-        return
-    if not apply:
-        print('xremap: will ask separately before granting access to keyboard events and virtual input.')
-        return
-    devices = keyboard_devices()
-    if not devices[0].exists() or len(devices) < 2:
-        raise ValueError('No keyboard or /dev/uinput device found.')
-    if not request_access('xremap', 'read keystrokes and inject virtual input', devices):
-        raise ValueError('Keyboard access was not approved. Run interactively to review.')
-    if not has_keyboard_access():
-        raise ValueError('Keyboard access pending. Retry in the active desktop session.')
 
 
 def framework_hid_devices():
@@ -171,10 +223,11 @@ def prepare(features, apply):
         for key in ready & PHYSICAL:
             skip(key, 'Requires a physical Framework Laptop 16.')
     if 'xremap' in ready:
-        try:
-            prepare_input(apply)
-        except ERRORS as error:
-            skip('xremap', error)
+        if not has_keyboard_access():
+            if not apply:
+                print('xremap: will ask separately before granting access to keyboard events and virtual input.')
+            elif not sys.stdin.isatty() or os.environ.get('SSH_CONNECTION'):
+                skip('xremap', 'Keyboard access was not approved. Run interactively to review.')
     if 'ghostty' in ready:
         directory = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'ghostty'
         if not (directory / 'config.ghostty').exists() and (directory / 'config').exists():
@@ -244,14 +297,23 @@ def prepare(features, apply):
             fail('xremap', error)
     if apply and ready & (packages.DESKTOP | {'xremap'}):
         backup_desktop()
-    ensure_extensions(ready, apply, skip)
+    ensure_extensions(ready, apply, fail)
     return ready, skipped, failed
 
 
 def main():
     mode, *features = sys.argv[1:]
+    if mode == '--verify':
+        expected = {uuid for key in features for uuid in EXTENSIONS.get(key, ())}
+        if expected:
+            for uuid in sorted(expected - extensions('--active')):
+                wait_for_extension(uuid, active=True, timeout=10)
+            print(f'Verified {len(expected)} active GNOME extensions.')
+        return
     if mode not in ('--check', '--apply') or os.geteuid() == 0:
         sys.exit('Use install.sh as your desktop user.')
+    if mode == '--apply' and set(features).intersection(EXTENSIONS) and screensaver_active():
+        sys.exit('Unlock your GNOME desktop and keep it active during extension setup. Then retry.')
     ready, skipped, failed = prepare(features, mode == '--apply')
     # stdout remains attached to the terminal for package managers and sudo.
     with os.fdopen(3, 'w') as result:

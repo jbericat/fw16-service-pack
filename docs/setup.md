@@ -29,6 +29,8 @@ If device access is missing, the interactive installer asks separately before cr
 - [71-fw16-xremap.rules](../installer/71-fw16-xremap.rules) lets applications in the active local session read keyboard events and inject input through `/dev/uinput`. This includes sensitive keystrokes. Only approve it on a trusted machine.
 - [71-fw16-qmk.rules](../installer/71-fw16-qmk.rules) grants the active local session HID access to the supported Framework keyboard and numpad.
 
+The xremap step runs last. It waits for the GNOME extension to become active and checks that the user service is enabled and running. If setup fails after granting access, it attempts to remove the new rule and restore the previous access permissions on the original device nodes. An existing rule is left alone. Check `systemctl --user status xremap.service` after a retry.
+
 These rules apply to any user occupying the active local seat. They persist separately from system feature backups. To revoke access, disable the relevant user service, remove only the rule you approved and reboot. Downloaded tools, packages and GNOME extensions also remain installed after system feature restoration.
 
 ## macOS-style input map

@@ -69,12 +69,12 @@ This checks local hardware, simulates APT changes and lists planned downloads wi
 
 - **Ubuntu packages** are resolved from your selection. For example, Ghostty shortcuts pull in Ghostty and Ansible Core. CopyQ and Flameshot each install with either their shortcut or their preferences. Existing applications are kept. Close running tray apps before updating their settings.
 - **First launch** folders are created for Ghostty and VS Code. The VS Code feature writes keybindings only. You can install your preferred editor build later.
-- **GNOME** asks you to confirm missing extensions in desktop dialogs. The extension preset replaces the enabled and disabled lists. [Review the lists](fw16-macos-desktop/preferences/README.md#extensions) before applying it.
+- **GNOME** needs an active, unlocked desktop. It asks you to confirm missing extensions in desktop dialogs. The installer waits for each extension to appear in GNOME Shell before applying its settings. If a dialog is still pending after 90 seconds, the installer keeps polling. Press Enter in the terminal if you dismissed the dialog. The extension preset replaces the enabled and disabled lists. [Review the lists](fw16-macos-desktop/preferences/README.md#extensions) before applying it.
 - **Vendor software** uses [pinned downloads](installer/packages.py) for OpenLogi, Insync, RobotoMono Nerd Font Mono, xremap and the Framework keyboard helper. Bitwarden Desktop uses Snap. See the [tool guide](workstation-toolset/README.md) for trusted local DEBs.
 - **Keyboard access** needs separate consent if your session lacks device permissions. Read the [device access and recovery notes](docs/setup.md#device-access) before approving. Press Enter to decline and continue with other features.
 - **Virtual machines and other PCs** can test the desktop, input preferences, diagnostic tools and workstation software. The installer skips Framework system changes, lighting and idle dimming, even if a VM advertises Framework SMBIOS values. On real hardware, unsupported components such as hibernation and display recovery are skipped individually. It never sets up swap or changes display modes to pass a check.
 
-Review the skipped and failed features at the end. You can rerun individual features. An empty eligible selection or a failed package installation returns an error. APT refuses removals. Have a recovery boot option available before applying [boot changes](docs/setup.md#system-changes-and-recovery) on the laptop.
+The summary separates applied features, skips and failures. Missing hardware is an expected skip. An extension that fails to install, including a dismissed dialog, counts as a failure. The command exits with an error on failure or if nothing can run. You can retry individual features. APT refuses removals. Have a recovery boot option available before applying [boot changes](docs/setup.md#system-changes-and-recovery) on the laptop.
 
 ### 3. Review and apply
 
@@ -159,6 +159,9 @@ The goal is to share this service pack publicly with the Framework community. Re
 
 ### Unreleased
 
+- Wait for GNOME to register extensions after a delayed response and report failed installations separately from expected hardware skips.
+- Verify xremap after applying the desktop settings and roll back newly granted keyboard access if startup fails.
+- Stage vendor packages where the APT sandbox can read them without changing your original files.
 - Added dependency installation, GNOME extension prompts and first-run configuration for clean Ubuntu desktops.
 - Isolated hardware checks so unsupported features no longer stop a mixed installation on a VM or laptop.
 
