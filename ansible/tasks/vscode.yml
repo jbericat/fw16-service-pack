@@ -1,8 +1,22 @@
 ---
+- name: Create the VS Code profile directory on first run
+  ansible.builtin.file:
+    path: "{{ vscode_profile_keybindings | dirname }}"
+    state: directory
+
 - name: Inspect VS Code keybindings file
   ansible.builtin.stat:
     path: "{{ vscode_profile_keybindings }}"
   register: vscode_bindings_file
+
+- name: Normalize an empty VS Code keybinding array
+  ansible.builtin.copy:
+    dest: "{{ vscode_profile_keybindings }}"
+    content: "[\n]\n"
+    backup: true
+  when:
+    - vscode_bindings_file.stat.isreg | default(false)
+    - (lookup('ansible.builtin.file', vscode_profile_keybindings) | trim) in ['', '[]']
 
 - name: Verify the existing JSONC file has a standalone opening array
   ansible.builtin.assert:

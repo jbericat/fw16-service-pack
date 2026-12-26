@@ -118,6 +118,7 @@
   become: false
 
   vars:
+    ghostty_dir: "{{ lookup('ansible.builtin.env', 'XDG_CONFIG_HOME') | default(lookup('ansible.builtin.env', 'HOME') + '/.config', true) }}/ghostty"
     keyboard_config: "{{ playbook_dir }}/../mac-input-map/keyboard/config"
     vscode_user_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/Code/User"
     vscode_storage: "{{ lookup('ansible.builtin.file', vscode_user_dir + '/globalStorage/storage.json', errors='ignore') | default('{}', true) | from_json }}"

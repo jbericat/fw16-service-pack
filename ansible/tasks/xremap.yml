@@ -21,7 +21,7 @@
 
 - name: Save scoped xremap shortcuts
   vars:
-    ghostty_config: "{{ lookup('ansible.builtin.file', lookup('ansible.builtin.env', 'HOME') + '/.config/ghostty/config.ghostty', errors='ignore') | default('', true) }}"
+    ghostty_config: "{{ lookup('ansible.builtin.file', ghostty_dir + '/config.ghostty', errors='ignore') | default('', true) }}"
     ghostty_clipboard_ready: "{{ 'keybind = alt+c=copy_to_clipboard' in ghostty_config and 'keybind = alt+v=paste_from_clipboard' in ghostty_config }}"
     xremap_clipboard_apps: "{{ ['Code', 'code'] + (['com.mitchellh.ghostty', 'ghostty'] if ghostty_clipboard_ready | bool else []) }}"
   ansible.builtin.template:
