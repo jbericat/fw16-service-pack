@@ -9,10 +9,11 @@ case "${1:-}/${2:-}" in
     ;;
 esac
 
-USER_NAME="desktop-user"
-USER_ID="1000"
+# Historical example only. Set the intended desktop UID explicitly before use.
+USER_ID="${FW16_DESKTOP_UID:-}"
+[[ "$USER_ID" =~ ^[1-9][0-9]*$ && -S "/run/user/$USER_ID/bus" ]] || exit 0
+USER_NAME="$(id -nu "$USER_ID")"
 RECOVER="/usr/local/sbin/fw16-display-recover"
-LOG="/tmp/fw16-display-recover.log"
 
 if [[ ! -x "$RECOVER" ]]; then
   logger -t fw16-display-recover "missing executable: $RECOVER"
@@ -26,4 +27,4 @@ fi
     XDG_RUNTIME_DIR="/run/user/$USER_ID" \
     DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$USER_ID/bus" \
     "$RECOVER"
-} >>"$LOG" 2>&1 || logger -t fw16-display-recover "post-${2:-sleep} recovery failed; see $LOG"
+} 2>&1 | logger -t fw16-display-recover || logger -t fw16-display-recover "post-${2:-sleep} recovery failed"
