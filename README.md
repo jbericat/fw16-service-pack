@@ -1,5 +1,9 @@
 # Framework 16 Linux Service Pack
 
+> **BETA — Testing is still in progress.** On Ubuntu 26.04, a repeat install in a virtual machine applied 26 features and skipped 12 that require physical hardware. Boot, sleep and device changes still need testing on a Framework 16.
+>
+> Start with `./install.sh --all --check`. Review the plan and back up your settings before applying changes. Keep a recovery boot option available for system changes.
+
 Get more out of your Framework Laptop 16 on Linux. Choose how the display and keyboard respond to inactivity, tune your GNOME desktop, bring familiar macOS shortcuts to Linux, or configure your shell and desktop tools. You can install one feature group at a time and keep the rest of your setup.
 
 **Reference system** — Framework Laptop 16 (AMD Ryzen 7040 Series), Ubuntu 26.04 LTS, GNOME on Wayland. The installer checks the laptop model and the prerequisites for your selection. Other hardware configurations still need community testing.
@@ -150,10 +154,10 @@ Loading a backup restores the keys it contains. Newly added keys and application
 
 ## Contributing
 
-The goal is to share this service pack publicly with the Framework community. Reports from different Framework 16 configurations are especially useful.
+Help test the beta on different Framework 16 configurations. Include which features the installer applied, skipped or failed.
 
 - **Report a problem** — Open an issue with your hardware configuration, distribution, GNOME version, module name, steps to reproduce, and expected and actual behavior. Remove private details from logs, especially process arguments in power snapshots.
-- **Propose a change** — Open a focused merge request for one module. Include setup and recovery instructions, the hardware you tested on, and how you verified the change. For installer changes, check both individual selection and `--all` preview.
+- **Propose a change** — Open a focused pull or merge request for one module. Include setup and recovery instructions, the hardware you tested on, and how you verified the change. For installer changes, check both individual selection and `--all` preview.
 
 ## Changelog
 
@@ -165,7 +169,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 - Added dependency installation, GNOME extension prompts and first-run configuration for clean Ubuntu desktops.
 - Isolated hardware checks so unsupported features no longer stop a mixed installation on a VM or laptop.
 
-### v1.0.1-beta (2026-12-25)
+### v0.1.1-beta (2026-12-25)
 
 - Grouped driver diagnostics, hardware workarounds, LUKS Num Keypad and keyboard backlight under Hardware and Firmware.
 - Added descriptions to the picker and package choices for command-line utilities, OpenLogi, Insync and Bitwarden Desktop.
@@ -176,7 +180,7 @@ The goal is to share this service pack publicly with the Framework community. Re
 - Licensed the service pack under MIT and credited the author in the installer footer.
 - Added a responsive installer banner and noninteractive key hints, and grouped Readline with Ghostty and GNOME keybindings.
 
-### v1.0.0-beta
+### v0.1.0-beta
 
 - Introduced interactive module and feature checklists with command-line previews.
 - Grouped six power-management components under `fw16-power-mgmt` and documented the system and desktop services separately.

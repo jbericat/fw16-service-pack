@@ -35,7 +35,7 @@ These rules apply to any user occupying the active local seat. They persist sepa
 
 ## macOS-style input map
 
-The two keyd variants both match all devices. Compare them and choose or scope a single mapping before installing it in `/etc/keyd/`. Verify shortcuts with the internal keyboard and any external keyboard. The [VIA layout backups](../mac-input-map/keyboard/layout-backups/) are available. The custom firmware source and flashing procedure still need recovery. The old `desktop-user/kb-map` checkout contained only a starter README.
+The two keyd variants both match all devices. Compare them and choose or scope a single mapping before installing it in `/etc/keyd/`. Verify shortcuts with the internal keyboard and any external keyboard. The [VIA layout backups](../mac-input-map/keyboard/layout-backups/) are available. The custom firmware source and flashing procedure still need recovery.
 
 The [Ubuntu 24.04 Wayland xremap notes](../mac-input-map/keyboard/xremap-wayland-notes.md) were recovered from the local devops-lab checkout. They document an earlier shortcut-only experiment and need validation on Ubuntu 26.04. Test one remapper at a time. Review the historical udev rules before using them because they grant access across input devices.
 
