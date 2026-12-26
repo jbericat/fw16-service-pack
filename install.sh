@@ -68,11 +68,13 @@ fail() {
   exit 1
 }
 
-require_commands() {
-  local command_name
-  for command_name in "$@"; do
-    command -v "$command_name" >/dev/null || fail "Install $command_name before applying this selection."
-  done
+ensure_python() {
+  if [[ ! -x /usr/bin/python3 ]]; then
+    [[ $1 == --apply ]] || fail 'Python 3 is missing. Run ./install.sh to bootstrap the installer.'
+    printf 'The installer requires Python 3. Installing it from Ubuntu.\n'
+    sudo apt-get update
+    sudo apt-get --no-remove install python3
+  fi
 }
 
 usage() {
@@ -106,9 +108,9 @@ select_module() {
 }
 
 if (( $# == 0 )); then
-  require_commands python3
   [[ -t 0 && -t 1 ]] || fail 'Use --all or pass module names when running outside a terminal.'
 
+  ensure_python --apply
   catalog=(--opt-in "${opt_in[@]}")
   for module in "${modules[@]}"; do
     catalog+=(--module "${titles[$module]}" "${features[$module]}")
@@ -117,7 +119,7 @@ if (( $# == 0 )); then
     done
   done
   # Keep curses on the terminal and capture only confirmed feature names.
-  choices=$(python3 installer/menu.py "${catalog[@]}" 3>&1 1>&2)
+  choices=$(/usr/bin/python3 installer/menu.py "${catalog[@]}" 3>&1 1>&2)
   [[ -n "$choices" ]] || exit 0
   mapfile -t picks <<< "$choices"
   set -- "${picks[@]}" --apply
@@ -205,155 +207,77 @@ if [[ $action == uninstall ]]; then
   printf 'Restore the configuration saved before first installation\n'
 fi
 printf '%s\n' "${plan[@]}"
-if (( ${#system_picks[@]} )); then
-  if [[ -v 'selected[panel-replay]' ]]; then printf 'Will update GRUB for all AMD GPUs.\n'; fi
-  if [[ -v 'selected[numlock]' ]]; then printf 'Will rebuild all initramfs images. Have a recovery boot option ready.\n'; fi
-  printf 'Requires sudo: %s\n' "${system_picks[*]}"
-fi
-if [[ -v 'selected[apt-packages]' || -v 'selected[insync]' || -v 'selected[openlogi]' || -v 'selected[bitwarden-desktop]' ]]; then
-  printf 'Missing packages require sudo. Installed applications are kept.\n'
-fi
-if ! "$apply" && ! "$check_only"; then exit 0; fi
-
-[[ $EUID -ne 0 ]] || fail 'Run as your logged-in GNOME desktop user.'
-[[ $(< /sys/class/dmi/id/sys_vendor) == Framework && $(< /sys/class/dmi/id/product_name) == 'Laptop 16'* ]] ||
-  fail 'This installer expects a Framework Laptop 16.'
-
-system_failed=false
-if (( ${#system_picks[@]} )); then
-  require_commands sudo
+if ! "$apply" && ! "$check_only"; then
+  if (( ${#system_picks[@]} )); then
+    if [[ -v 'selected[panel-replay]' ]]; then printf 'Will update GRUB for all AMD GPUs if supported.\n'; fi
+    if [[ -v 'selected[numlock]' ]]; then printf 'Will rebuild initramfs if supported. Have a recovery boot option ready.\n'; fi
+    printf 'Requires sudo: %s\n' "${system_picks[*]}"
+  fi
   if [[ $action == install ]]; then
-    /usr/bin/python3 -I installer/system.py check "${system_picks[@]}" || system_failed=true
+    printf 'Missing dependencies may require sudo. Use --check to see the plan.\n'
   fi
-fi
-
-# Package installation is independent of system file backup and restoration.
-apt_picks=()
-snap_bitwarden=false
-tool_picks=()
-tags=()
-needs_backup=false
-for feature in "${!selected[@]}"; do
-  if [[ " ${system_picks[*]} " == *" $feature "* ]]; then
-    continue
-  fi
-  if [[ " ${features[workstation-toolset]} " == *" $feature "* ]]; then
-    case "$feature" in
-      apt-packages)
-        while read -r package || [[ -n $package ]]; do
-          [[ -z $package || $package == \#* ]] && continue
-          [[ $package =~ ^[a-z0-9][a-z0-9.+-]*[a-z0-9]$ ]] || fail "Invalid APT package: $package"
-          if [[ $(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || :) != installed ]]; then
-            apt_picks+=("$package")
-          fi
-        done < workstation-toolset/apt/packages.txt
-        ;;
-      openlogi|insync)
-        if ! command -v "$feature" >/dev/null; then
-          deb="${XDG_DATA_HOME:-$HOME/.local/share}/fw16-service-pack/packages/$feature.deb"
-          [[ -f $deb && $deb == /* ]] || fail "Place the trusted vendor package at $deb first."
-          [[ $(dpkg-deb -f "$deb" Package) == "$feature" ]] || fail "Unexpected package at $deb"
-          apt_picks+=("$deb")
-        fi
-        ;;
-      bitwarden-desktop)
-        if ! command -v bitwarden >/dev/null && [[ ! -x /snap/bin/bitwarden ]]; then
-          require_commands snap sudo
-          snap_bitwarden=true
-        fi
-        ;;
-      *) tool_picks+=("$feature") ;;
-    esac
-    continue
-  fi
-  case "$feature" in
-    idle-dim) require_commands powerprofilesctl gdbus gsettings ;;
-    driver-snapshot) require_commands lspci gdbus python3 journalctl ;;
-    diagnostics) require_commands powerprofilesctl upower ;;
-    idle-lighting)
-      require_commands qmk_hid gdbus
-      devices=$(qmk_hid -l)
-      grep -ixq '32ac:0012' <<< "$devices" && grep -ixq '32ac:0014' <<< "$devices" || fail 'Verify that qmk_hid can access the Framework input modules.'
-      ;;
-    ghostty)
-      if [[ ! -f "$HOME/.config/ghostty/config.ghostty" ]]; then
-        [[ -v 'selected[ghostty-style]' && ${XDG_CONFIG_HOME:-$HOME/.config} == "$HOME/.config" ]] ||
-          fail 'Create ~/.config/ghostty/config.ghostty before applying Ghostty keybindings.'
-      fi
-      tags+=(ghostty-bindings)
-      ;;
-    vscode)
-      [[ -d "$HOME/.config/Code/User" ]] || fail 'Set up the VS Code user directory first.'
-      tags+=(vscode-bindings)
-      ;;
-    xremap)
-      [[ -x "$HOME/.local/bin/xremap" ]] || fail 'Install the GNOME xremap binary in ~/.local/bin first.'
-      tags+=(xremap)
-      ;;
-    readline) tags+=(readline) ;;
-    thunar|copyq|flameshot)
-      tags+=("$feature")
-      needs_backup=true
-      ;;
-    *) needs_backup=true ;;
-  esac
-done
-if (( ${#apt_picks[@]} )); then
-  require_commands sudo apt-get
-  apt-get --simulate --no-remove install "${apt_picks[@]}"
-fi
-if (( ${#tool_picks[@]} )); then
-  require_commands python3
-  python3 -I installer/toolset.py check "${tool_picks[@]}"
-fi
-if (( ${#tags[@]} )); then
-  require_commands ansible-playbook
-fi
-if [[ -v 'selected[idle-dim]' || -v 'selected[idle-lighting]' || -v 'selected[xremap]' ]]; then
-  require_commands systemctl
-  systemctl --user show-environment >/dev/null || fail 'The systemd user manager is unavailable.'
-fi
-if "$needs_backup"; then
-  require_commands dconf
-  if [[ -v 'selected[arcmenu]' || -v 'selected[extensions]' || -v 'selected[legacy-preferences]' ]]; then
-    require_commands gnome-extensions
-    extensions=$(gnome-extensions list) || fail 'Run from your logged-in GNOME desktop session.'
-  fi
-  if [[ -v 'selected[arcmenu]' ]]; then
-    grep -Fxq 'arcmenu@arcmenu.com' <<< "$extensions" || fail 'Install the ArcMenu GNOME extension first.'
-  fi
-  if [[ -v 'selected[extensions]' || -v 'selected[legacy-preferences]' ]]; then
-    require_commands python3 gsettings
-    grep -Fxq 'mission-ws@geraldhofbauer.net' <<< "$extensions" || fail 'Install the Mission WS GNOME extension first.'
-  fi
-fi
-if "$system_failed"; then
-  fail 'Resolve the system checks or deselect those features. No changes were made.'
-fi
-if "$check_only"; then
-  printf 'Prerequisite checks complete.\n'
   exit 0
 fi
-if (( ${#apt_picks[@]} )); then
-  sudo apt-get --no-remove install "${apt_picks[@]}"
-fi
-if "$snap_bitwarden"; then
-  sudo snap install bitwarden
-fi
-if "$needs_backup"; then
-  backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/fw16-service-pack"
-  mkdir -p "$backup_dir"
-  backup=$(mktemp "$backup_dir/gnome-XXXXXXXX.ini")
-  dconf dump /org/gnome/ > "$backup"
-  printf 'Saved GNOME settings to %s\n' "$backup"
+
+[[ $EUID -ne 0 ]] || fail 'Run as your logged-in GNOME desktop user.'
+if [[ $action == uninstall ]]; then
+  ensure_python --apply
+  sudo /usr/bin/python3 -I installer/system.py uninstall "${system_picks[@]}"
+  printf 'Restoration complete. Reboot to pick up boot and sleep changes.\n'
+  exit 0
 fi
 
+mode=--check
+if "$apply"; then mode=--apply; fi
+ensure_python "$mode"
+# Only the machine-readable result goes through FD 3. Package prompts stay visible.
+result=$(/usr/bin/python3 -B -m installer.prepare "$mode" "${!selected[@]}" 3>&1 1>&2)
+skipped=()
+failed=()
+while read -r status feature reason; do
+  case "$status" in
+    ready) continue ;;
+    skipped) skipped+=("$feature: $reason") ;;
+    failed) failed+=("$feature: $reason") ;;
+    *) fail 'Invalid dependency result.' ;;
+  esac
+  unset 'selected[$feature]'
+done <<< "$result"
+
+summary() {
+  local item
+  for item in "${skipped[@]}"; do printf 'Skipped %s\n' "$item"; done
+  for item in "${failed[@]}"; do printf 'Failed %s\n' "$item" >&2; done
+}
+trap summary EXIT
+(( ${#selected[@]} )) || fail 'No compatible features to process.'
+if "$check_only"; then
+  printf 'Checked %d eligible feature(s). No changes made.\n' "${#selected[@]}"
+  (( ${#failed[@]} == 0 )) || exit 1
+  exit 0
+fi
+
+system_picks=()
+for feature in "${system_features[@]}"; do
+  if [[ -v 'selected[$feature]' ]]; then system_picks+=("$feature"); fi
+done
 if (( ${#system_picks[@]} )); then
-  sudo /usr/bin/python3 -I installer/system.py "$action" "${system_picks[@]}"
+  if [[ -v 'selected[panel-replay]' ]]; then printf 'Updating GRUB for all AMD GPUs.\n'; fi
+  if [[ -v 'selected[numlock]' ]]; then printf 'Rebuilding all initramfs images. Have a recovery boot option ready.\n'; fi
+  sudo /usr/bin/python3 -I installer/system.py install "${system_picks[@]}"
 fi
 
+tool_picks=()
+tags=()
+for feature in "${!selected[@]}"; do
+  case "$feature" in
+    bash-customs|starship|ghostty-style|copyq-settings|flameshot-settings) tool_picks+=("$feature") ;;
+    ghostty|vscode) tags+=("$feature-bindings") ;;
+    xremap|readline|thunar|copyq|flameshot) tags+=("$feature") ;;
+  esac
+done
 if (( ${#tool_picks[@]} )); then
-  python3 -I installer/toolset.py install "${tool_picks[@]}"
+  /usr/bin/python3 -I installer/toolset.py install "${tool_picks[@]}"
 fi
 
 install_user_unit() {
@@ -387,9 +311,12 @@ fi
 if [[ -v 'selected[idle-lighting]' ]]; then
   install_user_unit hardware-firmware/kb-backlight fw16-backlight-idle
 fi
+if [[ -v 'selected[xremap]' ]]; then
+  gnome-extensions enable xremap@k0kubun.com
+fi
 if (( ${#tags[@]} )); then
   tag_list=$(IFS=,; printf '%s' "${tags[*]}")
-  ansible-playbook ansible/workstation.yml --tags "$tag_list"
+  ansible-playbook -i localhost, -e ansible_python_interpreter=/usr/bin/python3 ansible/workstation.yml --tags "$tag_list"
 fi
 
 # Filter the existing snapshots so a partial install only writes selected keys.
@@ -415,6 +342,7 @@ if [[ -v 'selected[arcmenu]' ]]; then
   gnome-extensions enable arcmenu@arcmenu.com
 fi
 if [[ -v 'selected[workspaces]' ]]; then
+  gnome-extensions enable mission-ws@geraldhofbauer.net
   # The Alt+Space window menu binding belongs to ArcMenu.
   sed '/^activate-window-menu=/d' "$desktop" |
     load_sections /org/gnome/ - 'desktop/wm/keybindings|mutter/keybindings|shell/keybindings'
@@ -435,6 +363,7 @@ if [[ -v 'selected[extensions]' ]]; then
 fi
 if [[ -v 'selected[vitals]' ]]; then
   dconf load /org/gnome/ < fw16-power-mgmt/vitals/preferences.ini
+  gnome-extensions enable Vitals@CoreCoding.com
 fi
 if [[ -v 'selected[legacy-preferences]' ]]; then
   bash "$prefs/apply.sh"
@@ -444,3 +373,4 @@ printf 'Completed %s for %s feature(s).\n' "$action" "${#selected[@]}"
 if [[ -v 'selected[panel-replay]' || -v 'selected[touchpad-recovery]' || -v 'selected[sleep]' || -v 'selected[numlock]' || -v 'selected[boot-lighting]' || -v 'selected[boot-brightness]' ]]; then
   printf 'Boot and lid policy changes take effect after a reboot.\n'
 fi
+if (( ${#failed[@]} )); then exit 1; fi

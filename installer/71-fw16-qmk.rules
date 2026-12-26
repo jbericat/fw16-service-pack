@@ -1,0 +1,2 @@
+# Only the two supported Framework keyboard modules.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="32ac", ATTRS{idProduct}=="0012|0014", TAG+="uaccess"

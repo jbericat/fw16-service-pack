@@ -139,18 +139,14 @@ def draw(screen, colors, modules, labels, selected, page, module, feature, revie
     if page == REVIEW:
         lines = [labels[key] for key in labels if key in selected]
         panel(2, w - 4, 'Review installation', lines, review, REVIEW)
-        hint = 'Scroll to review before installing.'
-        warnings = []
-        if selected & {'apt-packages', 'openlogi', 'insync', 'bitwarden-desktop'}:
-            warnings.append('packages')
+        warnings = ['Dependencies may need sudo']
         if 'panel-replay' in selected:
             warnings.append('GRUB')
         if 'extensions' in selected:
             warnings.append('Extension lists')
         if 'numlock' in selected:
             warnings.append('initramfs')
-        if warnings:
-            hint = 'Updates ' + ', '.join(warnings)
+        hint = ' · '.join(warnings)
         write(first - 2, max(1, (w - len(hint)) // 2), hint, accent)
     else:
         module_rows = [

@@ -124,21 +124,14 @@ class MenuCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             commands = {
                 'dpkg-query': 'if [ "$3" != htop ]; then echo installed; fi',
-                'apt-get': 'echo "APT $*"',
+                'apt-get': 'echo "APT $*" >&2',
                 'sudo': 'exit 1',
             }
             for name, body in commands.items():
                 path = Path(tmp) / name
                 path.write_text('#!/bin/sh\n' + body + '\n')
                 path.chmod(0o755)
-            script = Path('install.sh').read_text()
-            # Bypass laptop detection for this package-manager simulation only.
-            start = script.index('[[ $EUID')
-            end = script.index('system_failed=false', start)
-            script = script[:start] + script[end:]
-            test_script = Path(tmp) / 'install.sh'
-            test_script.write_text(script)
-            (Path(tmp) / 'workstation-toolset').symlink_to(toolset.SOURCE)
-            output = subprocess.check_output(['bash', str(test_script), 'apt-packages', '--check'],
-                                             env=dict(os.environ, PATH=tmp + ':' + os.environ['PATH']), text=True)
-            self.assertIn('APT --simulate --no-remove install htop\n', output)
+            result = subprocess.run(['bash', 'install.sh', 'apt-packages', '--check'],
+                                    env=dict(os.environ, PATH=tmp + ':' + os.environ['PATH']),
+                                    text=True, capture_output=True, check=True)
+            self.assertIn('APT --simulate --no-remove install htop\n', result.stderr)
