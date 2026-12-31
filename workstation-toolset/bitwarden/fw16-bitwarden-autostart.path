@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep Bitwarden autostart on the XWayland launcher
+
+[Path]
+PathChanged=%h/.config/autostart
+Unit=fw16-bitwarden-autostart.service
+
+[Install]
+WantedBy=default.target

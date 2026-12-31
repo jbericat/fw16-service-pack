@@ -28,7 +28,18 @@ class SelectionTests(unittest.TestCase):
         for feature in ('profiles', 'boot-brightness', 'sleep', 'display-recovery',
                         'hibernate-wifi', 'diagnostics', 'idle-dim', 'vitals'):
             self.assertIn(feature, power)
-        self.assertNotIn('vitals', self.preview('fw16-macos-desktop'))
+        desktop = self.preview('fw16-macos-desktop')
+        self.assertNotIn('vitals', desktop)
+        for feature in ('global-menu', 'multimonitor-bar', 'theme'):
+            self.assertIn(feature, desktop)
+        self.assertIn('WhiteSur theme and icons', help_text)
+        self.assertNotIn('XWayland global menus', help_text)
+        self.assertIn('Restore the configuration', self.preview('--uninstall', 'theme'))
+        script = (Path(__file__).resolve().parents[1] / 'install.sh').read_text()
+        start = script.index("if [[ -v 'selected[multimonitor-bar]' ]]; then")
+        block = script[start:script.index('\nfi\n', start)]
+        self.assertIn('force-workspaces-on-all-displays false', block)
+        self.assertIn('workspaces-only-on-primary true', block)
         all_features = self.preview('--all')
         self.assertEqual(all_features.count('vitals'), 1)
         self.assertIn('driver-snapshot', all_features)
@@ -44,6 +55,7 @@ class SelectionTests(unittest.TestCase):
         self.assertIn('Hardware and Firmware', help_text)
         self.assertIn('LUKS Num Keypad', help_text)
         self.assertIn('numlock', hardware)
+        self.assertIn('fingerprint-auth', hardware)
         self.assertIn('driver-snapshot', hardware)
         self.assertNotIn('numlock', self.preview('drivers-patches'))
         self.assertEqual(self.preview('luks-numlock'), self.preview('numlock'))
@@ -52,6 +64,10 @@ class SelectionTests(unittest.TestCase):
             self.assertNotIn(choice, all_features)
             self.assertIn(choice, self.preview('drivers-patches'))
             self.assertIn(choice, self.preview(choice, '--all'))
+        self.assertNotIn('fingerprint-auth', all_features)
+        self.assertNotIn('fingerprint-auth', self.preview('drivers-patches'))
+        self.assertIn('fingerprint-auth', self.preview('fingerprint-auth', '--all'))
+        self.assertIn('Restore the configuration', self.preview('--uninstall', 'fingerprint-auth'))
 
     def test_restore_validation(self):
         self.assertIn('Restore', self.preview('--uninstall', 'sleep'))

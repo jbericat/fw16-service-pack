@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 from installer import packages, prepare, system, xremap
@@ -22,8 +23,29 @@ class PackageTests(unittest.TestCase):
                 patch.object(packages, 'installed', return_value=False):
             self.assertEqual(packages.missing_packages({'vscode'}), ['ansible-core'])
             self.assertEqual(packages.missing_packages({'copyq', 'copyq-settings', 'ghostty', 'ghostty-style'}),
-                             ['ansible-core', 'copyq', 'dconf-cli', 'fontconfig', 'ghostty', 'libglib2.0-bin', 'procps'])
+                             ['ansible-core', 'copyq', 'dconf-cli', 'fontconfig', 'ghostty',
+                              'libglib2.0-bin', 'procps', 'python3-pygments', 'ydotool'])
+            self.assertEqual(packages.missing_packages({'mousepad-settings'}),
+                             ['libglib2.0-bin', 'mousepad', 'xdg-utils'])
+            self.assertEqual(packages.missing_packages({'thunar'}),
+                             ['ansible-core', 'dconf-cli', 'libglib2.0-bin', 'thunar', 'xdg-utils', 'xfconf'])
+            self.assertEqual(packages.missing_packages({'global-menu'}),
+                             ['appmenu-gtk3-module', 'dconf-cli', 'gir1.2-gtk-3.0',
+                              'libglib2.0-bin', 'make', 'python3-dbus', 'python3-gi',
+                              'python3-setuptools'])
+            self.assertEqual(packages.missing_packages({'theme'}),
+                             ['dconf-cli', 'gnome-shell-extension-user-theme',
+                              'gtk-update-icon-cache', 'libglib2.0-bin',
+                              'libglib2.0-dev-bin', 'libxml2-utils', 'sassc'])
+            self.assertEqual(packages.missing_packages({'fingerprint-auth'}),
+                             ['fprintd', 'libfprint-2-2', 'libfprint-2-tod1', 'libpam-fprintd'])
+            self.assertEqual(packages.missing_packages({'bitwarden-desktop'}), ['libsecret-1-0'])
             self.assertEqual(packages.missing_packages({'sleep'}), [])
+
+    def test_vitals_requires_gtop_typelib(self):
+        with patch.object(packages.shutil, 'which', return_value=None), \
+                patch.object(packages, 'installed', return_value=False):
+            self.assertIn('gir1.2-gtop-2.0', packages.missing_packages({'vitals'}))
 
     def test_apt_refuses_to_install_after_failed_simulation(self):
         with patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 1)) as run:
@@ -31,6 +53,35 @@ class PackageTests(unittest.TestCase):
                 packages.apt(['htop'], True)
             self.assertEqual(run.call_count, 1)
             self.assertIn('--no-remove', run.call_args.args[0])
+
+    def test_apt_can_skip_recommends(self):
+        with patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)) as run:
+            packages.apt(['local.deb'], True, recommends=False)
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            self.assertIn('--no-install-recommends', call.args[0])
+
+    def test_terminal_font_extracts_complete_family(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive_path = Path(tmp) / 'RobotoMono.zip'
+            with zipfile.ZipFile(archive_path, 'w') as archive:
+                for name in ('RobotoMonoNerdFont-Regular.ttf', 'RobotoMonoNerdFontMono-Regular.ttf',
+                             'RobotoMonoNerdFontMono-BoldItalic.ttf', 'RobotoMonoNerdFontPropo-Regular.ttf',
+                             'LICENSE.txt', 'README.md', '../escape.ttf'):
+                    archive.writestr(name, name)
+            data = Path(tmp) / 'data'
+            with patch.dict(os.environ, {'XDG_DATA_HOME': str(data)}), \
+                    patch.object(packages.shutil, 'which', return_value='/usr/bin/fc-match'), \
+                    patch.object(packages.subprocess, 'check_output', return_value='Ubuntu Sans Mono'), \
+                    patch.object(packages, 'download', return_value=archive_path), \
+                    patch.object(packages.subprocess, 'run') as run:
+                packages.terminal_font(True)
+            dest = data / 'fonts/fw16-roboto-mono'
+            self.assertEqual(sorted(path.name for path in dest.iterdir()),
+                             ['LICENSE.txt', 'RobotoMonoNerdFont-Regular.ttf',
+                              'RobotoMonoNerdFontMono-BoldItalic.ttf', 'RobotoMonoNerdFontMono-Regular.ttf',
+                              'RobotoMonoNerdFontPropo-Regular.ttf'])
+            run.assert_called_once_with(['fc-cache', str(dest)], check=True)
 
     def test_bad_download_never_installed(self):
         with tempfile.TemporaryDirectory() as tmp, \
@@ -66,10 +117,20 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(local.stat().st_mode & 0o777, 0o600)
 
 
+class ShellVersionTests(unittest.TestCase):
+    def test_shell_version_parsing(self):
+        with patch.object(prepare.subprocess, 'check_output', return_value='GNOME Shell 50.1\n'):
+            self.assertEqual(prepare.shell_version(), (50, 1))
+        with patch.object(prepare.subprocess, 'check_output', side_effect=OSError):
+            self.assertIsNone(prepare.shell_version())
+
+
 class PrepareTests(unittest.TestCase):
     def setUp(self):
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.enterContext(patch.object(packages, 'missing_packages', return_value=[]))
+        self.snap_needed = self.enterContext(patch.object(packages, 'snap_needed', return_value=False))
+        self.shell = self.enterContext(patch.object(prepare, 'shell_version', return_value=(50, 1)))
         self.apt = self.enterContext(patch.object(packages, 'apt'))
         self.backup = self.enterContext(patch.object(prepare, 'backup_desktop'))
         self.check = self.enterContext(patch.object(system, 'check_feature'))
@@ -85,6 +146,20 @@ class PrepareTests(unittest.TestCase):
         self.assertFalse(failed)
         self.check.assert_not_called()
 
+    def test_old_gnome_fails_extension_features(self):
+        with patch.object(prepare, 'shell_version', return_value=(49, 0)):
+            ready, skipped, failed = prepare.prepare({'arcmenu', 'vitals', 'vscode', 'mouse'}, True)
+        self.assertEqual(ready, {'vscode', 'mouse'})
+        self.assertEqual(set(failed), {'arcmenu', 'vitals'})
+        self.assertIn('Requires GNOME Shell 50', failed['arcmenu'])
+        self.assertFalse(skipped)
+
+    def test_unknown_gnome_version_fails_extension_features(self):
+        with patch.object(prepare, 'shell_version', return_value=None):
+            ready, _, failed = prepare.prepare({'vitals'}, False)
+        self.assertEqual(ready, set())
+        self.assertIn('Could not determine the GNOME Shell version', failed['vitals'])
+
     def test_no_hibernation_does_not_block_other_features(self):
         def probe(name):
             if name == 'sleep':
@@ -96,8 +171,52 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(skipped, {'sleep': 'Missing resume swap'})
         self.assertFalse(failed)
 
+    def test_vscode_installs_snap_when_missing(self):
+        with patch.object(packages, 'snap_needed', side_effect=lambda feature: feature == 'vscode'), \
+                patch.object(packages, 'snap_install') as snap:
+            ready, skipped, failed = prepare.prepare({'vscode', 'mouse'}, True)
+        self.assertEqual(ready, {'vscode', 'mouse'})
+        self.assertFalse(skipped)
+        self.assertFalse(failed)
+        snap.assert_called_once_with('vscode', True)
+
+    def test_vscode_snap_failure_is_reported(self):
+        with patch.object(packages, 'snap_needed', side_effect=lambda feature: feature == 'vscode'), \
+                patch.object(packages, 'snap_install', side_effect=ValueError('snap failed')):
+            ready, _, failed = prepare.prepare({'vscode', 'mouse'}, True)
+        self.assertEqual(ready, {'mouse'})
+        self.assertEqual(failed, {'vscode': 'snap failed'})
+
+    def test_bitwarden_deb_runs_in_check_and_reports_failures(self):
+        with patch.object(packages, 'bitwarden') as install:
+            ready, skipped, failed = prepare.prepare({'bitwarden-desktop'}, False)
+        self.assertEqual(ready, {'bitwarden-desktop'})
+        self.assertFalse(skipped)
+        self.assertFalse(failed)
+        install.assert_called_once_with(False)
+        with patch.object(packages, 'bitwarden', side_effect=ValueError('deb failed')):
+            ready, skipped, failed = prepare.prepare({'bitwarden-desktop'}, True)
+        self.assertEqual(ready, set())
+        self.assertFalse(skipped)
+        self.assertEqual(failed, {'bitwarden-desktop': 'deb failed'})
+
+    def test_fingerprint_auth_is_physical_only_and_checked(self):
+        with patch.object(prepare, 'physical_framework', return_value=True):
+            ready, skipped, failed = prepare.prepare({'fingerprint-auth'}, True)
+        self.assertEqual(ready, {'fingerprint-auth'})
+        self.assertFalse(skipped)
+        self.assertFalse(failed)
+        self.check.assert_called_once_with('fingerprint-auth')
+        with patch.object(prepare, 'physical_framework', return_value=False):
+            ready, skipped, failed = prepare.prepare({'fingerprint-auth'}, True)
+        self.assertEqual(ready, set())
+        self.assertIn('fingerprint-auth', skipped)
+        self.assertFalse(failed)
+
     def test_check_does_not_write_or_download(self):
         with patch.object(packages, 'installed', return_value=False), \
+                patch.object(packages, 'package_version', return_value=None), \
+                patch.object(packages, 'bitwarden'), \
                 patch.object(packages.shutil, 'which', return_value=None), \
                 patch.object(packages, 'download') as download, \
                 patch.object(subprocess, 'check_output', return_value=''), patch.object(subprocess, 'run') as run:
@@ -181,6 +300,45 @@ class PrepareTests(unittest.TestCase):
                 self.assertEqual(prompt.called, interactive)
                 run.assert_not_called()
 
+    def test_global_menu_and_multimonitor_extensions(self):
+        self.assertEqual(prepare.EXTENSIONS['global-menu'], (prepare.GLOBAL_MENU,))
+        self.assertEqual(prepare.EXTENSIONS['multimonitor-bar'], (prepare.MONITOR_BAR,))
+        present = {prepare.GLOBAL_MENU, prepare.MONITOR_BAR}
+        with patch.object(prepare, 'extensions', return_value=present), \
+                patch.object(packages, 'global_menu') as daemon:
+            ready, skipped, failed = prepare.prepare({'global-menu', 'multimonitor-bar'}, True)
+        self.assertEqual(ready, {'global-menu', 'multimonitor-bar'})
+        self.assertFalse(skipped)
+        self.assertFalse(failed)
+        daemon.assert_called_once_with(True)
+
+    def test_global_menu_daemon_failure_is_reported(self):
+        with patch.object(packages, 'global_menu', side_effect=ValueError('build failed')):
+            ready, skipped, failed = prepare.prepare({'global-menu'}, True)
+        self.assertEqual(ready, set())
+        self.assertFalse(skipped)
+        self.assertEqual(failed, {'global-menu': 'build failed'})
+
+    def test_theme_requires_shell_50_and_install_reports_failures(self):
+        with patch.object(prepare, 'shell_version', return_value=(49, 0)), \
+                patch.object(prepare.theme, 'install') as install:
+            ready, skipped, failed = prepare.prepare({'theme', 'vscode'}, True)
+        self.assertEqual(ready, {'vscode'})
+        self.assertFalse(skipped)
+        self.assertIn('Requires GNOME Shell 50', failed['theme'])
+        install.assert_not_called()
+        with patch.object(prepare.theme, 'install') as install:
+            ready, skipped, failed = prepare.prepare({'theme'}, True)
+        self.assertEqual(ready, {'theme'})
+        self.assertFalse(skipped)
+        self.assertFalse(failed)
+        install.assert_called_once_with(True)
+        with patch.object(prepare.theme, 'install', side_effect=ValueError('build failed')):
+            ready, skipped, failed = prepare.prepare({'theme'}, True)
+        self.assertEqual(ready, set())
+        self.assertFalse(skipped)
+        self.assertEqual(failed, {'theme': 'build failed'})
+
     def test_no_access_on_unattended_apply_skips_only_xremap(self):
         with patch.object(prepare, 'has_keyboard_access', return_value=False), \
                 patch.object(prepare, 'keyboard_devices', return_value=[Path('/'), Path('/dev/null')]), \
@@ -191,6 +349,34 @@ class PrepareTests(unittest.TestCase):
             self.assertIn('not approved', skipped['xremap'])
             self.assertFalse(failed)
             binary.assert_not_called()
+
+    def test_copyq_settings_skips_without_uinput_access(self):
+        with patch.object(prepare.os, 'access', return_value=False), \
+                patch.object(prepare.sys.stdin, 'isatty', return_value=False), \
+                patch.object(prepare.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)), \
+                patch.object(prepare.toolset, 'plan') as toolset_plan, \
+                patch.object(prepare, 'request_access') as request:
+            ready, skipped, failed = prepare.prepare({'copyq-settings', 'vscode'}, True)
+        self.assertEqual(ready, {'vscode'})
+        self.assertIn('not approved', skipped['copyq-settings'])
+        self.assertFalse(failed)
+        request.assert_not_called()
+        toolset_plan.assert_not_called()
+
+    def test_copyq_settings_prompts_separately_for_uinput(self):
+        with patch.object(prepare.os, 'access', side_effect=[False, True]), \
+                patch.object(prepare.sys.stdin, 'isatty', return_value=True), \
+                patch.object(prepare.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)), \
+                patch.object(prepare.toolset, 'plan') as toolset_plan, \
+                patch.object(prepare, 'request_access', return_value=True) as request:
+            ready, skipped, failed = prepare.prepare({'copyq-settings'}, True)
+        self.assertEqual(ready, {'copyq-settings'})
+        self.assertFalse(skipped)
+        self.assertFalse(failed)
+        request.assert_called_once()
+        self.assertEqual(request.call_args.args[0], 'ydotool')
+        self.assertEqual(request.call_args.args[2], [Path('/dev/uinput')])
+        toolset_plan.assert_called_once()
 
 
 class InputTests(unittest.TestCase):

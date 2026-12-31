@@ -1,0 +1,6 @@
+[Unit]
+Description=Point Bitwarden autostart at the XWayland launcher
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/fw16-bitwarden-autostart

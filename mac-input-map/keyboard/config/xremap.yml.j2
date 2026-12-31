@@ -1,3 +1,11 @@
+modmap:
+  - name: Swap Option and Command on Mac-layout Logitech keyboards
+    device:
+      only: ["Logitech USB Receiver", "MX Keys Mini for Mac"]
+    remap:
+      Alt_L: Super_L
+      Super_L: Alt_L
+
 keymap:
   - name: Pass the GNOME CopyQ launcher chord through
     exact_match: true
@@ -15,12 +23,22 @@ keymap:
     remap:
       Alt_L-c: C-c
       Alt_L-v: C-v
-  - name: Previous and next tabs in Thunar
+  - name: File-manager Command shortcuts
     application:
-      only: [thunar, org.xfce.Thunar]
+      only: [Thunar, thunar, org.xfce.Thunar, Nautilus, nautilus, org.gnome.Nautilus]
     remap:
       Alt_L-Left: C-PageUp
       Alt_L-Right: C-PageDown
+      Alt_L-Shift-n: C-Shift-n
+      Alt_L-BTN_LEFT: C-BTN_LEFT
+  - name: Rename with Enter in Thunar
+    exact_match: true
+    application:
+      only: [Thunar, thunar, org.xfce.Thunar]
+    window:
+      only: ["/ - Thunar$/"]
+    remap:
+      Enter: F2
   - name: Underline in browser-based editors
     application:
       only: [firefox, firefox-nightly, firefox-developer-edition, org.mozilla.firefox, google-chrome, google-chrome-beta, com.google.Chrome, chrome]

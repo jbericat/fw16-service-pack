@@ -7,6 +7,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import pwd
 import re
 import shutil
 import stat
@@ -65,7 +66,16 @@ FILES = {
         Path('/etc/initramfs-tools/hooks/fw16-numlock'): NUMLOCK / 'hooks/fw16-numlock',
         Path('/etc/initramfs-tools/scripts/init-premount/fw16-numlock'): NUMLOCK / 'init-premount/fw16-numlock',
     },
+    'fingerprint-auth': {},
 }
+PAM_COMMON_AUTH = Path('/etc/pam.d/common-auth')
+PAM_FILES = (
+    PAM_COMMON_AUTH,
+    *(Path('/etc/pam.d') / f'common-{name}'
+      for name in ('account', 'password', 'session', 'session-noninteractive')),
+    *(Path('/var/lib/pam') / name
+      for name in ('auth', 'account', 'password', 'session', 'session-noninteractive', 'seen')),
+)
 
 
 def run(*args):
@@ -112,6 +122,8 @@ def check_feature(feature):
         required.add('nmcli')
     if feature == 'numlock':
         required.update(['/usr/sbin/update-initramfs', 'lsinitramfs', '/usr/bin/setleds'])
+    if feature == 'fingerprint-auth':
+        required.update(['fprintd-list', 'pam-auth-update'])
     if feature == 'display-recovery':
         required.add('systemd-run')
         result = subprocess.run([POWER / 'display-recovery/fw16-display-mode-nudge', '--check'])
@@ -150,6 +162,15 @@ def check_feature(feature):
     for command in sorted(required):
         if not shutil.which(command):
             raise ValueError(f'Missing prerequisite: {command}')
+    if feature == 'fingerprint-auth':
+        result = subprocess.run(
+            ['fprintd-list', pwd.getpwuid(os.getuid()).pw_name],
+            text=True, capture_output=True)
+        output_text = result.stdout + result.stderr
+        if result.returncode or not re.search(r'found [1-9][0-9]* devices', output_text, re.I):
+            raise ValueError('No fingerprint reader detected.')
+        if 'Fingerprints for user' not in output_text or '#0:' not in output_text:
+            print('No fingerprint enrolled. Run fprintd-enroll before using fingerprint authentication.')
     if feature == 'profiles':
         run('powerprofilesctl', 'get')
         profiles = output('powerprofilesctl', 'list')
@@ -194,7 +215,8 @@ def replace_file(path, data):
 
 
 def snapshot(feature):
-    state = {'files': {str(p): file_state(p) for p in FILES[feature]}}
+    paths = PAM_FILES if feature == 'fingerprint-auth' else tuple(FILES[feature])
+    state = {'files': {str(p): file_state(p) for p in paths}}
     if feature in SERVICES:
         unit = SERVICES[feature]
         for prop in ('enabled', 'active'):
@@ -203,6 +225,8 @@ def snapshot(feature):
 
 
 def desired(feature, uid):
+    if feature == 'fingerprint-auth':
+        return {'files': {}, 'pam': True}
     files = {}
     for dest, source in FILES[feature].items():
         text = source.read_text().replace('@DESKTOP_UID@', str(uid))
@@ -228,6 +252,19 @@ def rebuild_boot_image(verify):
 
 
 def apply_state(feature, state, verify_boot=False):
+    if feature == 'fingerprint-auth':
+        if state.get('pam'):
+            run('pam-auth-update', '--enable', 'fprintd')
+            common = PAM_COMMON_AUTH.read_text()
+            if 'pam_fprintd.so' not in common or 'pam_unix.so' not in common:
+                raise ValueError('PAM fingerprint setup did not keep the password fallback.')
+            print('Enabled fingerprint authentication in PAM.')
+        else:
+            for name, data in state.get('files', {}).items():
+                replace_file(Path(name), data)
+                if file_state(Path(name)) != data:
+                    raise ValueError(f'Failed to verify {name}')
+        return
     unit = SERVICES.get(feature)
     if unit and (UNITS / unit).exists():
         if not state['enabled']:

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CopyQ
+Comment=Clipboard manager
+Exec=copyq
+Icon=copyq
+Terminal=false
+Hidden=false
+X-GNOME-Autostart-Delay=3
+X-GNOME-Autostart-enabled=true

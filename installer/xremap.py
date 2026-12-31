@@ -44,7 +44,7 @@ def install():
                 raise ValueError(f'Check existing device policy at {RULE}.')
             previous = {node: (node.stat().st_ino, subprocess.check_output(
                 ['getfacl', '-cn', '--absolute-names', node])) for node in devices}
-            if not prepare.request_access('xremap', 'read keystrokes and inject virtual input', devices):
+            if not prepare.request_access('xremap', 'read keyboard and mouse events and inject virtual input', devices):
                 return False
             if not prepare.has_keyboard_access():
                 raise ValueError('Keyboard access unavailable in this session.')

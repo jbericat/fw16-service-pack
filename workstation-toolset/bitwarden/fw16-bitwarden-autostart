@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jordi Bericat
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Bitwarden regenerates its autostart file on every launch and points directly
+# at bitwarden-app, bypassing its launcher and this profile. Rewrite only that
+# generated file so Bitwarden stays on XWayland without changing other apps.
+set -euo pipefail
+
+file="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/bitwarden.desktop"
+[[ -f $file ]] || exit 0
+
+current=$(sed -n '/^Exec=/p' "$file" | head -n 1)
+[[ -n $current ]] || exit 0
+
+desired='Exec=/usr/bin/env DISPLAY_MODE=X11 ELECTRON_OZONE_PLATFORM_HINT=x11 /opt/Bitwarden/bitwarden --autostart'
+[[ $current == "$desired" ]] && exit 0
+
+target=${current#Exec=}
+case "$target" in
+  /opt/Bitwarden/bitwarden|'/opt/Bitwarden/bitwarden '*|/opt/Bitwarden/bitwarden-app|'/opt/Bitwarden/bitwarden-app '*)
+    sed -i "s|^Exec=.*|$desired|" "$file"
+    ;;
+esac

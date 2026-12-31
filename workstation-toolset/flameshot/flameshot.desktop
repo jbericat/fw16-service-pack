@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Flameshot
+Comment=Screenshot tool
+Exec=flameshot
+Icon=org.flameshot.Flameshot
+Terminal=false
+Hidden=false
+X-GNOME-Autostart-Delay=3
+X-GNOME-Autostart-enabled=true

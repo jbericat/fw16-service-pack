@@ -59,23 +59,108 @@ class ToolsetTests(unittest.TestCase):
         before = {
             'ghostty/config.ghostty': 'keybind = alt+t=new_tab\n',
             'copyq/copyq.conf': '[Options]\nmaxitems=123\n[Plugins]\nkey=local\n[Tabs]\nvalue=local\n',
+            'copyq/copyq-commands.ini': '[Commands]\n1\\Name=Local command\n1\\Command=touch /tmp/keep\n',
             'flameshot/flameshot.ini': '[General]\nsavePath=/my/screens\n[Shortcuts]\nOTHER=Alt+A\n',
         }
         for name, text in before.items():
             path = self.config / name
-            path.parent.mkdir(parents=True)
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
         features = ('copyq-settings', 'flameshot-settings', 'ghostty-style')
         changes = self.plan(*features)
-        self.assertEqual(len(changes), 3)
+        self.assertEqual(len(changes), 7)
         toolset.write_changes(changes, self.state)
         self.assertFalse(self.plan(*features))
         for name, text in before.items():
             for line in text.splitlines():
                 self.assertIn(line, (self.config / name).read_text().splitlines())
+        self.assertIn('autostart=true', (self.config / 'copyq/copyq.conf').read_text())
+        self.assertIn('css_template_items=fw16-items', (self.config / 'copyq/copyq.conf').read_text())
+        theme = (self.config / 'copyq/themes/fw16-items.css').read_text()
+        self.assertIn('#dockWidgetItemPreview', theme)
+        self.assertIn('#1c1c1c', theme)
+        commands = (self.config / 'copyq/copyq-commands.ini').read_text()
+        self.assertIn('2\\InternalId=fw16_wayland_paste', commands)
+        self.assertIn('3\\InternalId=fw16_preview_default', commands)
+        self.assertIn('4\\InternalId=fw16_highlight_code', commands)
+        self.assertIn('2\\IsScript=true', commands)
+        self.assertIn('size=4', commands.splitlines())
         self.assertNotIn('TAKE_SCREENSHOT', (self.config / 'flameshot/flameshot.ini').read_text())
+        self.assertTrue((self.config / 'autostart/copyq.desktop').exists())
+        self.assertTrue((self.config / 'autostart/flameshot.desktop').exists())
         self.assertFalse((self.home / '.bashrc').exists())
 
+    def test_launcher_features_install_only_autostart(self):
+        changes = self.plan('copyq', 'flameshot')
+        paths = {path.relative_to(self.config).as_posix() for path in changes}
+        self.assertEqual(paths, {'autostart/copyq.desktop', 'autostart/flameshot.desktop'})
+        self.assertIn('Exec=copyq', changes[self.config / 'autostart/copyq.desktop'])
+        self.assertIn('Exec=flameshot', changes[self.config / 'autostart/flameshot.desktop'])
+        self.assertFalse((self.config / 'copyq').exists())
+        self.assertFalse((self.config / 'flameshot').exists())
+
+    def test_mousepad_theme_and_preferences(self):
+        changes = self.plan('mousepad-settings')
+        theme = self.home / '.local/share/gtksourceview-4/styles/fw16-whitesur-dark.xml'
+        self.assertEqual(set(changes), {theme})
+        self.assertIn('id="fw16-whitesur-dark"', changes[theme])
+        self.assertIn('<style name="selection" foreground="white" background="accent"/>', changes[theme])
+        toolset.write_changes(changes, self.state)
+        self.assertFalse(self.plan('mousepad-settings'))
+        prefs = toolset.mousepad_preferences()
+        self.assertEqual(prefs['org.xfce.mousepad.preferences.view']['color-scheme'], "'fw16-whitesur-dark'")
+        self.assertEqual(prefs['org.xfce.mousepad.preferences.view']['font-name'], "'DejaVu Sans Mono 13'")
+        self.assertEqual(prefs['org.xfce.mousepad.preferences.view']['show-line-numbers'], 'true')
+
+    def test_mousepad_settings_apply(self):
+        changes = [
+            ('org.xfce.mousepad.preferences.view', 'color-scheme', "'fw16-whitesur-dark'"),
+            ('mime', 'text/plain', toolset.MOUSEPAD_DESKTOP),
+        ]
+        with patch.object(toolset, 'mousepad_setting_changes', side_effect=[changes, []]) as planned, \
+                patch.object(toolset.subprocess, 'run') as run:
+            toolset.apply_mousepad_settings()
+        self.assertEqual(planned.call_count, 2)
+        self.assertEqual([call.args[0] for call in run.call_args_list], [
+            ['gsettings', 'set', 'org.xfce.mousepad.preferences.view',
+             'color-scheme', "'fw16-whitesur-dark'"],
+            ['xdg-mime', 'default', toolset.MOUSEPAD_DESKTOP, 'text/plain'],
+        ])
+
+    def test_missing_mousepad_refused(self):
+        with patch.object(toolset.shutil, 'which',
+                          side_effect=lambda name: None if name == 'mousepad' else '/usr/bin/tool'):
+            with self.assertRaisesRegex(ValueError, 'Install mousepad'):
+                toolset.plan(['mousepad-settings'], self.home, self.config)
+
+    def test_copyq_theme_matches_whitesur_palette(self):
+        changes = self.plan('copyq-settings')
+        content = changes[self.config / 'copyq/copyq.conf']
+        lines = content.splitlines()
+        for expected in ('alt_bg=#2c2c2c', 'bg=#242424', 'edit_bg=#242424', 'edit_fg=#dedede',
+                         'fg=#dedede', 'find_bg=#274578', 'find_fg=#ffffff',
+                         'notes_bg=#2a2a2a', 'notes_fg=#d3d7df',
+                         'notification_bg=#333333', 'notification_fg=#dedede',
+                         'sel_bg=#0860F2', 'sel_fg=#ffffff'):
+            self.assertIn(expected, lines)
+        for color in ('#002b36', '#073642', '#93a1a1', '#2aa198', '#b58900', '#ce4d17'):
+            self.assertNotIn(color, content)
+        for chrome in ('#242424', '#2c2c2c', '#333333', '#373737'):
+            self.assertIn(chrome, content)
+        self.assertIn('hide_toolbar=true', lines)
+        self.assertIn('css_template_items=fw16-items', lines)
+        self.assertTrue(any(line.startswith('font="RobotoMono Nerd Font,11,') for line in lines))
+        theme = changes[self.config / 'copyq/themes/fw16-items.css']
+        self.assertIn('#dockWidgetItemPreview', theme)
+        self.assertIn('#1c1c1c', theme)
+        commands = changes[self.config / 'copyq/copyq-commands.ini']
+        self.assertIn('1\\InternalId=fw16_wayland_paste', commands)
+        self.assertIn('2\\InternalId=fw16_preview_default', commands)
+        self.assertIn('3\\InternalId=fw16_highlight_code', commands)
+        self.assertIn('3\\Display=true', commands)
+        self.assertIn('preview(true)', commands)
+        self.assertIn('HtmlFormatter(noclasses=True, style=', commands)
+        self.assertIn('monokai', commands)
     def test_running_app_and_symlink_refused(self):
         with patch.object(toolset.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)):
             with self.assertRaisesRegex(ValueError, 'Quit copyq'):
@@ -84,6 +169,70 @@ class ToolsetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'symlink'):
             self.plan('bash-customs')
         self.assertFalse(self.config.exists())
+
+    def test_command_change_also_requires_copyq_quit(self):
+        changes = self.plan('copyq-settings')
+        toolset.write_changes(changes, self.state)
+        (self.config / 'copyq/copyq-commands.ini').unlink()
+        with patch.object(toolset.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)):
+            with self.assertRaisesRegex(ValueError, 'Quit copyq'):
+                toolset.plan(['copyq-settings'], self.home, self.config)
+
+    def test_missing_ydotool_refused(self):
+        with patch.object(toolset.shutil, 'which',
+                          side_effect=lambda name: None if name == 'ydotool' else '/usr/bin/tool'):
+            with self.assertRaisesRegex(ValueError, 'Install ydotool'):
+                toolset.plan(['copyq-settings'], self.home, self.config)
+
+
+class CopyQCommandMergeTests(unittest.TestCase):
+    def setUp(self):
+        self.command = toolset.copyq_paste_command()
+
+    def test_creates_idempotent_command(self):
+        merged = toolset.merge_copyq_commands('', self.command)
+        self.assertTrue(merged.startswith('[Commands]\n'))
+        self.assertIn('1\\InternalId=fw16_wayland_paste', merged)
+        self.assertIn('1\\IsScript=true', merged)
+        self.assertIn('1\\Name=Wayland paste (ydotool)', merged)
+        self.assertIn('1\\Command="global.paste = function () {', merged)
+        self.assertIn('size=1', merged.splitlines())
+        self.assertEqual(toolset.merge_copyq_commands(merged, self.command), merged)
+
+    def test_replaces_managed_entry_and_preserves_local_commands(self):
+        existing = (
+            '[Commands]\n'
+            '1\\Command=copyq: plugins.itempinned.pin()\n'
+            '1\\InternalId=copyq_pinned_pin\n'
+            '1\\Name=Pin\n'
+            '2\\Command="global.paste = old();"\n'
+            '2\\InternalId=fw16_wayland_paste\n'
+            '2\\IsScript=true\n'
+            '2\\Match=[object Object]\n'
+            '2\\Name=Old paste\n'
+            '2\\Window=[object Object]\n'
+            'size=2\n'
+        )
+        merged = toolset.merge_copyq_commands(existing, self.command)
+        self.assertIn('1\\Command=copyq: plugins.itempinned.pin()', merged)
+        self.assertIn('1\\InternalId=copyq_pinned_pin', merged)
+        self.assertIn('2\\InternalId=fw16_wayland_paste', merged)
+        self.assertIn('2\\Name=Wayland paste (ydotool)', merged)
+        self.assertNotIn('[object Object]', merged)
+        self.assertNotIn('old()', merged)
+        self.assertEqual(merged.count('2\\InternalId='), 1)
+        self.assertIn('size=2', merged.splitlines())
+        self.assertEqual(toolset.merge_copyq_commands(merged, self.command), merged)
+
+    def test_converts_single_command_section(self):
+        merged = toolset.merge_copyq_commands(
+            '[Command]\nCommand=touch /tmp/keep\nInternalId=local\nName=Local\n',
+            self.command)
+        self.assertTrue(merged.startswith('[Commands]\n'))
+        self.assertIn('1\\Command=touch /tmp/keep', merged)
+        self.assertIn('1\\InternalId=local', merged)
+        self.assertIn('2\\InternalId=fw16_wayland_paste', merged)
+        self.assertIn('size=2', merged.splitlines())
 
 class MenuCatalogTests(unittest.TestCase):
     def test_details_for_every_choice(self):

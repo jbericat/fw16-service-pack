@@ -1,3 +1,4 @@
-# Let the active local seat use keyboard events and virtual input for xremap.
+# Let the active local seat use keyboard and mouse events and virtual input for xremap.
 SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", TAG+="uaccess"
 SUBSYSTEM=="misc", KERNEL=="uinput", TAG+="uaccess"

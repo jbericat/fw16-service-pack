@@ -33,6 +33,7 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Tabs | Switch to previous / next integrated terminal tab | Left Alt+← / → | Cmd+← / → |
 | Panes | Split focused integrated terminal | Super+Alt+E | TBD |
 | Panes | Maximize or restore panel | Alt+M | TBD |
+| Explorer | Rename the focused file or folder | Enter | Enter |
 
 ## GNOME desktop and GUI apps
 
@@ -54,13 +55,14 @@ Target shortcuts for moving between the Framework 16 and the Mac. **Left Alt** i
 | Editing | Undo / redo in a text field | Left Alt+Z / Left Alt+Shift+Z | Cmd+Z / Cmd+Shift+Z |
 | Editing | Delete forward one character system-wide | Fn+Backspace | Fn+Delete |
 
-## File explorer — Thunar and Finder
+## File explorer — Thunar, Files (Nautilus), and Finder
 
 | Type | Action | Linux combo | Mac combo |
 | --- | --- | --- | --- |
 | Launcher | Open file explorer | Super+Alt+Space | Option+Cmd+Space |
 | Selection | Add or remove individual files from the selection | Left Alt+Click | Cmd+Click |
-| Editing | Rename the selected file | Enter or F2 | Enter |
+| Editing | Create an empty folder | Left Alt+Shift+N | Cmd+Shift+N |
+| Editing | Rename the selected file | Enter (Thunar main window) or F2 | Enter |
 | Tabs | Switch to previous / next tab | Left Alt+← / → | Cmd+← / → |
 
 ## Firefox

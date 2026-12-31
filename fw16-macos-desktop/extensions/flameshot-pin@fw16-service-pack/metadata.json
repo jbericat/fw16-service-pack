@@ -1,0 +1,16 @@
+{
+  "uuid": "flameshot-pin@fw16-service-pack",
+  "name": "Flameshot Pin Windows",
+  "description": "Keeps Flameshot pinned screenshots above other windows and visible on every workspace on GNOME Wayland.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "url": "https://github.com/jbericat/fw16-service-pack",
+  "version": 1
+}

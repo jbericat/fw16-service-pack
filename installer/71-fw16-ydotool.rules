@@ -1,0 +1,2 @@
+# Let the active local seat inject input through /dev/uinput for CopyQ's ydotool paste helper.
+SUBSYSTEM=="misc", KERNEL=="uinput", TAG+="uaccess", OPTIONS+="static_node=uinput"

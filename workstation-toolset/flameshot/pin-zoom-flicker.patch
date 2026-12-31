@@ -1,0 +1,285 @@
+diff --git a/flameshot.example.ini b/flameshot.example.ini
+index de34b38..3fc485b 100644
+--- a/flameshot.example.ini
++++ b/flameshot.example.ini
+@@ -106,7 +106,8 @@
+ ;; On successful upload, close the dialog and copy URL to clipboard (bool)
+ ;copyAndCloseAfterUpload=true
+ ;
+-;; Anti-aliasing image when zoom the pinned image (bool)
++;; Smooth previews while zooming a pinned image (bool)
++;; The settled image is always rendered smoothly from the full-resolution source.
+ ;antialiasingPinZoom=true
+ ;
+ ;; Use JPG format instead of PNG (bool)
+diff --git a/src/config/generalconf.cpp b/src/config/generalconf.cpp
+index 4338cbc..2354a62 100644
+--- a/src/config/generalconf.cpp
++++ b/src/config/generalconf.cpp
+@@ -711,10 +711,10 @@ void GeneralConf::initCopyPathAfterSave()
+ void GeneralConf::initAntialiasingPinZoom()
+ {
+     m_antialiasingPinZoom =
+-      new QCheckBox(tr("Anti-aliasing image when zoom the pinned image"), this);
++      new QCheckBox(tr("Smooth previews while zooming a pinned image"), this);
+     m_antialiasingPinZoom->setToolTip(
+-      tr("After zooming the pinned image, should the image get smoothened or "
+-         "stay pixelated"));
++      tr("Smooth the image during zooming. After zooming stops, the image is "
++         "always rendered smoothly from the full-resolution source."));
+     m_scrollAreaLayout->addWidget(m_antialiasingPinZoom);
+     connect(m_antialiasingPinZoom, &QCheckBox::clicked, [](bool checked) {
+         ConfigHandler().setAntialiasingPinZoom(checked);
+diff --git a/src/tools/pin/pinwidget.cpp b/src/tools/pin/pinwidget.cpp
+index 7296ad5..4bdd927 100644
+--- a/src/tools/pin/pinwidget.cpp
++++ b/src/tools/pin/pinwidget.cpp
+@@ -21,15 +21,18 @@
+ namespace {
+ constexpr int MARGIN = 7;
+ constexpr int BLUR_RADIUS = 2 * MARGIN;
+-constexpr qreal STEP = 0.03;
++constexpr qreal STEP = 0.035;
+ constexpr qreal MIN_SIZE = 100.0;
++constexpr int ZOOM_SETTLE_INTERVAL = 150;
+ }
+
+ PinWidget::PinWidget(const QPixmap& pixmap,
+                      const QRect& geometry,
+                      QWidget* parent)
+   : QWidget(parent)
++  , m_originalPixmap(pixmap)
+   , m_pixmap(pixmap)
++  , m_displaySize(pixmap.deviceIndependentSize().toSize())
+   , m_layout(new QVBoxLayout(this))
+   , m_label(new QLabel())
+   , m_shadowEffect(new QGraphicsDropShadowEffect(this))
+@@ -44,6 +47,14 @@ PinWidget::PinWidget(const QPixmap& pixmap,
+     ConfigHandler conf;
+     m_baseColor = conf.uiColor();
+     m_hoverColor = conf.contrastUiColor();
++
++    // Coalesce zoom events and update geometry before the next paint.
++    m_updateTimer.setSingleShot(true);
++    connect(&m_updateTimer, &QTimer::timeout, this, &PinWidget::updatePixmap);
++    m_qualityTimer.setSingleShot(true);
++    m_qualityTimer.setInterval(ZOOM_SETTLE_INTERVAL);
++    connect(&m_qualityTimer, &QTimer::timeout, this, &PinWidget::finishZoom);
++
+     QString closePinnedCaptureShortcut =
+       conf.shortcut("TYPE_CLOSE_ACTIVE_PIN_WINDOW");
+     m_layout->setContentsMargins(MARGIN, MARGIN, MARGIN, MARGIN);
+@@ -128,8 +139,8 @@ bool PinWidget::scrollEvent(QWheelEvent* event)
+         m_expanding = false;
+     }
+
+-    m_sizeChanged = true;
+-    update();
++    m_qualityTimer.stop();
++    m_updateTimer.start();
+     return true;
+ }
+
+@@ -145,10 +156,22 @@ void PinWidget::leaveEvent(QEvent*)
+
+ void PinWidget::mousePressEvent(QMouseEvent* e)
+ {
+-    if (QWindow* window = windowHandle(); window != nullptr) {
+-        window->startSystemMove();
++    if (e->button() == Qt::LeftButton) {
++        if (QWindow* window = windowHandle(); window != nullptr) {
++            window->startSystemMove();
++        }
++    }
++}
++
++void PinWidget::mouseDoubleClickEvent(QMouseEvent* event)
++{
++    if (event->button() != Qt::LeftButton) {
+         return;
+     }
++    if (ConfigHandler().copyOnDoubleClick()) {
++        copyToClipboard();
++    }
++    closePin();
+ }
+
+ void PinWidget::mouseMoveEvent(QMouseEvent* e) {}
+@@ -189,18 +212,20 @@ bool PinWidget::gestureEvent(QGestureEvent* event)
+
+ void PinWidget::rotateLeft()
+ {
+-    m_sizeChanged = true;
+-
+-    auto rotateTransform = QTransform().rotate(270);
+-    m_pixmap = m_pixmap.transformed(rotateTransform);
++    m_rotateFactor = (m_rotateFactor + 3) % 4;
++    m_pixmap =
++      m_originalPixmap.transformed(QTransform().rotate(90 * m_rotateFactor));
++    m_qualityTimer.stop();
++    m_updateTimer.start();
+ }
+
+ void PinWidget::rotateRight()
+ {
+-    m_sizeChanged = true;
+-
+-    auto rotateTransform = QTransform().rotate(90);
+-    m_pixmap = m_pixmap.transformed(rotateTransform);
++    m_rotateFactor = (m_rotateFactor + 1) % 4;
++    m_pixmap =
++      m_originalPixmap.transformed(QTransform().rotate(90 * m_rotateFactor));
++    m_qualityTimer.stop();
++    m_updateTimer.start();
+ }
+
+ void PinWidget::increaseOpacity()
+@@ -229,32 +254,60 @@ bool PinWidget::event(QEvent* event)
+     } else if (event->type() == QEvent::Wheel) {
+         return scrollEvent(static_cast<QWheelEvent*>(event));
+     }
++    // A Wayland window can have a different DPR from its QScreen. Refresh
++    // the pixels after a screen/scale change without changing logical geometry.
++    if (event->type() == QEvent::ScreenChangeInternal
++#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
++        || event->type() == QEvent::DevicePixelRatioChange
++#endif
++    ) {
++        m_qualityTimer.start();
++    }
+     return QWidget::event(event);
+ }
+
+-void PinWidget::paintEvent(QPaintEvent* event)
++void PinWidget::updatePixmap()
++{
++    const auto aspectRatio =
++      m_expanding ? Qt::KeepAspectRatioByExpanding : Qt::KeepAspectRatio;
++    const auto transformType = ConfigHandler().antialiasingPinZoom()
++                                 ? Qt::SmoothTransformation
++                                 : Qt::FastTransformation;
++    const qreal iw = m_pixmap.width();
++    const qreal ih = m_pixmap.height();
++    const qreal nw = qBound(MIN_SIZE,
++                            iw * m_currentStepScaleFactor * m_scaleFactor,
++                            static_cast<qreal>(maximumWidth()));
++    const qreal nh = qBound(MIN_SIZE,
++                            ih * m_currentStepScaleFactor * m_scaleFactor,
++                            static_cast<qreal>(maximumHeight()));
++
++    const QSize scaledSize = m_pixmap.size().scaled(nw, nh, aspectRatio);
++    m_displaySize = (QSizeF(scaledSize) / m_pixmap.devicePixelRatio()).toSize();
++    renderPixmap(transformType);
++    adjustSize();
++    m_qualityTimer.start();
++}
++
++void PinWidget::renderPixmap(Qt::TransformationMode mode)
+ {
+-    if (m_sizeChanged) {
+-        const auto aspectRatio =
+-          m_expanding ? Qt::KeepAspectRatioByExpanding : Qt::KeepAspectRatio;
+-        const auto transformType = ConfigHandler().antialiasingPinZoom()
+-                                     ? Qt::SmoothTransformation
+-                                     : Qt::FastTransformation;
+-        const qreal iw = m_pixmap.width();
+-        const qreal ih = m_pixmap.height();
+-        const qreal nw = qBound(MIN_SIZE,
+-                                iw * m_currentStepScaleFactor * m_scaleFactor,
+-                                static_cast<qreal>(maximumWidth()));
+-        const qreal nh = qBound(MIN_SIZE,
+-                                ih * m_currentStepScaleFactor * m_scaleFactor,
+-                                static_cast<qreal>(maximumHeight()));
+-
+-        const QPixmap pix = m_pixmap.scaled(nw, nh, aspectRatio, transformType);
+-
+-        m_label->setPixmap(pix);
+-        adjustSize();
+-        m_sizeChanged = false;
++    // Scale the full-resolution source directly to the window's physical
++    // pixels. Retaining the source DPR here would make QLabel resample the
++    // result again.
++    const qreal dpr = m_label->devicePixelRatioF();
++    QPixmap pix =
++      m_pixmap.scaled(m_displaySize * dpr, Qt::IgnoreAspectRatio, mode);
++    pix.setDevicePixelRatio(dpr);
++    m_label->setPixmap(pix);
++}
++
++void PinWidget::finishZoom()
++{
++    if (m_updateTimer.isActive()) {
++        return;
+     }
++    // Only replace the pixels: the settled image must not resize the window.
++    renderPixmap(Qt::SmoothTransformation);
+ }
+
+ void PinWidget::pinchTriggered(QPinchGesture* gesture)
+@@ -269,8 +322,8 @@ void PinWidget::pinchTriggered(QPinchGesture* gesture)
+         m_currentStepScaleFactor = 1;
+         m_expanding = false;
+     }
+-    m_sizeChanged = true;
+-    update();
++    m_qualityTimer.stop();
++    m_updateTimer.start();
+ }
+
+ void PinWidget::showContextMenu(const QPoint& pos)
+diff --git a/src/tools/pin/pinwidget.h b/src/tools/pin/pinwidget.h
+index 9cbcf2b..ebf2e80 100644
+--- a/src/tools/pin/pinwidget.h
++++ b/src/tools/pin/pinwidget.h
+@@ -3,6 +3,7 @@
+
+ #pragma once
+
++#include <QTimer>
+ #include <QWidget>
+
+ class QLabel;
+@@ -21,19 +22,22 @@ public:
+
+ protected:
+     void mousePressEvent(QMouseEvent*) override;
++    void mouseDoubleClickEvent(QMouseEvent*) override;
+     void mouseMoveEvent(QMouseEvent*) override;
+     void keyPressEvent(QKeyEvent*) override;
+     void enterEvent(QEnterEvent*) override;
+     void leaveEvent(QEvent*) override;
+
+     bool event(QEvent* event) override;
+-    void paintEvent(QPaintEvent* event) override;
+
+ private:
+     bool gestureEvent(QGestureEvent* event);
+     bool scrollEvent(QWheelEvent* e);
+     void pinchTriggered(QPinchGesture*);
+     void closePin();
++    void updatePixmap();
++    void renderPixmap(Qt::TransformationMode mode);
++    void finishZoom();
+
+     void rotateLeft();
+     void rotateRight();
+@@ -41,7 +45,9 @@ private:
+     void increaseOpacity();
+     void decreaseOpacity();
+
++    const QPixmap m_originalPixmap;
+     QPixmap m_pixmap;
++    QSize m_displaySize;
+     QVBoxLayout* m_layout;
+     QLabel* m_label;
+     QGraphicsDropShadowEffect* m_shadowEffect;
+@@ -52,7 +58,8 @@ private:
+     qreal m_opacity{ 1 };
+     unsigned int m_rotateFactor{ 0 };
+     qreal m_currentStepScaleFactor{ 1 };
+-    bool m_sizeChanged{ false };
++    QTimer m_updateTimer;
++    QTimer m_qualityTimer;
+
+ private slots:
+     void showContextMenu(const QPoint& pos);

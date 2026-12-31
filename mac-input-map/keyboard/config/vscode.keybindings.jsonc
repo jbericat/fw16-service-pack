@@ -137,3 +137,8 @@
     "command": "workbench.action.terminal.focusNext",
     "when": "terminalFocus"
 },
+{
+    "key": "enter",
+    "command": "renameFile",
+    "when": "foldersViewVisible && filesExplorerFocus && !explorerResourceReadonly && !inputFocus && !explorerResourceIsRoot"
+},

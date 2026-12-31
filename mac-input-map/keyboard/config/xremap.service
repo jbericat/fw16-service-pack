@@ -4,7 +4,7 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/xremap --watch %h/.config/xremap/config.yml
+ExecStart=%h/.local/bin/xremap --mouse --watch %h/.config/xremap/config.yml
 Restart=on-failure
 
 [Install]

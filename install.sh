@@ -16,10 +16,10 @@ declare -A titles=(
 lighting=(idle-lighting boot-lighting shutdown-lighting)
 declare -A features=(
   [fw16-power-mgmt]='idle-dim diagnostics profiles boot-brightness sleep display-recovery hibernate-wifi vitals'
-  [hardware-firmware]="driver-snapshot panel-replay touchpad-recovery numlock ${lighting[*]}"
-  [workstation-toolset]='bash-customs apt-packages starship ghostty-style copyq-settings flameshot-settings openlogi insync bitwarden-desktop'
+  [hardware-firmware]="driver-snapshot panel-replay touchpad-recovery numlock fingerprint-auth ${lighting[*]}"
+  [workstation-toolset]='bash-customs apt-packages starship ghostty-style copyq-settings flameshot-settings mousepad-settings openlogi insync bitwarden-desktop'
   [mac-input-map]='ghostty vscode xremap mouse touchpad'
-  [fw16-macos-desktop]='arcmenu workspaces dock shortcuts thunar copyq flameshot preferences extensions'
+  [fw16-macos-desktop]='arcmenu workspaces dock theme shortcuts thunar copyq flameshot global-menu multimonitor-bar preferences extensions'
 )
 declare -A labels=(
   [bash-customs]='Shell customs'
@@ -28,6 +28,7 @@ declare -A labels=(
   [ghostty-style]='Ghostty'
   [copyq-settings]='CopyQ'
   [flameshot-settings]='Flameshot'
+  [mousepad-settings]='Mousepad'
   [openlogi]='OpenLogi'
   [insync]='Insync'
   [bitwarden-desktop]='Bitwarden Desktop'
@@ -40,6 +41,7 @@ declare -A labels=(
   [boot-lighting]='Keyboard boot backlight'
   [shutdown-lighting]='Shutdown backlight'
   [numlock]='LUKS Num Keypad'
+  [fingerprint-auth]='Fingerprint authentication'
   [driver-snapshot]='Driver diagnostics'
   [panel-replay]='Disable PSR/Replay (GRUB)'
   [touchpad-recovery]='Touchpad recovery at boot'
@@ -53,16 +55,19 @@ declare -A labels=(
   [touchpad]='Touchpad preferences'
   [arcmenu]='ArcMenu and desktop search'
   [workspaces]='Activities and workspace shortcuts'
-  [dock]='Dock, theme and cursor'
+  [dock]='Dock and cursor'
+  [theme]='WhiteSur theme and icons'
   [shortcuts]='Terminal, Settings and lock shortcuts'
   [thunar]='Thunar launcher'
   [copyq]='CopyQ launcher'
   [flameshot]='Flameshot launcher'
+  [global-menu]='Global application menu'
+  [multimonitor-bar]='Top bar on all monitors'
   [preferences]='Desktop, windows and Files'
   [extensions]='Replace GNOME extension lists'
 )
 
-opt_in=(panel-replay touchpad-recovery)
+opt_in=(panel-replay touchpad-recovery fingerprint-auth)
 system_features=(profiles boot-brightness sleep display-recovery hibernate-wifi boot-lighting shutdown-lighting numlock "${opt_in[@]}")
 
 fail() {
@@ -149,7 +154,7 @@ for argument in "$@"; do
     luks-numlock) selected[numlock]=1 ;;
     drivers-patches)
       selected[driver-snapshot]=1
-      for feature in "${opt_in[@]}"; do selected[$feature]=1; done
+      for feature in panel-replay touchpad-recovery; do selected[$feature]=1; done
       ;;
     readline) selected[readline]=1 ;;
     gnome-3-tweaks) selected[legacy-preferences]=1 ;;
@@ -206,7 +211,11 @@ for feature in "${system_features[@]}"; do
 done
 if [[ $action == uninstall ]]; then
   if "$check_only"; then fail 'Use --uninstall alone to preview restoration.'; fi
-  (( ${#system_picks[@]} == ${#selected[@]} )) || fail 'Use --uninstall with individual system features only.'
+  if [[ -v 'selected[theme]' ]]; then
+    (( ${#selected[@]} == 1 )) || fail 'Use --uninstall theme alone or individual system features.'
+  else
+    (( ${#system_picks[@]} == ${#selected[@]} )) || fail 'Use --uninstall with individual system features only.'
+  fi
   printf 'Restore the configuration saved before first installation\n'
 fi
 printf '%s\n' "${plan[@]}"
@@ -225,6 +234,11 @@ fi
 [[ $EUID -ne 0 ]] || fail 'Run as your logged-in GNOME desktop user.'
 if [[ $action == uninstall ]]; then
   ensure_python --apply
+  if [[ -v 'selected[theme]' ]]; then
+    /usr/bin/python3 -B -m installer.theme uninstall
+    printf 'Restoration complete.\n'
+    exit 0
+  fi
   sudo /usr/bin/python3 -I installer/system.py uninstall "${system_picks[@]}"
   printf 'Restoration complete. Reboot to pick up boot and sleep changes.\n'
   exit 0
@@ -291,13 +305,59 @@ tool_picks=()
 tags=()
 for feature in "${!selected[@]}"; do
   case "$feature" in
-    bash-customs|starship|ghostty-style|copyq-settings|flameshot-settings) tool_picks+=("$feature") ;;
+    bash-customs|starship|ghostty-style|copyq-settings|flameshot-settings|mousepad-settings) tool_picks+=("$feature") ;;
+    copyq|flameshot) tool_picks+=("$feature"); tags+=("$feature") ;;
     ghostty|vscode) tags+=("$feature-bindings") ;;
-    readline|thunar|copyq|flameshot) tags+=("$feature") ;;
+    readline|thunar) tags+=("$feature") ;;
   esac
 done
 if (( ${#tool_picks[@]} )); then
   /usr/bin/python3 -I installer/toolset.py install "${tool_picks[@]}"
+fi
+
+if [[ -v 'selected[bitwarden-desktop]' ]]; then
+  if [[ ! -x /opt/Bitwarden/bitwarden || ! -x /opt/Bitwarden/bitwarden-app ]]; then
+    unset 'selected[bitwarden-desktop]'
+    failed+=("bitwarden-desktop: Bitwarden desktop launcher is missing")
+  else
+    config="${XDG_CONFIG_HOME:-$HOME/.config}"
+    data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    install -D -C -m 0644 --backup=numbered \
+      workstation-toolset/bitwarden/bitwarden.desktop \
+      "$data/applications/bitwarden.desktop"
+    install -D -C -m 0755 --backup=numbered \
+      workstation-toolset/bitwarden/fw16-bitwarden-autostart \
+      "$HOME/.local/bin/fw16-bitwarden-autostart"
+    install -D -C -m 0644 --backup=numbered \
+      workstation-toolset/bitwarden/fw16-bitwarden-autostart.service \
+      "$config/systemd/user/fw16-bitwarden-autostart.service"
+    install -D -C -m 0644 --backup=numbered \
+      workstation-toolset/bitwarden/fw16-bitwarden-autostart.path \
+      "$config/systemd/user/fw16-bitwarden-autostart.path"
+    install -d "$config/autostart"
+    "$HOME/.local/bin/fw16-bitwarden-autostart"
+    if systemctl --user daemon-reload && \
+       systemctl --user enable --now fw16-bitwarden-autostart.path && \
+       systemctl --user is-enabled --quiet fw16-bitwarden-autostart.path && \
+       systemctl --user is-active --quiet fw16-bitwarden-autostart.path; then
+      printf 'Verified fw16-bitwarden-autostart.path\n'
+    else
+      unset 'selected[bitwarden-desktop]'
+      failed+=("bitwarden-desktop: XWayland launcher watcher was not enabled or active")
+    fi
+  fi
+fi
+
+if [[ -v 'selected[copyq-settings]' ]]; then
+  if systemctl --user daemon-reload && \
+     systemctl --user enable --now ydotool.service && \
+     systemctl --user is-enabled --quiet ydotool.service && \
+     systemctl --user is-active --quiet ydotool.service; then
+    printf 'Verified ydotool.service\n'
+  else
+    unset 'selected[copyq-settings]'
+    failed+=("copyq-settings: ydotool.service was not enabled or active")
+  fi
 fi
 
 install_user_unit() {
@@ -334,6 +394,9 @@ fi
 if (( ${#tags[@]} )); then
   tag_list=$(IFS=,; printf '%s' "${tags[*]}")
   ansible-playbook -i localhost, -e ansible_python_interpreter=/usr/bin/python3 ansible/workstation.yml --tags "$tag_list"
+fi
+if [[ -v 'selected[thunar]' ]]; then
+  /usr/bin/python3 -B -m installer.thunar install
 fi
 
 # Filter the existing snapshots so a partial install only writes selected keys.
@@ -377,6 +440,34 @@ if [[ -v 'selected[preferences]' ]]; then
 fi
 if [[ -v 'selected[extensions]' ]]; then
   python3 "$prefs/extension-snapshot.py" | load_sections /org/gnome/ - 'shell|shell/extensions/(dash-in-panel|ding|hibernate-status-button)'
+fi
+if [[ -v 'selected[theme]' ]]; then
+  if ! gnome-extensions enable user-theme@gnome-shell-extensions.gcampax.github.com 2>/dev/null; then
+    printf 'Enable User Themes after logging out and back in if the Shell theme does not apply.\n'
+  fi
+fi
+if [[ -v 'selected[global-menu]' ]]; then
+  if gnome-extensions list --enabled | grep -Fqx global-menu@unmade.space; then
+    gnome-extensions disable global-menu@unmade.space
+    for _ in {1..50}; do
+      gnome-extensions list --enabled | grep -Fqx global-menu@unmade.space || break
+      sleep 0.1
+    done
+  fi
+  gnome-extensions enable global-menu@unmade.space
+fi
+if [[ -v 'selected[multimonitor-bar]' ]]; then
+  gnome-extensions enable multi-monitors-bar@frederykabryan
+  data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  schemas="$data/gnome-shell/extensions/multi-monitors-bar@frederykabryan/schemas"
+  if [[ ! -d $schemas ]]; then
+    schemas=/usr/share/gnome-shell/extensions/multi-monitors-bar@frederykabryan/schemas
+  fi
+  if [[ -d $schemas ]]; then
+    gsettings --schemadir "$schemas" set \
+      org.gnome.shell.extensions.multi-monitors-bar force-workspaces-on-all-displays false
+  fi
+  gsettings set org.gnome.mutter workspaces-only-on-primary true
 fi
 if [[ -v 'selected[vitals]' ]]; then
   dconf load /org/gnome/ < fw16-power-mgmt/vitals/preferences.ini

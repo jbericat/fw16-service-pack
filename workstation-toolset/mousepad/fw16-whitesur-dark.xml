@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<style-scheme id="fw16-whitesur-dark" _name="WhiteSur Dark" version="1.0">
+  <author>Framework 16 Linux Service Pack</author>
+  <_description>Dark editor colors matching the GNOME WhiteSur-Dark theme</_description>
+
+  <color name="bg" value="#242424"/>
+  <color name="alt_bg" value="#2c2c2c"/>
+  <color name="darker_bg" value="#1c1c1c"/>
+  <color name="fg" value="#dedede"/>
+  <color name="muted" value="#9a9996"/>
+  <color name="border" value="#4a4a4a"/>
+  <color name="accent" value="#0860F2"/>
+  <color name="accent_dark" value="#274578"/>
+  <color name="white" value="#ffffff"/>
+  <color name="blue" value="#62a0ea"/>
+  <color name="blue_light" value="#99c1f1"/>
+  <color name="green" value="#8ff0a4"/>
+  <color name="green_dark" value="#33d17a"/>
+  <color name="yellow" value="#f8e45c"/>
+  <color name="orange" value="#ffbe6f"/>
+  <color name="orange_dark" value="#E9873A"/>
+  <color name="red" value="#f66151"/>
+  <color name="purple" value="#dc8add"/>
+
+  <style name="text" foreground="fg" background="bg"/>
+  <style name="selection" foreground="white" background="accent"/>
+  <style name="cursor" foreground="fg"/>
+  <style name="secondary-cursor" foreground="muted"/>
+  <style name="current-line" background="alt_bg"/>
+  <style name="current-line-number" foreground="fg" background="alt_bg"/>
+  <style name="line-numbers" foreground="muted" background="bg"/>
+  <style name="background-pattern" background="darker_bg"/>
+  <style name="bracket-match" foreground="white" background="accent_dark" bold="true"/>
+  <style name="bracket-mismatch" foreground="white" background="red" bold="true"/>
+  <style name="right-margin" foreground="border" background="bg"/>
+  <style name="draw-spaces" foreground="border"/>
+  <style name="search-match" foreground="white" background="accent"/>
+
+  <style name="def:comment" foreground="muted" italic="true"/>
+  <style name="def:shebang" foreground="muted" bold="true"/>
+  <style name="def:doc-comment-element" foreground="muted"/>
+  <style name="def:constant" foreground="orange"/>
+  <style name="def:number" foreground="orange"/>
+  <style name="def:boolean" foreground="orange"/>
+  <style name="def:decimal" foreground="orange"/>
+  <style name="def:floating-point" foreground="orange"/>
+  <style name="def:base-n-integer" foreground="orange"/>
+  <style name="def:special-char" foreground="red"/>
+  <style name="def:identifier" foreground="fg"/>
+  <style name="def:function" foreground="blue_light"/>
+  <style name="def:keyword" foreground="blue" bold="true"/>
+  <style name="def:statement" foreground="blue"/>
+  <style name="def:operator" foreground="purple"/>
+  <style name="def:type" foreground="yellow" bold="true"/>
+  <style name="def:preprocessor" foreground="purple"/>
+  <style name="def:string" foreground="green"/>
+  <style name="def:error" foreground="red" bold="true"/>
+  <style name="def:warning" foreground="orange_dark"/>
+  <style name="def:note" foreground="purple" bold="true"/>
+  <style name="def:emphasis" italic="true"/>
+  <style name="def:strong-emphasis" foreground="orange" bold="true"/>
+  <style name="def:inline-code" foreground="green"/>
+  <style name="def:insertion" foreground="green_dark" underline="single"/>
+  <style name="def:deletion" foreground="red" strikethrough="true"/>
+  <style name="def:link-text" foreground="blue_light"/>
+  <style name="def:link-symbol" foreground="blue_light" bold="true"/>
+  <style name="def:link-destination" foreground="blue" italic="true" underline="single"/>
+  <style name="def:heading" foreground="blue_light" bold="true"/>
+  <style name="def:thematic-break" foreground="muted"/>
+  <style name="def:preformatted-section" foreground="green"/>
+  <style name="def:list-marker" foreground="orange" bold="true"/>
+  <style name="def:net-address" foreground="blue" underline="single"/>
+  <style name="def:underlined" underline="single"/>
+
+  <style name="c:preprocessor" foreground="purple"/>
+  <style name="c:type-keyword" foreground="yellow" bold="true"/>
+  <style name="css:id-selector" foreground="fg" bold="true"/>
+  <style name="css:property-name" foreground="blue"/>
+  <style name="css:type-selector" foreground="yellow"/>
+  <style name="diff:added-line" foreground="green_dark"/>
+  <style name="diff:removed-line" foreground="red"/>
+  <style name="diff:changed-line" foreground="orange"/>
+  <style name="diff:diff-file" foreground="blue" bold="true"/>
+  <style name="diff:location" foreground="yellow"/>
+  <style name="python:builtin-function" foreground="blue_light"/>
+  <style name="python:class-name" foreground="yellow" bold="true"/>
+  <style name="xml:attribute-name" foreground="yellow"/>
+  <style name="xml:attribute-value" foreground="green"/>
+  <style name="xml:element-name" foreground="blue" bold="true"/>
+  <style name="xml:namespace" foreground="blue_light"/>
+</style-scheme>

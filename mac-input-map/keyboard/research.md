@@ -115,7 +115,7 @@ Record these contexts separately before changing GUI bindings. Compare the same 
 
 ### Browser defaults and Thunar tab navigation
 
-Thunar and Nautilus currently use Ctrl+Click for noncontiguous selection. The target is Left Alt+Click in the file managers. Check a scoped mouse remap before changing that behavior.
+Thunar and Nautilus use Ctrl+Click for noncontiguous selection. The shared xremap file-manager block maps Left Alt+Click to Ctrl+Click and Left Alt+Shift+N to Ctrl+Shift+N while those apps are focused, matching Finder's Cmd+Click and Cmd+Shift+N. xremap runs with `--mouse` so it also reads mouse buttons.
 
 Finder’s **Show Previous Tab** and **Show Next Tab** App Shortcuts worked with Cmd+Left/Right. Thunar keeps the matching Left Alt+Left/Right rule. Chrome and Firefox use their own tab-navigation defaults on both platforms. This preserves their text and page-history shortcuts.
 
@@ -142,7 +142,7 @@ ansible-playbook ansible/workstation.yml --tags vscode
 
 Run as the logged-in desktop user. The VS Code tasks expect a VS Code user settings directory and the GNOME-compatible xremap binary at `~/.local/bin/xremap`. The `xremap` tag installs the [systemd user unit](config/xremap.service) in `~/.config/systemd/user/`, enables it at login, and starts it. Ansible reloads systemd when the unit changes and restarts the service when the unit or its watched config changes. The playbook targets the Default profile and any profile named Personal, which it discovers by name in VS Code metadata. For another profile or installation, use **Preferences: Open Keyboard Shortcuts (JSON)** in that profile to identify its file and pass `-e "vscode_keybindings=/path/to/profile/keybindings.json"` to apply only to that file. The app tasks merge marked blocks and the xremap task backs up the replaced file. When applying the Ghostty tag or the combined clipboard tag, ensure the Ghostty config exists and reload Ghostty afterward.
 
-The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config template](config/xremap.yml.j2) preserves the other Alt shortcuts and routes Alt+C to Ctrl+Insert and Alt+V to Shift+Insert in VS Code. It also excludes Ghostty when Ghostty has the matching clipboard bindings. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. The VS Code rollout passed Ansible syntax checks and a second run reported zero changes. Physical-key testing in the editor and terminal is a separate acceptance check.
+The [original xremap config](config/xremap-original.yml) records the current working baseline. The [scoped config template](config/xremap.yml.j2) preserves the other Alt shortcuts and routes Alt+C to Ctrl+Insert and Alt+V to Shift+Insert in VS Code. It also excludes Ghostty when Ghostty has the matching clipboard bindings and swaps Left Alt and Left Super only for Mac-layout Logitech keyboards (such as MX Keys Mini for Mac through a Bolt receiver), whose Command key otherwise sends Super and steals Command-position chords. The exclusions use the installed desktop application IDs and window classes as starting values. Confirm the matches in your GNOME session when testing. The VS Code rollout passed Ansible syntax checks and a second run reported zero changes. Physical-key testing in the editor and terminal is a separate acceptance check.
 
 ## Observed shortcuts on macOS
 

@@ -1,0 +1,48 @@
+/* FW16 service pack: align GTK3 window decorations with the WhiteSur headerbar. */
+headerbar.default-decoration,
+headerbar.default-decoration:backdrop,
+.csd headerbar.default-decoration,
+.csd headerbar.default-decoration:backdrop {
+  min-height: 42px;
+  padding: 0 8px;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+window.background:not(.unified) headerbar.titlebar.default-decoration,
+window.background:not(.unified) headerbar.titlebar.default-decoration:backdrop {
+  box-shadow: none;
+}
+
+window.mousepad headerbar,
+window.mousepad headerbar:backdrop {
+  border-bottom: none;
+  box-shadow: none;
+}
+
+window.csd.mousepad > box.vertical > box.horizontal > toolbar.horizontal,
+window.solid-csd.mousepad > box.vertical > box.horizontal > toolbar.horizontal {
+  background-color: #373737;
+  border-top: none;
+  border-bottom: none;
+  box-shadow: none;
+  margin: 0;
+}
+
+window.mousepad menubar,
+window.mousepad .menubar {
+  border-bottom: none;
+  box-shadow: none;
+}
+
+window.mousepad toolbar.horizontal,
+window.thunar toolbar#location-toolbar {
+  border-bottom: none;
+  box-shadow: none;
+}
+
+window.mousepad toolbar,
+window.thunar toolbar#location-toolbar {
+  padding-left: 8px;
+  padding-right: 8px;
+}

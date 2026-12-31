@@ -8,11 +8,26 @@ Choose hardware diagnostics, two device workarounds, [keyboard and numpad lighti
 | [Panel Replay and PSR](display-replay.md) | `panel-replay` | Updates GRUB to work around internal display flicker. |
 | [Touchpad recovery](touchpad-i2c-hid/README.md) | `touchpad-recovery` | Enables a boot-time check for the PIXA3854 touchpad. |
 | [LUKS Num Keypad](luks-numlock/) | `numlock` | Adds [setleds](luks-numlock/hooks/) and an [early boot hook](luks-numlock/init-premount/) to enable Num Lock before disk unlock. Rebuilds initramfs. |
+| [Fingerprint authentication](#fingerprint-authentication) | `fingerprint-auth` | Installs fprintd and enables PAM fingerprint authentication with password fallback for sudo, login and Bitwarden system unlock. Opt-in. |
 | [Keyboard idle backlight](kb-backlight/fw16-backlight-idle) | `idle-lighting` | Starts a breathing effect, turns off both lights while idle and restores lighting on activity. |
 | [Keyboard boot backlight](kb-backlight/fw16-backlight-sync) | `boot-lighting` | Synchronizes both input modules at startup. |
 | [Shutdown backlight](kb-backlight/fw16-before-bootloader) | `shutdown-lighting` | Adds reboot and power-off helpers for steady lighting before shutdown. |
 
-Run `bash install.sh hardware-firmware` to preview all seven features. For just the three lighting features, use `bash install.sh kb-backlight --check` to verify access to both input modules through `qmk_hid`. The legacy names `drivers-patches` and `luks-numlock` still select their original sets.
+Run `bash install.sh hardware-firmware` to preview all features. For just the three lighting features, use `bash install.sh kb-backlight --check` to verify access to both input modules through `qmk_hid`. The legacy names `drivers-patches` and `luks-numlock` still select their original sets.
+
+## Fingerprint authentication
+
+The opt-in `fingerprint-auth` feature installs `fprintd`, `libfprint-2-2`, `libfprint-2-tod1` and `libpam-fprintd`, enables the `fprintd` PAM profile with password fallback, and checks the Goodix fingerprint reader. It does not store fingerprint data in the repository. The root helper snapshots `/etc/pam.d/common-*` and `/var/lib/pam/*` before enabling the profile, so `bash install.sh --uninstall fingerprint-auth --apply` restores the previous PAM configuration.
+
+```bash
+bash install.sh fingerprint-auth --check
+bash install.sh fingerprint-auth --apply
+fprintd-list "$USER"
+fprintd-enroll
+fprintd-verify
+```
+
+Enroll a finger after the packages are installed; each prompt requires touching the reader. `fprintd-list "$USER"` is read-only. On a fingerprint-login session, GNOME may leave the login keyring locked because PAM has no password to unlock it; enter the password once or unlock the keyring before using apps that need Secret Service. The feature is physical-hardware only and is excluded from `--all`; select it explicitly or as part of `hardware-firmware`.
 
 ## Device workarounds
 
